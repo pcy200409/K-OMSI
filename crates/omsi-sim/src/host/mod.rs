@@ -60,6 +60,8 @@ pub struct VehicleHost {
     /// The water standing in the road's puddles, 0 … 255: the weather's `Bodennaesse` (the
     /// third `[groundwet]` value), which OMSI's tyres meet on a texture with `[puddles]`.
     pub standing_water: f32,
+    /// K-OMSI: the depth of the flood water the vehicle stands in (m, `omsi_sim::flood`).
+    pub water_depth: f32,
     /// How much of the vehicle rolls off the road (0..1): its wheels' share on grass, earth
     /// or gravel, a muddy one counted whole (set from what the wheels roll on, see
     /// `omsi_scene::wheel_surface`). The body soils with it (`update_dirt`).
@@ -427,6 +429,7 @@ impl VehicleHost {
             street_cond: self.street_cond,
             snow_on_road: self.snow_on_road,
             standing_water: self.standing_water,
+            water_depth: self.water_depth,
             offroad: self.offroad,
             temperature: self.temperature,
             abs_humidity: self.abs_humidity,

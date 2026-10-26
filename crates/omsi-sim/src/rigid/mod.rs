@@ -693,6 +693,8 @@ pub struct RigidBody {
     /// ([`omsi_tyre_mu`](crate::vehicle::weather::omsi_tyre_mu)) in place of `friction`; None
     /// (a bare body, as the tests build one), every tyre holds `friction`.
     pub ground: Option<crate::vehicle::weather::GroundWeather>,
+    /// K-OMSI: the flood water the body stands in (m deep).
+    pub water_depth: f32,
     /// Distance driven along the road (m, signed): where on the road's unevenness the
     /// body's origin is. An axle at `y` metres from the origin is at `road_s + y`.
     pub road_s: f64,

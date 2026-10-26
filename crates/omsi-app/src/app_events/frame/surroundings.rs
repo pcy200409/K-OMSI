@@ -178,6 +178,7 @@ fn tyre_spray(
     settings: &crate::settings::Settings,
     (eye, wind): (DVec3, Vec3),
     (wetness, snowy, rain_quality, dt): (f32, bool, u8, f32),
+    flood: Option<&omsi_sim::flood::WaterAt>,
 ) {
     let (player, traffic, remotes) = vehicles;
     let work = spray_work(
@@ -203,6 +204,7 @@ fn tyre_spray(
         wetness,
         rain_quality,
         dust,
+        flood,
     );
     spray.sprites(eye, smoke);
     profile.add(
@@ -360,8 +362,14 @@ pub(super) fn lights(mut cx: LightsCx, dt: f32, daylight: omsi_sim::Daylight, be
             // (the vehicles' own wheel spray goes with the same water: only through puddles -
             // in snow it keeps the scripts' own slush)
             let snowy = wt.snow || wt.snow_on_road || kind == 2;
+            let flood = cx.weather.flood.water_at();
             if !snowy {
-                omsi_sim::particles::set_road_water(Some(puddles::road_water_hook(w, wetness)));
+                let hook = puddles::road_water_hook(w, wetness);
+                omsi_sim::particles::set_road_water(Some(match flood.clone() {
+                    // (K-OMSI: and through the flood water, in full)
+                    Some(f) => std::sync::Arc::new(move |x, y, z| hook(x, y, z).max(crate::flood::spray_of(f.depth(x, y)))),
+                    None => hook,
+                }));
             }
             tyre_spray(
                 &mut cx.weather.spray,
@@ -381,6 +389,7 @@ pub(super) fn lights(mut cx: LightsCx, dt: f32, daylight: omsi_sim::Daylight, be
                     rain_quality,
                     if *cx.clock.paused { 0.0 } else { dt },
                 ),
+                flood.as_ref(),
             );
             // the rain heard in the street and the footsteps on the pavement
             if let (Some(amb), Some(a)) = (cx.sound.ambience.as_mut(), cx.sound.audio.as_ref()) {
