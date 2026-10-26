@@ -47,6 +47,7 @@ pub(super) fn lighting(
             );
         }
     }
+    cx.weather.flood.tick(cx.world.world.as_deref(), cx.weather.weather.as_ref(), dt);
     let inside = match cx
         .net
         .inside_remote
