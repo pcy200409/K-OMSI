@@ -672,6 +672,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "coll_vehicles" => s.collision_vehicles,
         "realistic_damage" => s.realistic_damage,
         "flood" => s.flood,
+        "black_ice" => s.black_ice,
         "mouse" => app.input.mouse_drive,
         "mouse_right" => s.mouse_right_off,
         "mouse_smooth" => s.mouse_smooth,
@@ -936,6 +937,10 @@ fn toggle_set_gameplay(
         "flood" => {
             app.settings.flood = on;
             Some(("flood", bit))
+        }
+        "black_ice" => {
+            app.settings.black_ice = on;
+            Some(("black_ice", bit))
         }
         "mouse" => {
             // (as the O key does it: switched off from the menu, the brake the mouse held

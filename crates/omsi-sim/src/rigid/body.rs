@@ -178,6 +178,7 @@ impl RigidBody {
             road_s: 0.0,
             realistic: realistic_default(),
             unloaded: None,
+            ice: 0.0,
         }
     }
 
