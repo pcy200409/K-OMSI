@@ -3476,3 +3476,4 @@
 "{name} suggests plugins": "{name} がプラグインを勧めています"
 "The server suggests these plugins of the openOMSI plugin catalog. They are optional: you can play without them. They come from the catalog, never from the server, and run in the sandbox.": "サーバーは openOMSI プラグインカタログのこれらのプラグインを勧めています。任意なので、なくても遊べます。プラグインはサーバーからではなくカタログから届き、サンドボックスで動きます。"
 "Not in the catalog, so not offered: {list}": "カタログにないため提示されません: {list}"
+"Off takes four to eight times the video memory: only for a driver that draws them wrong. A card of 4 GB or less keeps them compressed.": "オフにするとビデオメモリを4〜8倍使います。テクスチャを正しく描けないドライバーのときだけ。4GB以下のカードでは圧縮のままです。"
