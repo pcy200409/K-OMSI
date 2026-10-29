@@ -9428,3 +9428,7 @@ _version: 2
   en: "Random bus"
 "A random bus of the ones shown, with one of its paints":
   en: "A random bus of the ones shown, with one of its paints"
+"Turn switched-off plugins on again":
+  en: "Turn switched-off plugins on again"
+"No plugin is switched off":
+  en: "No plugin is switched off"
