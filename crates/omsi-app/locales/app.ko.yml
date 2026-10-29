@@ -3399,3 +3399,5 @@
 "IBIS: previous stop": "IBIS: 이전 정류장"
 "IBIS: next stop": "IBIS: 다음 정류장"
 "This bus has no IBIS stop to change": "이 버스에는 바꿀 IBIS 정류장이 없습니다"
+"Turn switched-off plugins on again": "꺼진 플러그인 다시 켜기"
+"No plugin is switched off": "꺼진 플러그인이 없습니다"
