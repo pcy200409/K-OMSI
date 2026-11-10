@@ -4583,3 +4583,4 @@
 "{name} suggests plugins": "{name} empfiehlt Plugins"
 "The server suggests these plugins of the openOMSI plugin catalog. They are optional: you can play without them. They come from the catalog, never from the server, and run in the sandbox.": "Der Server empfiehlt diese Plugins aus dem openOMSI-Plugin-Katalog. Sie sind freiwillig: Sie können auch ohne sie spielen. Sie kommen aus dem Katalog, nie vom Server, und laufen in der Sandbox."
 "Not in the catalog, so not offered: {list}": "Nicht im Katalog, daher nicht angeboten: {list}"
+"Whole map (heavy)": "Ganze Karte (schwer)"
