@@ -102,6 +102,7 @@ pub mod runners;
 pub mod door_complaints;
 #[rustfmt::skip]
 pub mod ticket_hook;
+pub mod pax_orders;
 // What the renderer has to follow, the money on the desk and what the people need of the map.
 #[rustfmt::skip]
 pub mod bodies;
@@ -175,6 +176,7 @@ pub use mirror::{LanPerson, MirrorPose, placed_bus_id, remote_bus_id, remote_bus
 pub use model::{BusId, DoorWants, Eye, Footfall, PeopleSim, Person, Place, State, VoiceLine};
 pub use money::Money;
 pub use pax::DutyTrip;
+pub use pax_orders::PaxOrder;
 pub use pose_facts::PoseFacts;
 pub use ticket_hook::{TicketAsk, TicketChange};
 pub use world::World;
