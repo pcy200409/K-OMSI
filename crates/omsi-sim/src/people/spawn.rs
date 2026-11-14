@@ -107,6 +107,7 @@ impl PeopleSim {
             ai_riders_due: HashMap::new(),
             last_door_open: HashMap::new(),
             runner_rolls: HashMap::new(),
+            runner_called: None,
             holds: Vec::new(),
             ai_requests: Vec::new(),
             tickets: None,
