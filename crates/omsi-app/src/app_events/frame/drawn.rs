@@ -48,6 +48,11 @@ impl App {
                     r,
                     scene,
                 );
+                // (and the paper tickets lying on its desk)
+                self.gfx.sim_view.people.paper.clear(r, scene);
+                if let Some(h) = self.session.humans.as_mut() {
+                    h.sim.paper.on_desk.clear();
+                }
             }
             if let (Some(eye), Some(cam), Some(d)) = (
                 self.session.on_foot.as_ref().and_then(|f| f.eye_aboard()),
