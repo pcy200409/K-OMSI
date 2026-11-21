@@ -812,6 +812,7 @@ pub(crate) fn dress_lighting(
     }
     lighting.night_brightness = settings.night_brightness;
     lighting.brightness = settings.brightness;
+    lighting.auto_exposure = settings.auto_exposure;
     lighting.reflection_strength = settings.reflections;
     lighting.road_glare = settings.road_glare;
     lighting.puddles = match settings.puddles.as_str() {

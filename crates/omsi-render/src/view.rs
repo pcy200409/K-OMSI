@@ -228,6 +228,10 @@ pub struct Lighting {
     pub night_brightness: f32,
     /// Exposure-independent scene brightness for Enhanced rendering (1 = unchanged).
     pub brightness: f32,
+    /// Enhanced: how much of the auto exposure (the metering that darkens a bright picture
+    /// and lifts a dark one) is applied, 0 (off: the light model's exposure alone) .. 1
+    /// (the settings' `auto_exposure`, the default).
+    pub auto_exposure: f32,
     pub reflection_strength: f32,
     /// Enhanced: direct road and ground sunlight glare, 1 = original appearance.
     pub road_glare: f32,
@@ -349,6 +353,7 @@ impl Default for Lighting {
             envir_tint: [Vec3::ONE; 3],
             night_brightness: 0.0,
             brightness: 1.0,
+            auto_exposure: 1.0,
             reflection_strength: 1.0,
             road_glare: 1.0,
             puddles: 2,
