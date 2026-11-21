@@ -3182,3 +3182,5 @@
 "{name} suggests plugins": "{name}에서 플러그인을 추천합니다"
 "The server suggests these plugins of the openOMSI plugin catalog. They are optional: you can play without them. They come from the catalog, never from the server, and run in the sandbox.": "서버가 openOMSI 플러그인 카탈로그의 이 플러그인을 추천합니다. 선택 사항이며 없어도 플레이할 수 있습니다. 플러그인은 서버가 아니라 카탈로그에서 오고 샌드박스에서 실행됩니다."
 "Not in the catalog, so not offered: {list}": "카탈로그에 없어 제공되지 않음: {list}"
+"Auto exposure": "자동 노출"
+"Enhanced graphics: how strongly the picture's brightness follows what is in view (lamps, headlights, screens); lower it if the night pumps brighter and darker. Off keeps the brightness the time of day gives": "향상 그래픽: 화면 밝기가 시야에 들어온 것(가로등·전조등·화면)을 얼마나 따라갈지. 밤에 밝기가 출렁이면 낮추세요. 끄면 시간대에 따른 밝기만 씁니다"
