@@ -622,6 +622,7 @@ impl App {
         if !matches!(
             kind,
             ListKind::Options(_)
+                | ListKind::Vehicle(_)
                 | ListKind::World(_)
                 | ListKind::ControllerDevices(_)
                 | ListKind::Controller(..)
