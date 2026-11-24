@@ -584,7 +584,11 @@ pub(super) fn vehicle_pages(app: &App) -> Vec<Page> {
             ),
         ),
         (
-            "Tag axle",
+            if tag_axle_available(app) {
+                "Tag axle"
+            } else {
+                "Tag axle (unavailable)"
+            },
             if let Some(rb) = app.player.as_ref().and_then(|p| p.vehicle.rigid.as_ref()) {
                 let mut rows = Vec::new();
                 if rb.wheel_axle.iter().copied().max().unwrap_or(0) >= 2 {
@@ -621,12 +625,41 @@ pub(super) fn vehicle_pages(app: &App) -> Vec<Page> {
                         ));
                     }
                 }
+                if rows.is_empty() {
+                    rows.push((
+                        row(
+                            "Requires a vehicle with at least three physics axles",
+                            'i',
+                            "",
+                            "",
+                            None,
+                        ),
+                        "noop".to_string(),
+                    ));
+                }
                 rows
             } else {
-                Vec::new()
+                vec![(
+                    row("No vehicle loaded", 'i', "", "", None),
+                    "noop".to_string(),
+                )]
             },
         ),
     ]
+}
+
+/// The tab-axle override is only available for vehicles with three or more physics axles.
+pub(crate) fn tag_axle_available(app: &App) -> bool {
+    app.player
+        .as_ref()
+        .and_then(|p| p.vehicle.rigid.as_ref())
+        .is_some_and(|rb| {
+            rb.wheel_axle
+                .iter()
+                .copied()
+                .max()
+                .is_some_and(|last| last >= 2)
+        })
 }
 
 pub(super) fn world_pages(app: &App) -> Vec<Page> {
