@@ -592,7 +592,7 @@ pub(super) fn vehicle_pages(app: &App) -> Vec<Page> {
             if let Some(rb) = app.player.as_ref().and_then(|p| p.vehicle.rigid.as_ref()) {
                 let mut rows = Vec::new();
                 if rb.wheel_axle.iter().copied().max().unwrap_or(0) >= 2 {
-                    rows.extend(slider_row(app, "tag_preset", "Steering preset", "Choose a starting profile; moving an individual slider changes it to Custom", &|v| tag_preset_name(v).to_string()));
+                    rows.extend(slider_row(app, "tag_preset", "Steering preset", "Choose a starting profile; moving an individual slider changes it to Custom", &|v| omsi_ui::tr(tag_preset_name(v)).into_owned()));
                     rows.extend(switch_row(app, "tag_steering", "Enable tag-axle override", "Change the rear axle's physical steering while driving; off follows the original bus physics"));
                     if rb.tag_axle_steering.is_some() {
                         rows.extend(slider_row(
@@ -600,7 +600,7 @@ pub(super) fn vehicle_pages(app: &App) -> Vec<Page> {
                             "tag_axle",
                             "Steered axle",
                             "Axle number, counting the front axle as 1",
-                            &|v| format!("Axle {:.0}", v),
+                            &|v| omsi_ui::tr("Axle {n}").replace("{n}", &format!("{v:.0}")),
                         ));
                         rows.extend(slider_row(
                             app,
