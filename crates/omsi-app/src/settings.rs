@@ -197,6 +197,7 @@ pub struct Settings {
     pub zoom_hold_amount: f32,
     pub zoom_hold_latch: bool,
     pub flashlight_cursor: bool,
+    pub others_detail: bool,
     /// The game draws the mouse cursor itself and the system's is left alone (#1247): moving
     /// the hardware cursor under Windows stops G-SYNC when there is no MPO plane for it.
     pub software_cursor: bool,
@@ -450,7 +451,8 @@ pub struct Settings {
     /// With a wheel steering, Left/Right switch the interior cameras as without one (as in
     /// Omsi.exe, whose view_interiorcam keys, 0x706a3c, ask for no controller), instead of
     /// turning the head (a glance), #1345; on by default since #2164.
-    pub arrows_switch_cams: bool, pub arrow_look_stays: bool,
+    pub arrows_switch_cams: bool,
+    pub arrow_look_stays: bool,
     /// Game controllers switched off, by name (`|` between them).
     pub ctrl_off: String,
     /// Keyboard steering at OMSI's steady pace (`KeyboardAxes::linear`).
@@ -690,7 +692,268 @@ impl Settings {
     }
     /// The defaults of a computer.
     fn desktop() -> Self {
-        Self { msaa: 4, anisotropy: 8, ssao: true, shadows: true, shadow_size: 2048, shadow_blobs: true, lamp_shadows: true, navigator: true, ui_opacity: 0.85, ui_theme: "dark".into(), notes: true, notes_driving: true, notes_script: true, notes_trip: true, notes_tickets: true, ui_scale: 1.0, pause_quick_actions: "default".into(), ui_theme_pack: String::new(), ui_scale_window: true, navigator_corner: "bottom-left".into(), boarding: "auto".into(), passenger_animation: "original".into(), passenger_hailing: false, passenger_full_bus_reaction: false, pax_short_rides_stand: false, passenger_connections: false, passenger_transfer_percent: 20.0, units: "metric".into(), photo_mode: "simple".into(), character_models: "original".into(), standing_chance: 0.05, ambient: true, vol_ambient: 0.8, radio_fx: Default::default(), detail_textures: true, exact_fare: true, pax_bad_driving: true, pax_no_ticket: false, pax_late_tolerance_min: 5.0, pax_free_drive: "auto".into(), pax_board_when_stopped: false, pax_stop_numbers_exact: false, auto_announce: false, enhanced: false, graphics: "vanilla_plus".into(), triple: Default::default(), triple_span: true, triple_hud_center: true, vr: false, vr_scale: 0.65, vr_head_smoothing_ms: 0.0, vr_mirror_rate: 16.0, vr_desktop_mirror: true, fullscreen: false, vsync: true, volume: 0.6, drive_keys: "simple".into(), touch_door_mode: "standard".into(), touch_pedal_length: 1.0, touch_pedal_deadzone: 0.15, post_aa: "fxaa".into(), render_scale: 0.0, upscaler: "default".into(), upscale_quality: "quality".into(), frame_generation: "off".into(), fsr_quality: "quality".into(), fsr_sharpness: 0.8, language: "ENG".into(), pax_voices: "all".into(), nav_dynamic_arrows: false, nav_map_arrows: false, nav_ai: true, nav_ai_cars: true, nav_surface: true, nav_light: false, nav_3d: true, nav_classic_2d: false, nav_widget: true, milezero: false, nav_size: 1.0, get_up: false, trip_summary: true, full_tank: true, sim_thread: false, texture_compression: true, gpu_texture_compression: true, video_memory: 0, auto_clutch: true, momentary_gears: false, auto_shift: false, min_obj_size: 0.013, max_obj_dist: -1.0, max_fps: 0, chat: true, chat_size: 1.0, tooltips: true, name_tags: true, show_fps: false, perf_overlay: "off".into(), clouds: true, cloud_quality: "high".into(), street_light: "off".into(), ray_tracing_on: false, light_shadows: "off".into(), cloud_shadows: false, light_glow: false, rain_quality: "high".into(), vehicle_smoke: "all".into(), puddles: "high".into(), rain_lights: true, volumetric_fog: true, windy_trees: true, detailed_trees: true, road_snow: false, pax_density: 1.0, vol_ai: 1.0, vol_scenery: 1.0, mirror_size: 256, mirror_hud: 0, mirror_hud_every_frame: false, mirror_refresh: "full".into(), mirror_quality: "standard".into(), mirror_shadows: false, mirror_particles: false, doppler: true, driver: true, maintenance: 0, ai_unsched_factor: 1.0, ai_reaction: 1.0, ai_max_scheduled: 0, ai_max_parked: 0, ai_max_humans: 200, parked_buses_drawn: -1, ai_wait_timed_stops_only: false, collision_vehicles: true, collision_objects: true, collision_pedestrians: true, realistic_road_physics: false, head_movement: true, driverview_smooth: true, hands_in_cab: false, driver_like_omsi: false, alt_view: true, precision_zoom: false, zoom_hold_amount: 0.5, zoom_hold_latch: false, flashlight_cursor: false, time_speed: 1.0, time_sync: false, metar_sync: false, metar_station: String::new(), machine_translation: false, shadow_casters: "all".into(), ctrl_deadzone: 0.0, ctrl_deadzone_axes: String::new(), right_stick_look: true, ctrl_background: false, pad_steer_smooth: 120.0, pad_steer_linear: false, pad_steer_speed: 2.0, pad_deadzone: 0.08, pad_type: "auto".into(), pad_buttons: true, arrows_switch_cams: true, arrow_look_stays: false, ctrl_off: String::new(), steering_linear: false, old_steering: false, red_steer_spd: false, reflections: 1.0, road_glare: 1.0, traffic_headlights: 1.0, led_glow: 6, led_mips: 1.3, night_brightness: 0.0, mouse_sens: 1.0, mouse_pedal_strength: 1.0, graphics_api: "auto".into(), mx_graphics: false, ff_invert: false, ff_enabled: true, ff_road_vib: 1.0, ff_impact_vib: 1.0, ff_engine_vib: 1.0, ff_fade: 0.28, brake_hold: true, mouse_steering: false, mouse_right_off: false, mouse_smooth: true, mouse_hold: true, mouse_pedals: true, key_pedal_speed: 1.0, look_sens: 1.0, look_smoothing_ms: 0.0, blinker_cancel: true, wheel_range: 900.0, wheel_lock: 0.0, cab_wheel_rotation: 0, fov: 0.0, camera_collision: true, steer_look: false, steer_look_angle: 30.0, steer_look_response: 0.25, head_idle: 0.0, head_idle_pace: 1.0, pedal_throttle: 1.0, pedal_brake: 1.0, seat: [0.0; 3], seat_pitch_deg: 0.0, head_tracking: false, head_tracking_port: 4242, head_tracking_invert: String::new(), head_tracking_yaw_sens: 100.0, head_tracking_pitch_sens: 100.0, head_tracking_roll_sens: 100.0, head_tracking_x_sens: 100.0, head_tracking_y_sens: 100.0, head_tracking_z_sens: 100.0, head_tracking_invert_yaw: false, head_tracking_invert_pitch: false, head_tracking_invert_roll: false, head_tracking_invert_x: false, head_tracking_invert_y: false, head_tracking_invert_z: false, head_tracking_source: "auto".into(), tobii_edges: false, head_tracking_smoothing: 0.5, head_tracking_dead_zone: 0.1, discord_status: false, discord_app_id: String::new(), discord_show: Default::default(), voice_enabled: false, voice_mode: "ptt".into(), voice_mic_gain: 1.0, voice_threshold_db: -45.0, voice_input_device: String::new(), voice_volume: 1.0, voice_volume_nearby: 1.0, voice_volume_radio: 1.0, voice_range: 75.0, voice_talker_list: true, voice_all_off: false, info_bar: false, hud_sizes: [1.0; 3], remote_cockpit: false, remote_cockpit_port: 8642, software_cursor: false, flood: false, black_ice: false, potholes: false, storm_outage: false, auto_exposure: 1.0, realistic_damage: true, sound_maxcount: 200, ai_honk_factor: 1.0, metar_sun_sync: false, ibis_auto_stop: false, pax_entry_doors: "as_bus".into(), rear_door_boarding: false }
+        Self {
+            msaa: 4,
+            anisotropy: 8,
+            ssao: true,
+            shadows: true,
+            shadow_size: 2048,
+            shadow_blobs: true,
+            lamp_shadows: true,
+            navigator: true,
+            ui_opacity: 0.85,
+            ui_theme: "dark".into(),
+            notes: true,
+            notes_driving: true,
+            notes_script: true,
+            notes_trip: true,
+            notes_tickets: true,
+            ui_scale: 1.0,
+            pause_quick_actions: "default".into(),
+            ui_theme_pack: String::new(),
+            ui_scale_window: true,
+            navigator_corner: "bottom-left".into(),
+            boarding: "auto".into(),
+            passenger_animation: "original".into(),
+            passenger_hailing: false,
+            passenger_full_bus_reaction: false,
+            pax_short_rides_stand: false,
+            passenger_connections: false,
+            passenger_transfer_percent: 20.0,
+            units: "metric".into(),
+            photo_mode: "simple".into(),
+            character_models: "original".into(),
+            standing_chance: 0.05,
+            ambient: true,
+            vol_ambient: 0.8,
+            radio_fx: Default::default(),
+            detail_textures: true,
+            exact_fare: true,
+            pax_bad_driving: true,
+            pax_no_ticket: false,
+            pax_late_tolerance_min: 5.0,
+            pax_free_drive: "auto".into(),
+            pax_board_when_stopped: false,
+            pax_stop_numbers_exact: false,
+            auto_announce: false,
+            enhanced: false,
+            graphics: "vanilla_plus".into(),
+            triple: Default::default(),
+            triple_span: true,
+            triple_hud_center: true,
+            vr: false,
+            vr_scale: 0.65,
+            vr_head_smoothing_ms: 0.0,
+            vr_mirror_rate: 16.0,
+            vr_desktop_mirror: true,
+            fullscreen: false,
+            vsync: true,
+            volume: 0.6,
+            drive_keys: "simple".into(),
+            touch_door_mode: "standard".into(),
+            touch_pedal_length: 1.0,
+            touch_pedal_deadzone: 0.15,
+            post_aa: "fxaa".into(),
+            render_scale: 0.0,
+            upscaler: "default".into(),
+            upscale_quality: "quality".into(),
+            frame_generation: "off".into(),
+            fsr_quality: "quality".into(),
+            fsr_sharpness: 0.8,
+            language: "ENG".into(),
+            pax_voices: "all".into(),
+            nav_dynamic_arrows: false,
+            nav_map_arrows: false,
+            nav_ai: true,
+            nav_ai_cars: true,
+            nav_surface: true,
+            nav_light: false,
+            nav_3d: true,
+            nav_classic_2d: false,
+            nav_widget: true,
+            milezero: false,
+            nav_size: 1.0,
+            get_up: false,
+            trip_summary: true,
+            full_tank: true,
+            sim_thread: false,
+            texture_compression: true,
+            gpu_texture_compression: true,
+            video_memory: 0,
+            auto_clutch: true,
+            momentary_gears: false,
+            auto_shift: false,
+            min_obj_size: 0.013,
+            max_obj_dist: -1.0,
+            max_fps: 0,
+            chat: true,
+            chat_size: 1.0,
+            tooltips: true,
+            name_tags: true,
+            show_fps: false,
+            perf_overlay: "off".into(),
+            clouds: true,
+            cloud_quality: "high".into(),
+            street_light: "off".into(),
+            ray_tracing_on: false,
+            light_shadows: "off".into(),
+            cloud_shadows: false,
+            light_glow: false,
+            rain_quality: "high".into(),
+            vehicle_smoke: "all".into(),
+            puddles: "high".into(),
+            rain_lights: true,
+            volumetric_fog: true,
+            windy_trees: true,
+            detailed_trees: true,
+            road_snow: false,
+            pax_density: 1.0,
+            vol_ai: 1.0,
+            vol_scenery: 1.0,
+            mirror_size: 256,
+            mirror_hud: 0,
+            mirror_hud_every_frame: false,
+            mirror_refresh: "full".into(),
+            mirror_quality: "standard".into(),
+            mirror_shadows: false,
+            mirror_particles: false,
+            doppler: true,
+            driver: true,
+            maintenance: 0,
+            ai_unsched_factor: 1.0,
+            ai_reaction: 1.0,
+            ai_max_scheduled: 0,
+            ai_max_parked: 0,
+            ai_max_humans: 200,
+            parked_buses_drawn: -1,
+            ai_wait_timed_stops_only: false,
+            collision_vehicles: true,
+            collision_objects: true,
+            collision_pedestrians: true,
+            realistic_road_physics: false,
+            head_movement: true,
+            driverview_smooth: true,
+            hands_in_cab: false,
+            driver_like_omsi: false,
+            alt_view: true,
+            precision_zoom: false,
+            zoom_hold_amount: 0.5,
+            zoom_hold_latch: false,
+            flashlight_cursor: false,
+            others_detail: false,
+            time_speed: 1.0,
+            time_sync: false,
+            metar_sync: false,
+            metar_station: String::new(),
+            machine_translation: false,
+            shadow_casters: "all".into(),
+            ctrl_deadzone: 0.0,
+            ctrl_deadzone_axes: String::new(),
+            right_stick_look: true,
+            ctrl_background: false,
+            pad_steer_smooth: 120.0,
+            pad_steer_linear: false,
+            pad_steer_speed: 2.0,
+            pad_deadzone: 0.08,
+            pad_type: "auto".into(),
+            pad_buttons: true,
+            arrows_switch_cams: true,
+            arrow_look_stays: false,
+            ctrl_off: String::new(),
+            steering_linear: false,
+            old_steering: false,
+            red_steer_spd: false,
+            reflections: 1.0,
+            road_glare: 1.0,
+            traffic_headlights: 1.0,
+            led_glow: 6,
+            led_mips: 1.3,
+            night_brightness: 0.0,
+            mouse_sens: 1.0,
+            mouse_pedal_strength: 1.0,
+            graphics_api: "auto".into(),
+            mx_graphics: false,
+            ff_invert: false,
+            ff_enabled: true,
+            ff_road_vib: 1.0,
+            ff_impact_vib: 1.0,
+            ff_engine_vib: 1.0,
+            ff_fade: 0.28,
+            brake_hold: true,
+            mouse_steering: false,
+            mouse_right_off: false,
+            mouse_smooth: true,
+            mouse_hold: true,
+            mouse_pedals: true,
+            key_pedal_speed: 1.0,
+            look_sens: 1.0,
+            look_smoothing_ms: 0.0,
+            blinker_cancel: true,
+            wheel_range: 900.0,
+            wheel_lock: 0.0,
+            cab_wheel_rotation: 0,
+            fov: 0.0,
+            camera_collision: true,
+            steer_look: false,
+            steer_look_angle: 30.0,
+            steer_look_response: 0.25,
+            head_idle: 0.0,
+            head_idle_pace: 1.0,
+            pedal_throttle: 1.0,
+            pedal_brake: 1.0,
+            seat: [0.0; 3],
+            seat_pitch_deg: 0.0,
+            head_tracking: false,
+            head_tracking_port: 4242,
+            head_tracking_invert: String::new(),
+            head_tracking_yaw_sens: 100.0,
+            head_tracking_pitch_sens: 100.0,
+            head_tracking_roll_sens: 100.0,
+            head_tracking_x_sens: 100.0,
+            head_tracking_y_sens: 100.0,
+            head_tracking_z_sens: 100.0,
+            head_tracking_invert_yaw: false,
+            head_tracking_invert_pitch: false,
+            head_tracking_invert_roll: false,
+            head_tracking_invert_x: false,
+            head_tracking_invert_y: false,
+            head_tracking_invert_z: false,
+            head_tracking_source: "auto".into(),
+            tobii_edges: false,
+            head_tracking_smoothing: 0.5,
+            head_tracking_dead_zone: 0.1,
+            discord_status: false,
+            discord_app_id: String::new(),
+            discord_show: Default::default(),
+            voice_enabled: false,
+            voice_mode: "ptt".into(),
+            voice_mic_gain: 1.0,
+            voice_threshold_db: -45.0,
+            voice_input_device: String::new(),
+            voice_volume: 1.0,
+            voice_volume_nearby: 1.0,
+            voice_volume_radio: 1.0,
+            voice_range: 75.0,
+            voice_talker_list: true,
+            voice_all_off: false,
+            info_bar: false,
+            hud_sizes: [1.0; 3],
+            remote_cockpit: false,
+            remote_cockpit_port: 8642,
+            software_cursor: false,
+            flood: false,
+            black_ice: false,
+            potholes: false,
+            storm_outage: false,
+            auto_exposure: 1.0,
+            realistic_damage: true,
+            sound_maxcount: 200,
+            ai_honk_factor: 1.0,
+            metar_sun_sync: false,
+            ibis_auto_stop: false,
+            pax_entry_doors: "as_bus".into(),
+            rear_door_boarding: false,
+        }
     }
 }
 
@@ -797,9 +1060,13 @@ impl Settings {
                     .map(|x| x.clamp(0.15, 1.0))
                     .unwrap_or(self.zoom_hold_amount)
             }
-            "flashlight_cursor" => {
-                self.flashlight_cursor =
-                    matches!(v.to_ascii_lowercase().as_str(), "1" | "true" | "on" | "yes")
+            "flashlight_cursor" | "others_detail" => {
+                let on = matches!(v.to_ascii_lowercase().as_str(), "1" | "true" | "on" | "yes");
+                if k == "others_detail" {
+                    self.others_detail = on
+                } else {
+                    self.flashlight_cursor = on
+                }
             }
             _ => {
                 let x = omsi_launcher_lib::head_tracking_value(k, v.parse::<f64>().ok()) as f32;
@@ -1309,15 +1576,59 @@ impl Settings {
                 }
                 "mirror_shadows" => s.mirror_shadows = b(v),
                 "mirror_particles" => s.mirror_particles = b(v),
-                "mirror_quality" => s.mirror_quality = if v.trim().eq_ignore_ascii_case("enhanced") { "enhanced" } else { "standard" }.into(),
-                "video_memory" => s.video_memory = v.parse::<f32>().map(|x| x.max(0.0) as u32).unwrap_or(s.video_memory),
-                "maintenance" | "wear_lifespan" => s.maintenance = v.parse::<u8>().map(|x| x.min(4)).unwrap_or(s.maintenance),
-                "ai_unsched_factor" | "aiunschedfactor" => s.ai_unsched_factor = v.trim_end_matches('%').parse::<f32>().map(|x| (x / 100.0).clamp(0.0, 3.0)).unwrap_or(s.ai_unsched_factor),
-                "ai_reaction" => s.ai_reaction = v.trim_end_matches('%').parse::<f32>().map(|x| (x / 100.0).clamp(0.25, 2.0)).unwrap_or(s.ai_reaction),
-                "ai_honk_factor" => s.ai_honk_factor = v.trim_end_matches('%').parse::<f32>().map(|x| (x / 100.0).clamp(0.25, 4.0)).unwrap_or(s.ai_honk_factor),
-                "ai_max_scheduled" | "aimaxcountscheduled" => s.ai_max_scheduled = v.parse().unwrap_or(s.ai_max_scheduled),
-                "ai_max_humans" | "aimaxhumans" => s.ai_max_humans = v.parse::<u32>().map(|x| x.max(1)).unwrap_or(s.ai_max_humans),
-                "parked_buses_drawn" => s.parked_buses_drawn = v.parse::<i32>().map(|x| x.max(-1)).unwrap_or(s.parked_buses_drawn),
+                "mirror_quality" => {
+                    s.mirror_quality = if v.trim().eq_ignore_ascii_case("enhanced") {
+                        "enhanced"
+                    } else {
+                        "standard"
+                    }
+                    .into()
+                }
+                "video_memory" => {
+                    s.video_memory = v
+                        .parse::<f32>()
+                        .map(|x| x.max(0.0) as u32)
+                        .unwrap_or(s.video_memory)
+                }
+                "maintenance" | "wear_lifespan" => {
+                    s.maintenance = v.parse::<u8>().map(|x| x.min(4)).unwrap_or(s.maintenance)
+                }
+                "ai_unsched_factor" | "aiunschedfactor" => {
+                    s.ai_unsched_factor = v
+                        .trim_end_matches('%')
+                        .parse::<f32>()
+                        .map(|x| (x / 100.0).clamp(0.0, 3.0))
+                        .unwrap_or(s.ai_unsched_factor)
+                }
+                "ai_reaction" => {
+                    s.ai_reaction = v
+                        .trim_end_matches('%')
+                        .parse::<f32>()
+                        .map(|x| (x / 100.0).clamp(0.25, 2.0))
+                        .unwrap_or(s.ai_reaction)
+                }
+                "ai_honk_factor" => {
+                    s.ai_honk_factor = v
+                        .trim_end_matches('%')
+                        .parse::<f32>()
+                        .map(|x| (x / 100.0).clamp(0.25, 4.0))
+                        .unwrap_or(s.ai_honk_factor)
+                }
+                "ai_max_scheduled" | "aimaxcountscheduled" => {
+                    s.ai_max_scheduled = v.parse().unwrap_or(s.ai_max_scheduled)
+                }
+                "ai_max_humans" | "aimaxhumans" => {
+                    s.ai_max_humans = v
+                        .parse::<u32>()
+                        .map(|x| x.max(1))
+                        .unwrap_or(s.ai_max_humans)
+                }
+                "parked_buses_drawn" => {
+                    s.parked_buses_drawn = v
+                        .parse::<i32>()
+                        .map(|x| x.max(-1))
+                        .unwrap_or(s.parked_buses_drawn)
+                }
                 "ai_wait_timed_stops_only" => s.ai_wait_timed_stops_only = b(v),
                 "ai_max_parked" | "aimaxcountparked" => {
                     s.ai_max_parked = v
@@ -1352,7 +1663,15 @@ impl Settings {
                 "time_sync" | "real_time_sync" => s.time_sync = b(v),
                 "metar_sync" => s.metar_sync = b(v),
                 "metar_sun_sync" => s.metar_sun_sync = b(v),
-                "metar_station" => s.metar_station = v.trim().chars().filter(|c| c.is_ascii_alphabetic()).take(4).collect::<String>().to_ascii_uppercase(),
+                "metar_station" => {
+                    s.metar_station = v
+                        .trim()
+                        .chars()
+                        .filter(|c| c.is_ascii_alphabetic())
+                        .take(4)
+                        .collect::<String>()
+                        .to_ascii_uppercase()
+                }
                 "machine_translation" => s.machine_translation = b(v),
                 "ctrl_deadzone" => {
                     s.ctrl_deadzone = v
@@ -1384,13 +1703,51 @@ impl Settings {
                 }
                 "pad_type" => s.pad_type = pad_type(v).into(),
                 "pad_buttons" => s.pad_buttons = b(v),
-                "arrows_switch_cams" => s.arrows_switch_cams = b(v), "arrow_look_stays" => s.arrow_look_stays = b(v),
-                "pad_steer_smooth" => s.pad_steer_smooth = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 300.0)).unwrap_or(s.pad_steer_smooth),
-                "reflections" | "envmap" => s.reflections = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).map_or_else(|| if b(v) { 1.0 } else { 0.0 }, |x| x.clamp(0.0, 1.0)),
-                "road_glare" => s.road_glare = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 2.0)).unwrap_or(1.0),
-                "traffic_headlights" => s.traffic_headlights = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 2.0)).unwrap_or(1.0),
-                "led_glow" | "night_brightness" | "led_mips" | "graphics_api" | "mx_graphics" => s.read_graphics(&k, v),
-                "auto_exposure" => s.auto_exposure = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 1.0)).unwrap_or(s.auto_exposure),
+                "arrows_switch_cams" => s.arrows_switch_cams = b(v),
+                "arrow_look_stays" => s.arrow_look_stays = b(v),
+                "pad_steer_smooth" => {
+                    s.pad_steer_smooth = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 300.0))
+                        .unwrap_or(s.pad_steer_smooth)
+                }
+                "reflections" | "envmap" => {
+                    s.reflections = v
+                        .trim()
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map_or_else(|| if b(v) { 1.0 } else { 0.0 }, |x| x.clamp(0.0, 1.0))
+                }
+                "road_glare" => {
+                    s.road_glare = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 2.0))
+                        .unwrap_or(1.0)
+                }
+                "traffic_headlights" => {
+                    s.traffic_headlights = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 2.0))
+                        .unwrap_or(1.0)
+                }
+                "led_glow" | "night_brightness" | "led_mips" | "graphics_api" | "mx_graphics" => {
+                    s.read_graphics(&k, v)
+                }
+                "auto_exposure" => {
+                    s.auto_exposure = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 1.0))
+                        .unwrap_or(s.auto_exposure)
+                }
                 "ibis_auto_stop" => s.ibis_auto_stop = b(v),
                 "ctrl_off" => s.ctrl_off = v.trim().to_string(),
                 "steering_linear" => s.steering_linear = b(v),
@@ -1398,10 +1755,38 @@ impl Settings {
                 "red_steer_spd" => s.red_steer_spd = b(v),
                 "ff_invert" => s.ff_invert = b(v),
                 "ff_enabled" => s.ff_enabled = b(v),
-                "ff_road_vib" => s.ff_road_vib = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 4.0)).unwrap_or(s.ff_road_vib),
-                "ff_impact_vib" => s.ff_impact_vib = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 4.0)).unwrap_or(s.ff_impact_vib),
-                "ff_engine_vib" => s.ff_engine_vib = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 4.0)).unwrap_or(s.ff_engine_vib),
-                "ff_fade" => s.ff_fade = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 1.5)).unwrap_or(s.ff_fade),
+                "ff_road_vib" => {
+                    s.ff_road_vib = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 4.0))
+                        .unwrap_or(s.ff_road_vib)
+                }
+                "ff_impact_vib" => {
+                    s.ff_impact_vib = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 4.0))
+                        .unwrap_or(s.ff_impact_vib)
+                }
+                "ff_engine_vib" => {
+                    s.ff_engine_vib = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 4.0))
+                        .unwrap_or(s.ff_engine_vib)
+                }
+                "ff_fade" => {
+                    s.ff_fade = v
+                        .parse::<f32>()
+                        .ok()
+                        .filter(|x| x.is_finite())
+                        .map(|x| x.clamp(0.0, 1.5))
+                        .unwrap_or(s.ff_fade)
+                }
                 "brake_hold" => s.brake_hold = b(v),
                 "mouse_steering" => s.mouse_steering = b(v),
                 "mouse_right_off" => s.mouse_right_off = b(v),
@@ -1594,7 +1979,8 @@ impl Settings {
                 | "ui_theme_pack"
                 | "zoom_hold_amount"
                 | "zoom_hold_latch"
-                | "flashlight_cursor" => s.read_extra(&k, v),
+                | "flashlight_cursor"
+                | "others_detail" => s.read_extra(&k, v),
                 "discord_status" => s.discord_status = b(v),
                 "discord_app_id" => s.discord_app_id = v.trim().to_string(),
                 k if crate::discord::Show::KEYS.contains(&k) => s.discord_show.set(k, b(v)),
@@ -1897,7 +2283,16 @@ impl Settings {
             self.vr_head_smoothing_ms, self.vr_mirror_rate, self.vr_desktop_mirror as u8, self.led_glow, self.led_mips, self.night_brightness, self.ui_scale, self.ui_scale_window as u8, self.chat_size, self.notes as u8, self.ff_road_vib, self.ff_impact_vib, self.ff_engine_vib, self.ff_fade, self.realistic_road_physics as u8, self.flood as u8, self.black_ice as u8, self.potholes as u8, self.storm_outage as u8,
         ));
         text.push_str(&format!("auto_exposure={}\n", self.auto_exposure));
-        text.push_str(&format!("pause_quick_actions={}\nnav_classic_2d={}\nui_theme_pack={}\n", self.pause_quick_actions, self.nav_classic_2d as u8, if self.ui_theme_pack.is_empty() { crate::themes::OWN } else { &self.ui_theme_pack }));
+        text.push_str(&format!(
+            "pause_quick_actions={}\nnav_classic_2d={}\nui_theme_pack={}\n",
+            self.pause_quick_actions,
+            self.nav_classic_2d as u8,
+            if self.ui_theme_pack.is_empty() {
+                crate::themes::OWN
+            } else {
+                &self.ui_theme_pack
+            }
+        ));
         text.push_str(&format!("upscaler={}\nupscale_quality={}\nframe_generation={}\nfsr_quality={}\nfsr_sharpness={}\n", self.upscaler, self.upscale_quality, self.frame_generation, self.fsr_quality, self.fsr_sharpness));
         text.push_str(&format!(
             "road_glare={}\ntraffic_headlights={}\n",
@@ -1933,7 +2328,7 @@ impl Settings {
             self.triple_hud_center as u8, self.triple.fov_deg, self.fov
         ));
         text.push_str(&format!("triple_screen={}\ntriple_span={}\ntriple_width_mm={}\ntriple_distance_mm={}\ntriple_bezel_mm={}\ntriple_left_angle_deg={}\ntriple_right_angle_deg={}\ntriple_eye_height_mm={}\n", self.triple.enabled as u8, self.triple_span as u8, self.triple.width_mm, self.triple.distance_mm, self.triple.bezel_mm, self.triple.left_angle_deg, self.triple.right_angle_deg, self.triple.eye_height_mm));
-        text.push_str(&format!("steer_look={}\nsteer_look_angle={}\nsteer_look_response={}\nhead_idle={}\nhead_idle_pace={}\nlook_sens={}\nlook_smoothing_ms={}\nblinker_cancel={}\nzoom_hold_amount={}\nzoom_hold_latch={}\nflashlight_cursor={}\nsoftware_cursor={}\n", self.steer_look as u8, self.steer_look_angle, self.steer_look_response, self.head_idle, self.head_idle_pace, self.look_sens, self.look_smoothing_ms, self.blinker_cancel as u8, self.zoom_hold_amount, self.zoom_hold_latch as u8, self.flashlight_cursor as u8, self.software_cursor as u8));
+        text.push_str(&format!("steer_look={}\nsteer_look_angle={}\nsteer_look_response={}\nhead_idle={}\nhead_idle_pace={}\nlook_sens={}\nlook_smoothing_ms={}\nblinker_cancel={}\nzoom_hold_amount={}\nzoom_hold_latch={}\nflashlight_cursor={}\nothers_detail={}\nsoftware_cursor={}\n", self.steer_look as u8, self.steer_look_angle, self.steer_look_response, self.head_idle, self.head_idle_pace, self.look_sens, self.look_smoothing_ms, self.blinker_cancel as u8, self.zoom_hold_amount, self.zoom_hold_latch as u8, self.flashlight_cursor as u8, self.others_detail as u8, self.software_cursor as u8));
         text.push_str(&format!("seat_pitch_deg={}\n", self.seat_pitch_deg));
         text.push_str(&format!("cab_wheel_rotation={}\n", self.cab_wheel_rotation));
         text.push_str(&format!("head_tracking_yaw_sens={}\nhead_tracking_pitch_sens={}\nhead_tracking_roll_sens={}\nhead_tracking_x_sens={}\nhead_tracking_y_sens={}\nhead_tracking_z_sens={}\nhead_tracking_invert_yaw={}\nhead_tracking_invert_pitch={}\nhead_tracking_invert_roll={}\nhead_tracking_invert_x={}\nhead_tracking_invert_y={}\nhead_tracking_invert_z={}\n", self.head_tracking_yaw_sens, self.head_tracking_pitch_sens, self.head_tracking_roll_sens, self.head_tracking_x_sens, self.head_tracking_y_sens, self.head_tracking_z_sens, self.head_tracking_invert_yaw as u8, self.head_tracking_invert_pitch as u8, self.head_tracking_invert_roll as u8, self.head_tracking_invert_x as u8, self.head_tracking_invert_y as u8, self.head_tracking_invert_z as u8));
@@ -1968,7 +2363,10 @@ impl Settings {
         text.push_str(&format!("pad_deadzone={}\n", self.pad_deadzone));
         text.push_str(&format!("pad_type={}\n", self.pad_type));
         text.push_str(&format!("pad_buttons={}\n", self.pad_buttons as u8));
-        text.push_str(&format!("arrows_switch_cams={}\narrow_look_stays={}\n", self.arrows_switch_cams as u8, self.arrow_look_stays as u8));
+        text.push_str(&format!(
+            "arrows_switch_cams={}\narrow_look_stays={}\n",
+            self.arrows_switch_cams as u8, self.arrow_look_stays as u8
+        ));
         text.push_str(&format!("voice_enabled={}\nvoice_mode={}\nvoice_mic_gain={}\nvoice_threshold_db={}\nvoice_input_device={}\n", self.voice_enabled as u8, self.voice_mode, self.voice_mic_gain, self.voice_threshold_db, self.voice_input_device));
         text.push_str(&format!("voice_volume={}\nvoice_volume_nearby={}\nvoice_volume_radio={}\nvoice_range={}\nvoice_talker_list={}\nvoice_all_off={}\n", self.voice_volume, self.voice_volume_nearby, self.voice_volume_radio, self.voice_range, self.voice_talker_list as u8, self.voice_all_off as u8));
         text.push_str(&format!(
@@ -1979,8 +2377,14 @@ impl Settings {
         text.push_str(&format!("rain_lights={}\n", self.rain_lights as u8));
         text.push_str(&format!("detailed_trees={}\n", self.detailed_trees as u8));
         text.push_str(&format!("road_snow={}\n", self.road_snow as u8));
-        text.push_str(&format!("realistic_damage={}\n", self.realistic_damage as u8));
-        text.push_str(&format!("mirror_hud_every_frame={}\n", self.mirror_hud_every_frame as u8));
+        text.push_str(&format!(
+            "realistic_damage={}\n",
+            self.realistic_damage as u8
+        ));
+        text.push_str(&format!(
+            "mirror_hud_every_frame={}\n",
+            self.mirror_hud_every_frame as u8
+        ));
         text.push_str(&format!("mirror_quality={}\n", self.mirror_quality));
         text.push_str(&format!(
             "mirror_shadows={}\nmirror_particles={}\n",
@@ -2071,7 +2475,15 @@ impl Settings {
             self.max_obj_dist
         } else {
             // (K-OMSI: with the whole map loaded, not as far as the map reaches)
-            view_distance().map(|v| if v >= WHOLE_MAP_DISTANCE { WHOLE_MAP_OBJECT_DISTANCE } else { v as f32 }).unwrap_or(900.0)
+            view_distance()
+                .map(|v| {
+                    if v >= WHOLE_MAP_DISTANCE {
+                        WHOLE_MAP_OBJECT_DISTANCE
+                    } else {
+                        v as f32
+                    }
+                })
+                .unwrap_or(900.0)
         }
     }
 
@@ -2123,7 +2535,13 @@ impl Settings {
             };
             self.mirror_size = self.mirror_size.min(128);
         }
-        log::warn!("safer graphics after a lost graphics device ({n}): msaa 1, SSAO off, textures compressed, shadows {} ({}), video memory {} of its limit, render scale {}", self.shadows, self.shadow_size, if n >= 2 { "half" } else { "two thirds" }, self.render_scale_text());
+        log::warn!(
+            "safer graphics after a lost graphics device ({n}): msaa 1, SSAO off, textures compressed, shadows {} ({}), video memory {} of its limit, render scale {}",
+            self.shadows,
+            self.shadow_size,
+            if n >= 2 { "half" } else { "two thirds" },
+            self.render_scale_text()
+        );
     }
 
     /// The render scale the picture is drawn at: FSR 1's quality's, or the render scale's (0:
@@ -2567,6 +2985,10 @@ mod sim_thread_tests;
 /// settings' own seat, which is where a seat set before this lives on.
 #[path = "settings/bus_seats.rs"]
 pub mod bus_seats;
+
+#[cfg(test)]
+#[path = "settings/others_detail_tests.rs"]
+mod others_detail_tests;
 
 #[cfg(test)]
 #[path = "settings/passenger_connections_tests.rs"]

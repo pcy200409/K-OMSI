@@ -5,17 +5,25 @@ use super::*;
 // Built-in steering profiles. These are gameplay tuning choices, not vehicle-specific
 // factory specifications. Profile 5 is a read-only indication of custom slider values.
 fn tag_preset_value(rb: &omsi_sim::rigid::RigidBody) -> f32 {
-    let Some(tag) = rb.tag_axle_steering else { return 0.0 };
+    let Some(tag) = rb.tag_axle_steering else {
+        return 0.0;
+    };
     let matches = |strength: f32, start: f32, end: f32| {
         (tag.multiplier - strength).abs() < 0.001
             && (tag.fade_start_kmh - start).abs() < 0.001
             && (tag.fade_end_kmh - end).abs() < 0.001
     };
-    if matches(0.5, 10.0, 30.0) { 1.0 }
-    else if matches(1.0, 15.0, 40.0) { 2.0 }
-    else if matches(1.5, 15.0, 40.0) { 3.0 }
-    else if matches(2.0, 15.0, 40.0) { 4.0 }
-    else { 5.0 }
+    if matches(0.5, 10.0, 30.0) {
+        1.0
+    } else if matches(1.0, 15.0, 40.0) {
+        2.0
+    } else if matches(1.5, 15.0, 40.0) {
+        3.0
+    } else if matches(2.0, 15.0, 40.0) {
+        4.0
+    } else {
+        5.0
+    }
 }
 
 pub(super) fn tag_preset_name(value: f32) -> &'static str {
@@ -29,7 +37,6 @@ pub(super) fn tag_preset_name(value: f32) -> &'static str {
     }
 }
 
-
 /// The value of the slider setting `verb` (`arg`: the seat's axis).
 pub(super) fn option_now(app: &App, verb: &str, arg: &str) -> Option<f32> {
     if let Some(field) = verb.strip_prefix("vr_nav_") {
@@ -41,7 +48,9 @@ pub(super) fn option_now(app: &App, verb: &str, arg: &str) -> Option<f32> {
     }
     if verb.starts_with("tag_") {
         let rb = app.player.as_ref()?.vehicle.rigid.as_ref()?;
-        if verb == "tag_preset" { return Some(tag_preset_value(rb)) }
+        if verb == "tag_preset" {
+            return Some(tag_preset_value(rb));
+        }
         let tag = rb.tag_axle_steering?;
         return match verb {
             "tag_axle" => Some((tag.axle + 1) as f32),
@@ -153,7 +162,9 @@ pub(super) fn option_set(
         return None; // Stored per bus, never in the desktop settings file.
     }
     if verb.starts_with("tag_") {
-        if !super::menu_pages::tag_axle_available(app) { return None; }
+        if !super::menu_pages::tag_axle_available(app) {
+            return None;
+        }
         if let Some(rb) = app.player.as_mut().and_then(|p| p.vehicle.rigid.as_mut()) {
             if verb == "tag_preset" {
                 // Keep the chosen rear axle when switching between presets.
@@ -170,8 +181,13 @@ pub(super) fn option_set(
                     // 'Custom' is an indicator, not a destructive preset.
                     _ => return None,
                 };
-                rb.set_tag_axle_steering(defaults.map(|(multiplier, fade_start_kmh, fade_end_kmh)|
-                    omsi_sim::rigid::TagAxleSteering { axle, multiplier, fade_start_kmh, fade_end_kmh }
+                rb.set_tag_axle_steering(defaults.map(
+                    |(multiplier, fade_start_kmh, fade_end_kmh)| omsi_sim::rigid::TagAxleSteering {
+                        axle,
+                        multiplier,
+                        fade_start_kmh,
+                        fade_end_kmh,
+                    },
                 ));
                 return None;
             }
@@ -180,15 +196,17 @@ pub(super) fn option_set(
                     "tag_axle" => {
                         let last = rb.wheel_axle.iter().copied().max().unwrap_or(1);
                         profile.axle = (v.round().max(2.0) as usize - 1).min(last);
-                    },
+                    }
                     "tag_multiplier" => profile.multiplier = v.clamp(0.0, 2.0),
                     "tag_fade_start" => {
                         profile.fade_start_kmh = v.clamp(0.0, 79.0);
-                        profile.fade_end_kmh = profile.fade_end_kmh.max(profile.fade_start_kmh + 1.0);
+                        profile.fade_end_kmh =
+                            profile.fade_end_kmh.max(profile.fade_start_kmh + 1.0);
                     }
                     "tag_fade_end" => {
                         profile.fade_end_kmh = v.clamp(1.0, 80.0);
-                        profile.fade_start_kmh = profile.fade_start_kmh.min(profile.fade_end_kmh - 1.0);
+                        profile.fade_start_kmh =
+                            profile.fade_start_kmh.min(profile.fade_end_kmh - 1.0);
                     }
                     _ => return None,
                 }
@@ -723,6 +741,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "alt_view" => s.alt_view,
         "precision_zoom" => s.precision_zoom,
         "zoom_hold_latch" => s.zoom_hold_latch,
+        "others_detail" => s.others_detail,
         "flashlight_cursor" => s.flashlight_cursor,
         "software_cursor" => s.software_cursor,
         "triple_screen" => s.triple.enabled,
@@ -763,12 +782,17 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
 /// Switch `id` on or off; the key and value to keep for the next game.
 pub(super) fn toggle_set(app: &mut App, id: &str, on: bool) -> Option<(&'static str, String)> {
     if id == "tag_steering" {
-        if !super::menu_pages::tag_axle_available(app) { return None; }
+        if !super::menu_pages::tag_axle_available(app) {
+            return None;
+        }
         if let Some(rb) = app.player.as_mut().and_then(|p| p.vehicle.rigid.as_mut()) {
             if on {
                 let rear = rb.wheel_axle.iter().copied().max().unwrap_or(0);
                 rb.set_tag_axle_steering(Some(omsi_sim::rigid::TagAxleSteering {
-                    axle: rear, multiplier: 1.0, fade_start_kmh: 15.0, fade_end_kmh: 40.0,
+                    axle: rear,
+                    multiplier: 1.0,
+                    fade_start_kmh: 15.0,
+                    fade_end_kmh: 40.0,
                 }));
             } else {
                 rb.set_tag_axle_steering(None);
@@ -1270,6 +1294,10 @@ fn toggle_set_graphics_and_controls(
         "software_cursor" => {
             app.settings.software_cursor = on;
             Some(("software_cursor", bit))
+        }
+        "others_detail" => {
+            app.settings.others_detail = on;
+            Some(("others_detail", bit))
         }
         "flashlight_cursor" => {
             app.settings.flashlight_cursor = on;
