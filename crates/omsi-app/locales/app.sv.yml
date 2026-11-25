@@ -3882,6 +3882,7 @@
 "Save under a name...": "Spara med ett namn..."
 "No saved situation of this map yet": "Ingen sparad situation för den här kartan än"
 "Saved as \"{}\"": "Sparat som ”{}”"
+
 "Automatic announcements: this route's HOF keeps one recording per stop, so there is nothing to press for.": "Automatiska utrop: denna linjes HOF-fil har en inspelning per hållplats, så det finns inget att trycka för."
 "Automatic announcements: this bus has no IBIS \"next stop\" key, so its announcements stay its own.": "Automatiska utrop: denna buss saknar IBIS-\"nästa hållplats\"-tangent, så dess utrop förblir dess egna."
 "Automatic announcements are off.": "Automatiska utrop är avstängda."
