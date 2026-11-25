@@ -1151,8 +1151,8 @@ pub(crate) fn triggers_storing(program: &Program, var: &str) -> Vec<String> {
         }
         let Some(b) = program.blocks.get(block as usize) else { return false };
         b.ops.iter().any(|op| match op {
-            omsi_script::Op::Store(v) => *v == id,
-            omsi_script::Op::Macro(m) => stores(program, *m, id, seen),
+            Op::Store(v) => *v == id,
+            Op::Macro(m) | Op::FallThrough(m) => stores(program, *m, id, seen),
             _ => false,
         })
     }
