@@ -17,7 +17,7 @@ impl Fixture {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!("omsi-traffic-body-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("car.bus"), "[model]\nmodel.cfg\n").unwrap();
+        std::fs::write(dir.join("car.bus"), "[model]\nmodel.cfg\n[mass]\n7\n").unwrap();
         std::fs::write(dir.join("model.cfg"), "").unwrap();
         let ty = Arc::new(VehicleType::load_ai(&dir, &dir.join("car.bus")).unwrap());
         Fixture { dir, ty }
