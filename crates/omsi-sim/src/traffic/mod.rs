@@ -36,8 +36,8 @@ pub use lane::{
     arc_point, pool_density, wrap_deg,
 };
 pub use lights::{
-    Aspect, DEFAULT_APPROACH, LightStop, RAIL_ASK_DISTANCE, TrafficLightController, UNLINKED_PHASE,
-    WAITING_AT_LINE, outage, set_outage,
+    Aspect, DEFAULT_APPROACH, LightStop, PLAYER_SEARCH_RANGE, TrafficLightController,
+    UNLINKED_PHASE, WAITING_AT_LINE, outage, set_outage,
 };
 pub use walk_path::PathFooting;
 
