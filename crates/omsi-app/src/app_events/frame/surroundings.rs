@@ -366,7 +366,7 @@ pub(super) fn lights(mut cx: LightsCx, dt: f32, daylight: omsi_sim::Daylight, be
             if !snowy {
                 let hook = puddles::road_water_hook(w, wetness);
                 omsi_sim::particles::set_road_water(Some(match flood.clone() {
-                    // (K-OMSI: and through the flood water, in full)
+                    // (and through the flood water, in full)
                     Some(f) => std::sync::Arc::new(move |x, y, z| hook(x, y, z).max(crate::flood::spray_of(f.depth(x, y)))),
                     None => hook,
                 }));
