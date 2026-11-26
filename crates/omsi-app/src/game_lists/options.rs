@@ -632,6 +632,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "precision_zoom" => s.precision_zoom,
         "zoom_hold_latch" => s.zoom_hold_latch,
         "flashlight_cursor" => s.flashlight_cursor,
+        "software_cursor" => s.software_cursor,
         "triple_screen" => s.triple.enabled,
         "triple_hud_center" => s.triple_hud_center,
         "triple_span" => s.triple_span,
@@ -1149,6 +1150,10 @@ fn toggle_set_graphics_and_controls(
         "zoom_hold_latch" => {
             app.settings.zoom_hold_latch = on;
             Some(("zoom_hold_latch", bit))
+        }
+        "software_cursor" => {
+            app.settings.software_cursor = on;
+            Some(("software_cursor", bit))
         }
         "flashlight_cursor" => {
             app.settings.flashlight_cursor = on;
