@@ -23,6 +23,8 @@ mod submit;
 pub(crate) use batch::DrawPlan;
 pub(crate) use ground::GroundPlan;
 pub(crate) use headlamp_shadow::{headlamp_shadow, own_headlamp, VehicleBox, HEADLAMP_SHADOW_REACH};
+#[cfg(test)]
+pub(crate) use setup::glass_picture_needed;
 pub(crate) use shadow::{CabinMotion, LampTiles};
 pub(crate) use shadow_plan::ShadowPlan;
 
