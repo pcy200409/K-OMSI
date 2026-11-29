@@ -3162,3 +3162,17 @@
 "Mirror panels with the indicators": "Panel kaca spion dengan lampu sein"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Panel kaca spion di kabin (Ctrl+M) hanya muncul saat lampu sein berkedip: sein kiri menampilkan spion kiri, sein kanan spion kanan, lampu hazard semuanya"
 "Missing font replacement": "Pengganti font yang hilang"
+
+"Passengers add weight to the bus": "Penumpang menambah berat bus"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Berat setiap penumpang, dari berkas .hum-nya, ditambahkan ke bus di tempat ia duduk atau berdiri: bus penuh berangkat, mengerem, dan menanjak sebagai kendaraan yang lebih berat; jika mati, berat bus sesuai berkasnya"
+"Passenger weight": "Berat penumpang"
+"For passengers whose file gives no weight; default 75 kg": "Untuk penumpang yang berkasnya tidak mencantumkan berat; bawaan 75 kg"
+"Road dirt on the vehicles": "Kotoran jalan pada kendaraan"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: kendaraan mengumpulkan kotoran jalan di tempat jatuhnya - cipratan di belakang roda dan sisi bawah di jalan basah, lapisan di bagian belakang, debu saat kering, lumpur salju di musim dingin - dan hujan mencucinya; jika mati: kotoran bawaan bus, seperti di OMSI 2"
+"Traction": "Traksi"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Seberapa keras mesin bus yang kamu kendarai (juga trem dan trolleybus)"
+
+"Time format": "Format waktu"
+"24-hour": "24 jam"
+"12-hour (AM/PM)": "12 jam (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

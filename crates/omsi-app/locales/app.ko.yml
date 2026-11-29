@@ -4242,3 +4242,17 @@
 "Mirror panels with the indicators": "방향지시등과 연동되는 미러 패널"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "운전석 미러 패널(Ctrl+M)은 방향지시등이 깜빡일 때만 나타납니다: 왼쪽은 왼쪽 미러, 오른쪽은 오른쪽 미러, 비상등은 모두"
 "Missing font replacement": "누락된 글꼴 대체"
+
+"Passengers add weight to the bus": "승객 무게를 버스에 더하기"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "각 승객의 .hum 파일 무게가 앉거나 선 위치에서 버스에 더해집니다. 꽉 찬 버스는 더 무거운 차량처럼 출발하고 제동하고 오르막을 오릅니다. 끄면 버스 무게는 파일에 적힌 그대로입니다"
+"Passenger weight": "승객 무게"
+"For passengers whose file gives no weight; default 75 kg": "파일에 무게가 없는 승객에게 적용; 기본값 75 kg"
+"Road dirt on the vehicles": "차량에 묻는 도로 오물"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: 차량은 오물이 닿는 곳에 도로 오물이 쌓입니다. 젖은 도로에서는 바퀴 뒤와 아래쪽 옆면에 튄 자국, 뒤쪽에 막, 건조할 때는 먼지, 겨울에는 진눈깨비. 비가 씻어냅니다. 끄면 OMSI 2처럼 버스 고유의 오물"
+"Traction": "견인"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "운전 중인 버스 모터의 소리 크기(전차와 트롤리버스도 포함)"
+
+"Time format": "시간 형식"
+"24-hour": "24시간제"
+"12-hour (AM/PM)": "12시간제 (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

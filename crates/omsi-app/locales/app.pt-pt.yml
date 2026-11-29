@@ -4615,3 +4615,17 @@
 "Mirror panels with the indicators": "Painéis dos espelhos com os piscas"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Os painéis dos espelhos na cabina (Ctrl+M) só aparecem enquanto um pisca está a piscar: o esquerdo mostra o espelho esquerdo, o direito o direito, os quatro piscas todos"
 "Missing font replacement": "Substituir tipos de letra em falta"
+
+"Passengers add weight to the bus": "Os passageiros aumentam o peso do autocarro"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "O peso de cada passageiro, do seu ficheiro .hum, soma-se ao autocarro onde vai sentado ou de pé: um autocarro cheio arranca, trava e sobe como o veículo mais pesado que é; desligado, o autocarro pesa o que diz o seu ficheiro"
+"Passenger weight": "Peso do passageiro"
+"For passengers whose file gives no weight; default 75 kg": "Para passageiros cujo ficheiro não indica peso; predefinição 75 kg"
+"Road dirt on the vehicles": "Sujidade da estrada nos veículos"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: os veículos acumulam sujidade onde ela cai - salpicos atrás das rodas e nos lados de baixo com a estrada molhada, uma película atrás, pó com tempo seco, neve lamacenta no inverno - e a chuva lava-a; desligado: a sujidade própria do autocarro, como no OMSI 2"
+"Traction": "Tracção"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Quão alto é o motor do autocarro que conduz (também elétricos e tróleibus)"
+
+"Time format": "Formato do relógio"
+"24-hour": "24 horas"
+"12-hour (AM/PM)": "12 horas (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

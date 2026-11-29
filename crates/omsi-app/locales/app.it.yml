@@ -3472,3 +3472,17 @@
 "Mirror panels with the indicators": "Pannelli specchi con le frecce"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "I pannelli degli specchi in cabina (Ctrl+M) compaiono solo mentre lampeggia una freccia: la sinistra mostra lo specchio sinistro, la destra il destro, le luci di emergenza tutti"
 "Missing font replacement": "Sostituisci i font mancanti"
+
+"Passengers add weight to the bus": "I passeggeri aumentano il peso dell'autobus"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Il peso di ogni passeggero, dal suo file .hum, si aggiunge all'autobus dove siede o sta in piedi: un autobus pieno parte, frena e sale come il veicolo più pesante che è; disattivato, l'autobus pesa quanto dice il suo file"
+"Passenger weight": "Peso del passeggero"
+"For passengers whose file gives no weight; default 75 kg": "Per i passeggeri il cui file non indica un peso; predefinito 75 kg"
+"Road dirt on the vehicles": "Sporco stradale sui veicoli"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: i veicoli raccolgono lo sporco della strada dove arriva - spruzzi dietro le ruote e sui fianchi bassi con strada bagnata, una patina sul retro, polvere col secco, neve fangosa d'inverno - e la pioggia lo lava; disattivato: lo sporco proprio dell'autobus, come in OMSI 2"
+"Traction": "Trazione"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Quanto è forte il motore del bus che guidi (anche tram e filobus)"
+
+"Time format": "Formato dell’ora"
+"24-hour": "24 ore"
+"12-hour (AM/PM)": "12 ore (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

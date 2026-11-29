@@ -4308,3 +4308,17 @@
 "Mirror panels with the indicators": "Panells de retrovisors amb els intermitents"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Els panells de retrovisors a la cabina (Ctrl+M) només apareixen mentre parpelleja un intermitent: l'esquerre mostra el retrovisor esquerre, el dret el dret, les llums d'emergència tots"
 "Missing font replacement": "Substitució de tipus de lletra absents"
+
+"Passengers add weight to the bus": "Els passatgers afegeixen pes a l'autobús"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "El pes de cada passatger, del seu fitxer .hum, s'afegeix a l'autobús on seu o està dret: un autobús ple arrenca, frena i puja com el vehicle més pesat que és; desactivat, l'autobús pesa el que diu el seu fitxer"
+"Passenger weight": "Pes del passatger"
+"For passengers whose file gives no weight; default 75 kg": "Per als passatgers el fitxer dels quals no indica cap pes; per defecte 75 kg"
+"Road dirt on the vehicles": "Brutícia de la carretera als vehicles"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: els vehicles acumulen brutícia on cau - esquitxades darrere les rodes i als laterals baixos amb la carretera mullada, una capa al darrere, pols en sec, neu fosa a l'hivern - i la pluja la renta; desactivat: la brutícia pròpia de l'autobús, com a OMSI 2"
+"Traction": "Tracció"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Com de fort és el motor de l'autobús que conduïu (tramvies i troleibusos també)"
+
+"Time format": "Format de l’hora"
+"24-hour": "24 hores"
+"12-hour (AM/PM)": "12 hores (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

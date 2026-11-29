@@ -4635,3 +4635,17 @@
 "Mirror panels with the indicators": "Spiegelfenster mit den Blinkern"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Die Spiegelfenster im Cockpit (Strg+M) erscheinen nur, während ein Blinker blinkt: der linke zeigt den linken Spiegel, der rechte den rechten, die Warnblinkanlage alle"
 "Missing font replacement": "Ersatz für fehlende Schriftarten"
+
+"Passengers add weight to the bus": "Fahrgäste erhöhen das Gewicht des Busses"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Das Gewicht jedes Fahrgasts aus seiner .hum-Datei kommt dort zum Bus hinzu, wo er sitzt oder steht: Ein voller Bus fährt an, bremst und steigt wie das schwerere Fahrzeug, das er ist; aus: Der Bus wiegt, was seine Datei angibt"
+"Passenger weight": "Gewicht eines Fahrgasts"
+"For passengers whose file gives no weight; default 75 kg": "Für Fahrgäste, deren Datei kein Gewicht angibt; Standard 75 kg"
+"Road dirt on the vehicles": "Straßenschmutz an den Fahrzeugen"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: Die Fahrzeuge sammeln Straßenschmutz dort, wo er hinkommt - Spritzwasser hinter den Rädern und an den unteren Seiten bei nasser Straße, ein Film am Heck, Staub bei Trockenheit, Schneematsch im Winter - und der Regen wäscht ihn ab; aus: der eigene Schmutz des Busses wie in OMSI 2"
+"Traction": "Antrieb"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Wie laut der Motor des von dir gefahrenen Busses ist (auch bei Straßenbahnen und Oberleitungsbussen)"
+
+"Time format": "Zeitformat"
+"24-hour": "24 Stunden"
+"12-hour (AM/PM)": "12 Stunden (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

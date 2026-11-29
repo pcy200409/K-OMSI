@@ -4060,3 +4060,17 @@
 "Mirror panels with the indicators": "Spegelpaneler med blinkersen"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Spegelpanelerna i hytten (Ctrl+M) visas bara medan en blinker blinkar: vänster visar vänster spegel, höger höger spegel, varningsblinkersen alla"
 "Missing font replacement": "Ersätt saknade teckensnitt"
+
+"Passengers add weight to the bus": "Passagerare gör bussen tyngre"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Varje passagerares vikt, från dess .hum-fil, läggs till bussen där den sitter eller står: en full buss startar, bromsar och klättrar som det tyngre fordon den är; av: bussen väger vad dess fil säger"
+"Passenger weight": "Passagerarvikt"
+"For passengers whose file gives no weight; default 75 kg": "För passagerare vars fil inte anger någon vikt; standard 75 kg"
+"Road dirt on the vehicles": "Vägsmuts på fordonen"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: fordonen samlar vägsmuts där den hamnar - stänk bakom hjulen och på de nedre sidorna på våt väg, en hinna baktill, damm när det är torrt, snömodd på vintern - och regnet sköljer bort den; av: bussens egen smuts, som i OMSI 2"
+"Traction": "Traktion"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Högt ljudet från motorn i bussen du kör (även för spårvagnar och trådbussar)"
+
+"Time format": "Tidsformat"
+"24-hour": "24 timmar"
+"12-hour (AM/PM)": "12 timmar (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

@@ -3826,3 +3826,17 @@
 "Mirror panels with the indicators": "Spiegelpanelen met de richtingaanwijzers"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "De spiegelpanelen in de cabine (Ctrl+M) verschijnen alleen terwijl een richtingaanwijzer knippert: links toont de linkerspiegel, rechts de rechterspiegel, de alarmlichten alle"
 "Missing font replacement": "Ontbrekende lettertypen vervangen"
+
+"Passengers add weight to the bus": "Passagiers maken de bus zwaarder"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Het gewicht van elke passagier, uit zijn .hum-bestand, komt bij de bus waar hij zit of staat: een volle bus trekt op, remt en klimt als het zwaardere voertuig dat hij is; uit: de bus weegt wat zijn bestand zegt"
+"Passenger weight": "Gewicht van een passagier"
+"For passengers whose file gives no weight; default 75 kg": "Voor passagiers wier bestand geen gewicht geeft; standaard 75 kg"
+"Road dirt on the vehicles": "Wegvuil op de voertuigen"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: de voertuigen verzamelen wegvuil waar het terechtkomt - opspattend water achter de wielen en op de onderkant van de zijkanten op een natte weg, een film op de achterkant, stof bij droogte, sneeuwbrij in de winter - en de regen spoelt het af; uit: het eigen vuil van de bus, zoals in OMSI 2"
+"Traction": "Tractie"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Hoe luid de motor van de bus die je rijdt is (ook bij trams en trolleybussen)"
+
+"Time format": "Tijdnotatie"
+"24-hour": "24 uur"
+"12-hour (AM/PM)": "12 uur (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

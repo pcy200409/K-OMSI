@@ -4613,3 +4613,17 @@
 "Mirror panels with the indicators": "後視鏡面板隨方向燈顯示"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "駕駛室的後視鏡面板（Ctrl+M）只在方向燈閃爍時出現：左側顯示左後視鏡，右側顯示右後視鏡，警示燈則全部顯示"
 "Missing font replacement": "替換缺少的字型"
+
+"Passengers add weight to the bus": "乘客增加公車重量"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "每位乘客 .hum 檔案中的重量，會加在他坐或站的位置上：滿載的公車會像較重的車輛一樣起步、煞車和爬坡；關閉時，公車重量與其檔案相同"
+"Passenger weight": "乘客重量"
+"For passengers whose file gives no weight; default 75 kg": "用於檔案未標明重量的乘客；預設 75 kg"
+"Road dirt on the vehicles": "車輛上的道路污垢"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced：車輛會在污垢落下之處累積道路污垢 - 濕路上車輪後方與車身下側的濺泥、車尾的污膜、乾燥時的灰塵、冬天的雪泥 - 雨水會將其沖刷，洗車可清除；關閉時：公車本身的污垢，同 OMSI 2"
+"Traction": "牽引"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "您所駕駛公車的馬達音量（電車與無軌電車也適用）"
+
+"Time format": "時間格式"
+"24-hour": "24小時制"
+"12-hour (AM/PM)": "12小時制 (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

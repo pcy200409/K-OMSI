@@ -3467,3 +3467,17 @@
 "Mirror panels with the indicators": "Sinyallerle ayna panelleri"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Kabindeki ayna panelleri (Ctrl+M) yalnızca bir sinyal yanıp sönerken görünür: sol sinyal sol aynayı, sağ sinyal sağ aynayı, dörtlüler hepsini gösterir"
 "Missing font replacement": "Eksik yazı tipini değiştir"
+
+"Passengers add weight to the bus": "Yolcular otobüsün ağırlığını artırır"
+"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Her yolcunun .hum dosyasındaki ağırlığı, oturduğu ya da durduğu yerde otobüse eklenir: dolu bir otobüs daha ağır bir araç olarak kalkar, fren yapar ve yokuş çıkar; kapalıyken otobüs dosyasında yazan kadar ağırdır"
+"Passenger weight": "Yolcu ağırlığı"
+"For passengers whose file gives no weight; default 75 kg": "Dosyasında ağırlık olmayan yolcular için; varsayılan 75 kg"
+"Road dirt on the vehicles": "Araçlarda yol kiri"
+"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: araçlar yol kirini düştüğü yerde toplar - ıslak yolda tekerleklerin arkasında ve alt yanlarda sıçrama, arkada film, kuruda toz, kışın sulu kar - ve yağmur onu yıkar; kapalıyken: otobüsün kendi kiri, OMSI 2'deki gibi"
+"Traction": "Çekiş"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Sürdüğünüz otobüsün motorunun ne kadar sesli olduğu (tramvay ve troleybüsler de dahil)"
+
+"Time format": "Saat biçimi"
+"24-hour": "24 saat"
+"12-hour (AM/PM)": "12 saat (AM/PM)"
+"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"
