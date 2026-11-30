@@ -302,16 +302,26 @@ pub fn set_setting_hosts(hosts: &[String]) {
 
 /// The hosts the player allowed (nothing before [`load_hosts`] ran, in the tests as well).
 pub fn hosts() -> Vec<String> {
-    HOSTS
+    let mut hosts = HOSTS
         .lock()
         .unwrap_or_else(|e| e.into_inner())
         .clone()
-        .unwrap_or_default()
+        .unwrap_or_default();
+    // K-OMSI: the OBIS live feed is allowed without `websocket-hosts.txt` for a player who has
+    // the OBIS client (as K-OMSI's own omsi.ws allowed it before openOMSI had one)
+    if !hosts.iter().any(|h| h == KOMSI_OBIS_HOST) && crate::api::has_original("obis") {
+        hosts.push(KOMSI_OBIS_HOST.to_string());
+    }
+    hosts
 }
 
 /// Whether `host` is still on the player's list. Before the list is loaded the host was
 /// checked when the feed opened, so there is nothing to revoke yet.
 fn allowed_now(host: &str) -> bool {
+    // K-OMSI: OBIS's host stays allowed with the OBIS client installed (see [`hosts`])
+    if host.eq_ignore_ascii_case(KOMSI_OBIS_HOST) && crate::api::has_original("obis") {
+        return true;
+    }
     let allow = HOSTS.lock().unwrap_or_else(|e| e.into_inner());
     match allow.as_ref() {
         Some(list) => list.iter().any(|a| a.eq_ignore_ascii_case(host)),
@@ -331,6 +341,9 @@ fn host_removed(allowed: &Allowed, host: &str, url: &str, state: &Mutex<String>)
     set_state(state, "closed");
     true
 }
+
+/// K-OMSI: OBIS's host, allowed by default with the OBIS client installed (see [`hosts`]).
+pub const KOMSI_OBIS_HOST: &str = "obis.kr";
 
 /// What one read of a feed gave.
 pub enum Next {
@@ -476,6 +489,22 @@ fn push(queue: &Mutex<VecDeque<String>>, text: String) {
     q.push_back(text);
 }
 
+/// K-OMSI: OBIS's feed sends whole snapshots of every bus (more than [`MAX_MESSAGE`] with many
+/// players), so `obis.kr` keeps the limit K-OMSI's own omsi.ws had.
+const KOMSI_OBIS_MAX_MESSAGE: usize = 8 * 1024 * 1024;
+
+fn message_limit(url: &str) -> usize {
+    let host = url
+        .strip_prefix("wss://")
+        .and_then(|r| r.split(['/', '?', '#']).next())
+        .unwrap_or("");
+    if host.eq_ignore_ascii_case(KOMSI_OBIS_HOST) {
+        KOMSI_OBIS_MAX_MESSAGE
+    } else {
+        MAX_MESSAGE
+    }
+}
+
 /// One feed's thread: connect, drain, and when the connection ends wait and connect again.
 /// The host is checked again on the way, so removing it from the player's list closes the feed.
 fn run(
@@ -487,6 +516,7 @@ fn run(
     state: Arc<Mutex<String>>,
     stop: Arc<AtomicBool>,
 ) {
+    let max = message_limit(&url);
     while !stop.load(Ordering::Relaxed) {
         if host_removed(&allowed, &host, &url, &state) {
             return;
@@ -505,7 +535,7 @@ fn run(
                     }
                     match link.next() {
                         Next::Text(t) => {
-                            if t.len() <= MAX_MESSAGE {
+                            if t.len() <= max {
                                 push(&queue, t);
                             }
                         }
