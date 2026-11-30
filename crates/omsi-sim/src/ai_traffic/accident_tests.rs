@@ -116,6 +116,7 @@ fn lossless(_: &AccidentMsg, _: usize) -> bool {
 }
 
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_clients_accident_is_the_hosts_and_its_police_clear_it() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -153,6 +154,7 @@ fn a_clients_accident_is_the_hosts_and_its_police_clear_it() {
 /// The first two sendings of every kind of message are lost - hits, calls, states and the
 /// answers to each: everything arrives in the end, and nothing is done twice.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn lost_messages_are_sent_again_and_taken_once() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -181,6 +183,7 @@ fn lost_messages_are_sent_again_and_taken_once() {
 /// Every state the host sends is lost for a while: the client learns of the accident, and
 /// that it left the scene, once the link carries again.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_client_that_leaves_the_scene_is_told_so_after_a_loss() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -252,6 +255,7 @@ fn hit_on(host: &TrafficSim, id: u64, seq: u32) -> AccidentMsg {
 /// The client hit a car (1), called the police (2) and hit another car (3), and the call
 /// arrives last: it clears the first accident, not the second.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_late_call_clears_only_the_accidents_before_it() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -271,6 +275,7 @@ fn a_late_call_clears_only_the_accidents_before_it() {
 
 /// The same with the car hit again after the call: it stays where the second hit left it.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_late_call_leaves_a_car_hit_again_after_it() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -292,6 +297,7 @@ fn a_late_call_leaves_a_car_hit_again_after_it() {
 /// The call (2) overtakes the hit it covers (1): the car is pushed but not left standing,
 /// and the client is told of no accident; a hit after the call is one.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_hit_arriving_after_the_call_that_covers_it_leaves_no_accident() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -325,6 +331,7 @@ fn a_hit_arriving_after_the_call_that_covers_it_leaves_no_accident() {
 /// Every hit is lost for 20 s: it is sent again all that time, and reaches the host once
 /// the link carries again.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_hit_lost_for_long_reaches_the_host_in_the_end() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -489,6 +496,7 @@ fn the_scripts_hazard_switch_decides_where_there_is_one() {
 /// come after it: a hit whose answer is lost while hundreds of later ones are answered, and
 /// a copy of it delayed past the client's next word, are carried out once.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_hit_answered_late_is_carried_out_once_after_hundreds_of_others() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
@@ -539,6 +547,7 @@ fn a_hit_answered_late_is_carried_out_once_after_hundreds_of_others() {
 /// numbers from 1, and the host takes none of its hits for the old player's, while the old
 /// player's accident ends with it.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_player_given_a_departed_players_id_starts_afresh() {
     let f = Fixture::new();
     let mut s = Session::new(&f);
