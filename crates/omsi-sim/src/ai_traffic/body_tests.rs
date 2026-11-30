@@ -522,6 +522,7 @@ fn a_stop_request_fires_the_trigger_on_the_timetable_bus_only() {
 
 /// OMSI 2's accident (manual 2.11).
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_car_the_player_hits_stands_with_its_hazards_on_until_the_police_come() {
     let f = Fixture::new();
     let lane = LaneBuilder::arc(DVec3::ZERO, 0.0, 1000.0, 0.0, 0.0, LaneKind::Street, 3.0);
