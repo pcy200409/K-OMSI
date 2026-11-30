@@ -229,6 +229,8 @@ pub struct PluginState {
     pub(crate) process_entry: Option<PathBuf>,
     /// The read-only WebSocket feeds it listens to (`omsi.ws`, #3098).
     pub feeds: crate::ws::Feeds,
+    /// K-OMSI: omsi.obis's connection (the player's bus to OBIS).
+    pub obis: super::fns::net::ObisSender,
     /// Where its own files are (`plugin.read`, images, sounds): None for none.
     pub folder: Option<PathBuf>,
     /// Its data folder (`storage`, `files`), made when first written.
@@ -285,6 +287,7 @@ impl PluginState {
             native_io: Default::default(),
             process_entry: None,
             feeds: Default::default(),
+            obis: Default::default(),
             folder,
             data_dir,
             hub,
