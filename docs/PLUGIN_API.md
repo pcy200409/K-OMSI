@@ -4200,7 +4200,7 @@ local right, ahead = omsi.vec.to_local(px, py, x, y, heading)
 
 ## K-OMSI
 
-The functions K-OMSI's own changes add: OBIS and the original programs (`komsi.original`, `obis.*`, `ws.*`), the flood water (`bus.water`) and the passengers (`people.*`).
+The functions K-OMSI's own changes add: OBIS and the original programs (`komsi.original`, `obis.*`; OBIS's live feed is openOMSI's own `omsi.ws`, with `obis.kr` allowed when the OBIS client is installed), the flood water (`bus.water`) and the paper tickets (`people.take_ticket`).
 
 ### omsi.bus.water
 
@@ -4318,64 +4318,6 @@ Stops sending (OBIS shows the bus as gone after a while).
 
 *Since 0.2.22. Permission: `network_remote`.*
 
-### omsi.people.cancel
-
-`omsi.people.cancel(id)` → true, or false and the reason
-
-K-OMSI: somebody on their way into the player's bus (`passenger_ticket` names them; in the doorway, say, having asked where it goes) does not get on after all: back to the stop, and they do not board that bus again while it stands there.
-
-Parameters: `id` integer.
-
-*Since 0.2.22. Permission: `traffic_write`.*
-
-### omsi.people.hold
-
-`omsi.people.hold(id, seconds)` → true, or false and the reason
-
-K-OMSI: a passenger of the player's bus stops where they are - in the doorway, at the validator or the cash desk, in the aisle, in the doorway getting off - for `seconds` (120 at most; 0 lets them go on). The people behind them wait.
-
-Parameters: `id` integer; `seconds` number.
-
-*Since 0.2.22. Permission: `traffic_write`.*
-
-### omsi.people.leave
-
-`omsi.people.leave(id, [anywhere])` → true, or false and the reason
-
-K-OMSI: a rider of the player's bus gets up, asks to stop and walks to the nearest exit: off at the next stop, or - `anywhere` - as soon as the driver opens that door, stop or no stop.
-
-Parameters: `id` integer; `anywhere` bool, optional.
-
-*Since 0.2.22. Permission: `traffic_write`.*
-
-### omsi.people.move
-
-`omsi.people.move(id, to)` → true, or false and the reason
-
-K-OMSI: a rider of the player's bus, at their place, walks to another free place while the bus runs: `"seat"`, `"stand"` (a standing place) or `"door"` (the standing place nearest an exit, without asking to stop). False and the reason when there is no free place of that kind.
-
-Parameters: `id` integer; `to` string.
-
-*Since 0.2.22. Permission: `traffic_write`.*
-
-### omsi.people.runner
-
-`omsi.people.runner()` → true, or false and the reason
-
-K-OMSI: somebody late runs for the player's bus standing at a stop - out of sight behind it, or a pedestrian walking near - and boards if the doors open for them; left behind, they stand a moment and walk back. `people.list` marks them `late`. False and the reason when the bus stands at no stop.
-
-*Since 0.2.22. Permission: `traffic_write`.*
-
-### omsi.people.stay
-
-`omsi.people.stay(id, [stay])` → true, or false and the reason
-
-K-OMSI: a rider of the player's bus stays in - not off at their stop, not at the terminus - until `people.stay(id, false)` or `people.leave`.
-
-Parameters: `id` integer; `stay` bool, optional.
-
-*Since 0.2.22. Permission: `traffic_write`.*
-
 ### omsi.people.take_ticket
 
 `omsi.people.take_ticket(id)` → true, or false and the reason
@@ -4386,39 +4328,7 @@ Parameters: `id` integer.
 
 *Since 0.2.22. Permission: `traffic_write`.*
 
-### omsi.ws.close
 
-`omsi.ws.close()` → nil
-
-Ends the connection.
-
-*Since 0.2.22. Permission: `network_remote`.*
-
-### omsi.ws.open
-
-`omsi.ws.open(url)` → true, or false and the reason
-
-Starts listening to a public live feed over a WebSocket, read-only: the plugin never sends. Only `wss://obis.kr/...` (OBIS, the buses of the other players) is allowed, no port and no other host. The connection runs in the background and is opened again every 5 seconds after a break; opening again replaces the old one. Read what came in with `omsi.ws.poll`.
-
-Parameters: `url` string.
-
-*Since 0.2.22. Permission: `network_remote`.*
-
-### omsi.ws.poll
-
-`omsi.ws.poll()` → list of strings
-
-The text messages that came in since the last call, oldest first (at most the last 4: a feed sends whole snapshots). Empty without a connection.
-
-*Since 0.2.22. Permission: `network_remote`.*
-
-### omsi.ws.state
-
-`omsi.ws.state()` → string
-
-`"connecting"`, `"open"`, `"waiting"` (broken, opened again soon) or `"closed"` (never opened, or `omsi.ws.close`).
-
-*Since 0.2.22. Permission: `network_remote`.*
 ## Events
 
 Register a handler with `omsi.on(name, fn)` or define a global function `on_<name>`. The handler gets the arguments listed after the name. Events that compare two frames (doors, gears, stops, the light ahead) are only worked out while some plugin listens.
