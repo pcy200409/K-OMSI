@@ -15,6 +15,8 @@ pub mod cables;
 pub mod docs;
 pub mod events;
 mod fns;
+/// K-OMSI: whether the player has an original program (OBIS client, TACO); see `crate::ws::hosts`.
+pub(crate) use fns::net::has_original;
 pub mod json;
 pub mod meshes;
 pub mod paths;
