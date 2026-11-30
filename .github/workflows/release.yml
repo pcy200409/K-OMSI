@@ -577,8 +577,12 @@ jobs:
             gh release upload "v$VERSION" $files SHA256SUMS --clobber
             gh release edit "v$VERSION" --title "K-OMSI $VERSION" --notes-file ../notes.md
           else
+            # K-OMSI: a main-line release is not marked "Latest" (user decision 2026-11-30):
+            # 0.4.33 and the 0.4.32.x update line read only GitHub's one "latest" release, and
+            # 0.4.34 and later take their own line's newest from the list (see the updater)
             gh release create "v$VERSION" $files SHA256SUMS \
               --verify-tag \
+              --latest=false \
               --title "K-OMSI $VERSION" \
               --notes-file ../notes.md
           fi
