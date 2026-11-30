@@ -54,11 +54,10 @@ mod unpack;
 pub use unpack::unpack;
 
 /// The project on GitHub.
-pub const REPO: &str = "openOMSI-org/openOMSI";
-pub const REPO_URL: &str = "https://github.com/openOMSI-org/openOMSI";
-const LATEST_API: &str = "https://api.github.com/repos/openOMSI-org/openOMSI/releases/latest";
-const RELEASES_API: &str =
-    "https://api.github.com/repos/openOMSI-org/openOMSI/releases?per_page=100";
+pub const REPO: &str = "pcy200409/K-OMSI";
+pub const REPO_URL: &str = "https://github.com/pcy200409/K-OMSI";
+const LATEST_API: &str = "https://api.github.com/repos/pcy200409/K-OMSI/releases/latest";
+const RELEASES_API: &str = "https://api.github.com/repos/pcy200409/K-OMSI/releases?per_page=100";
 const RELEASE_PAGES: u32 = 5;
 const NEWEST_API: &str = "https://api.github.com/repos/openOMSI-org/openOMSI/releases?per_page=10";
 pub const FIRST_SELF_TESTED: &str = "0.2.32";
@@ -318,6 +317,20 @@ pub fn newer(candidate: &str, current: &str) -> bool {
     !version_parts(candidate).is_empty() && compare(candidate, current).is_gt()
 }
 
+/// K-OMSI: whether `candidate` is on `current`'s line of releases, the only ones offered
+/// (user decision 2026-11-30). The main line is `0.4.N` (three parts): a build on it is offered
+/// newer `0.4.N` releases only, never an update line's. An update line is a release with a
+/// fourth part (`0.4.32.1`, an update of 0.4.32): a build on it is offered that line's
+/// releases only (`0.4.32.2`, ...), never the main line's.
+pub fn same_line(candidate: &str, current: &str) -> bool {
+    let (c, v) = (version_parts(current), version_parts(candidate));
+    if c.len() >= 4 {
+        v.len() >= 4 && v[..3] == c[..3]
+    } else {
+        !v.is_empty() && v.len() <= 3
+    }
+}
+
 fn compare(a: &str, b: &str) -> std::cmp::Ordering {
     let (mut a, mut b) = (version_parts(a), version_parts(b));
     let n = a.len().max(b.len());
@@ -510,14 +523,21 @@ fn latest_on(beta: bool) -> anyhow::Result<Option<Release>> {
         };
     }
     let broken = crate::recovery::listed_broken();
-    match fetch_text(&url).and_then(|t| Ok(serde_json::from_str::<serde_json::Value>(&t)?)) {
-        Ok(v) => stable_release(
-            &v,
-            current_version(),
-            &broken,
-            !cfg!(any(target_os = "android", target_os = "ios")),
-            crate::recovery::is_bad,
-        ),
+    // (K-OMSI: GitHub's one "latest" release cannot serve two lines of releases, so the
+    // newest stable release of this build's line is taken from the list instead)
+    match fetch_text(&format!("{RELEASES_API}&page=1"))
+        .and_then(|t| Ok(serde_json::from_str::<serde_json::Value>(&t)?))
+    {
+        Ok(list) => match newest_stable_on_line(&list, current_version()) {
+            Some(v) => stable_release(
+                v,
+                current_version(),
+                &broken,
+                !cfg!(any(target_os = "android", target_os = "ios")),
+                crate::recovery::is_bad,
+            ),
+            None => Ok(None),
+        },
         // (the API: an address over its limit gets 403 for an hour, and some networks reach
         // github.com but not api.github.com - github.com says the latest tag as well)
         Err(e) => {
@@ -527,6 +547,21 @@ fn latest_on(beta: bool) -> anyhow::Result<Option<Release>> {
                 .map_err(|e2| anyhow::anyhow!("{e} (and github.com: {e2})"))
         }
     }
+}
+
+/// K-OMSI: the newest published stable release (not a draft, not a beta) on `current`'s line
+/// of releases (see [`same_line`]) in a GitHub API list, newer or not (`stable_release`
+/// decides: an upgrade, or the way back from a release flagged broken).
+fn newest_stable_on_line<'a>(list: &'a serde_json::Value, current: &str) -> Option<&'a serde_json::Value> {
+    let tag = |r: &serde_json::Value| r["tag_name"].as_str().unwrap_or("").to_string();
+    list.as_array()?
+        .iter()
+        .filter(|r| {
+            r["draft"].as_bool() != Some(true)
+                && r["prerelease"].as_bool() != Some(true)
+                && same_line(&tag(r), current)
+        })
+        .max_by(|a, b| compare(&tag(a), &tag(b)))
 }
 
 fn stable_release(
@@ -578,6 +613,7 @@ fn latest_from_site() -> anyhow::Result<Option<Release>> {
     let version = tag.trim_start_matches(['v', 'V']).to_string();
     if is_test_build(current_version())
         || !newer(&version, current_version())
+        || !same_line(&version, current_version())
         || crate::recovery::is_bad(&version)
     {
         return Ok(None);
@@ -661,6 +697,7 @@ fn parse_release_with_health(
     if v["draft"].as_bool() == Some(true)
         || (!beta && v["prerelease"].as_bool() == Some(true))
         || !newer(&version, current)
+        || !same_line(&version, current)
     {
         return Ok(None);
     }
