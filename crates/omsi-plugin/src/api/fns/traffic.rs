@@ -2,7 +2,10 @@
 
 use super::{def, multi, o, p, rec};
 use crate::api::{ApiError, ApiFn, Ctx, Value};
-use crate::io::{AiCar, Person, TicketAsk, TicketChange, TicketKind};
+// (K-OMSI: PaxCommand stays for the paper tickets' people.take_ticket; the passenger trouble
+// pack's people.hold/stay/leave/cancel/runner/move are not offered any more)
+#[allow(unused_imports)]
+use crate::io::{AiCar, PaxCommand, Person, TicketAsk, TicketChange, TicketKind};
 
 const NEW: &str = crate::api::VERSION;
 /// The passengers' tickets (`people.get`, `people.set_ticket`, the `passenger_ticket` event).
@@ -88,6 +91,7 @@ fn person(p: Person) -> Value {
         ("model", p.model.into()),
         ("voice", p.voice.into()),
         ("complaint", Value::Int(p.complaint as i64)),
+        ("late", p.late.into()),
     ])
 }
 
@@ -110,6 +114,11 @@ pub(crate) fn ticket_ask(a: TicketAsk) -> Value {
             a.destination_index.map(|k| k + 1).into(),
         ),
     ])
+}
+
+#[allow(dead_code)]
+fn person_id(id: i64, f: &str) -> Result<u32, ApiError> {
+    u32::try_from(id).map_err(|_| ApiError(format!("omsi.people.{f}: no such person")))
 }
 
 /// `people.set_ticket`'s table.
