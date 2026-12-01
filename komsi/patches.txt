@@ -53,3 +53,4 @@ patch/no-mx
 patch/pax-virtual-stop
 patch/updater-keep-plugins
 patch/no-accidents
+patch/radio-hls
