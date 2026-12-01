@@ -185,6 +185,12 @@ impl StreamBuf {
         self.closed.store(true, Ordering::Release);
     }
 
+    /// Drop the sound waiting to be played (a file skipped): what is pushed from now on plays.
+    pub fn flush(&self) {
+        let _tx = self.feed.lock();
+        self.flush_to.store(self.pushed.load(Ordering::Relaxed), Ordering::Release);
+    }
+
     pub fn set_status(&self, s: impl Into<String>) {
         *self.status.lock() = s.into();
     }
