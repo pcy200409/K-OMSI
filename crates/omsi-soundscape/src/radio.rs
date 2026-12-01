@@ -208,13 +208,18 @@ pub struct Radio {
     offset: usize,
     power: bool,
     playing: Option<Playing>,
+    /// The vehicle's `Music` folder and its files, for the MEDIA source (`SndExt_Media`).
+    music: Option<(std::path::PathBuf, Vec<std::path::PathBuf>)>,
     /// The radio's own sound (the settings' `radio_speaker`, `radio_hiss`, `radio_dropouts`).
     pub fx: omsi_audio::radio_fx::RadioFxParams,
 }
 
 struct Playing {
+    /// The station (an index into the list), or `MEDIA`.
     station: usize,
     buf: Arc<StreamBuf>,
+    /// The files playing (MEDIA) and the bus's skip counter (`SndExt_MediaSkip`) last seen.
+    media: Option<(omsi_audio::media::Media, f32)>,
     voice: VoiceId,
     /// The status last shown on screen (the song, "no signal" ...).
     shown: String,
@@ -232,6 +237,10 @@ struct Playing {
 /// bus's speakers are spread along it, so the sound comes from the driver's corner but does
 /// not fade away towards the back as one loudspeaker there would.
 const SPREAD: f32 = 0.5;
+
+/// `Playing::station` for the files of the vehicle's `Music` folder (a bus radio's MEDIA /
+/// USB source: `SndExt_Media` = 1, `SndExt_MediaSkip` counts the track buttons).
+const MEDIA: usize = usize::MAX;
 
 /// Seconds the radio's place takes to follow a camera that jumped (a view changed): it
 /// glides over instead of jumping from one ear to the other.
@@ -363,7 +372,7 @@ impl Radio {
         if !stations.is_empty() {
             log::info!("radio: {} stations", stations.len());
         }
-        Radio { stations: stations.clone(), own: stations, frequencies: frequencies.clone(), own_frequencies: frequencies, map: String::new(), relisted: false, volume, offset: 0, power: false, playing: None, fx: Default::default() }
+        Radio { stations: stations.clone(), own: stations, frequencies: frequencies.clone(), own_frequencies: frequencies, map: String::new(), relisted: false, volume, offset: 0, power: false, playing: None, music: None, fx: Default::default() }
     }
 
     /// The frequency the station that plays is on where the bus is (`94.6 MHz`), for a
@@ -372,7 +381,7 @@ impl Radio {
     /// None for a station without frequencies - the display then keeps what its script
     /// writes.
     pub fn frequency(&self, x: f64, y: f64) -> Option<String> {
-        let p = self.playing.as_ref()?;
+        let p = self.playing.as_ref().filter(|p| p.station != MEDIA)?;
         let on = self.frequencies.get(&self.stations.get(p.station)?.1.to_ascii_lowercase())?;
         Some(format!("{} MHz", frequency_at(on, x, y)?))
     }
@@ -413,6 +422,9 @@ impl Radio {
 
     /// The station the bus's radio is tuned to, None while it is off.
     fn wanted(&self, v: &omsi_sim::VehicleInstance) -> Option<usize> {
+        if Self::has_radio(v) && v.var("SndExt_Media").is_some_and(|x| x >= 0.5) {
+            return Some(MEDIA);
+        }
         if self.stations.is_empty() {
             return None;
         }
@@ -449,15 +461,40 @@ impl Radio {
         }
         if self.playing.as_ref().map(|p| p.station) != wanted {
             self.stop(audio);
-            if let Some(station) = wanted {
+            if wanted == Some(MEDIA) {
+                let dir = v.ty.def.dir().join("Music");
+                if self.music.as_ref().is_none_or(|m| m.0 != dir) {
+                    self.music = Some((dir.clone(), Vec::new()));
+                }
+                // (listed again each time MEDIA is chosen: files put in while the game runs count)
+                let files = omsi_audio::media::music_files(&dir);
+                log::info!("radio: media, {} files in {}", files.len(), dir.display());
+                if let Some(m) = self.music.as_mut() {
+                    m.1 = files.clone();
+                }
+                let media = omsi_audio::media::Media::open(files, "USB");
+                let buf = media.buf.clone();
+                let voice = audio.play_stream(buf.clone(), VoiceParams { gain: 0.0, ..Default::default() });
+                let seen = v.var("SndExt_MediaSkip").unwrap_or(0.0);
+                self.playing = Some(Playing { station: MEDIA, buf, media: Some((media, seen)), voice, shown: String::new(), line: (String::new(), std::time::Instant::now()), heard_at: None, fx: Default::default() });
+            } else if let Some(station) = wanted {
                 let (name, url) = &self.stations[station];
                 log::info!("radio: station {} {name} ({url})", station + 1);
                 let buf = omsi_audio::radio::open(url);
                 let voice = audio.play_stream(buf.clone(), VoiceParams { gain: 0.0, ..Default::default() });
-                self.playing = Some(Playing { station, buf, voice, shown: String::new(), line: (String::new(), std::time::Instant::now()), heard_at: None, fx: Default::default() });
+                self.playing = Some(Playing { station, buf, media: None, voice, shown: String::new(), line: (String::new(), std::time::Instant::now()), heard_at: None, fx: Default::default() });
             }
         }
         let p = self.playing.as_mut()?;
+        // MEDIA's track buttons: the bus counts them up and down
+        if let Some((m, seen)) = p.media.as_mut() {
+            let now = v.var("SndExt_MediaSkip").unwrap_or(0.0);
+            let d = (now - *seen).round() as i64;
+            if d != 0 {
+                m.skip(d);
+                *seen = now;
+            }
+        }
         // the volume knob, where the radio has one (0..1, some go to 2)
         let knob = v.var("SndVol_Radio").map(|x| x.clamp(0.0, 2.0)).unwrap_or(1.0);
         let gain = self.volume * knob;
@@ -485,7 +522,11 @@ impl Radio {
         let status = p.buf.status();
         if status != p.shown && !status.is_empty() && status != "connecting …" {
             p.shown = status.clone();
-            let line = format!("Radio {} plays {} ({status})", p.station + 1, self.stations[p.station].0);
+            let line = if p.station == MEDIA {
+                format!("Radio plays {status} (MEDIA)")
+            } else {
+                format!("Radio {} plays {} ({status})", p.station + 1, self.stations[p.station].0)
+            };
             log::info!("{line}");
             return Some(line);
         }
@@ -500,7 +541,8 @@ impl Radio {
             return None;
         }
         let Some(p) = self.playing.as_mut() else { return Some(String::new()) };
-        let line = display_line(&self.stations[p.station].0, &p.buf.status());
+        let name = if p.station == MEDIA { "USB" } else { self.stations[p.station].0.as_str() };
+        let line = display_line(name, &p.buf.status());
         if p.line.0 != line {
             p.line = (line, std::time::Instant::now());
         }
@@ -528,6 +570,7 @@ impl Radio {
         }
         self.offset = (self.offset + 1) % self.stations.len();
         match &self.playing {
+            Some(p) if p.station == MEDIA => "The bus radio plays its MEDIA files".into(),
             Some(p) => {
                 let next = (p.station + 1) % self.stations.len();
                 format!("Radio {} plays {}", next + 1, self.stations[next].0)
@@ -544,6 +587,7 @@ impl Radio {
         let n = self.stations.len();
         self.offset = (self.offset + n - 1) % n;
         match &self.playing {
+            Some(p) if p.station == MEDIA => "The bus radio plays its MEDIA files".into(),
             Some(p) => {
                 let before = (p.station + n - 1) % n;
                 format!("Radio {} plays {}", before + 1, self.stations[before].0)
@@ -603,7 +647,7 @@ mod tests {
     #[test]
     fn the_radio_switches_on_by_itself_in_a_bus_without_one() {
         let one = vec![("One".to_string(), "https://a.example/one.mp3".to_string())];
-        let mut r = Radio { stations: one.clone(), own: one, frequencies: Frequencies::new(), own_frequencies: Frequencies::new(), map: String::new(), relisted: false, volume: 0.7, offset: 0, power: false, playing: None, fx: Default::default() };
+        let mut r = Radio { stations: one.clone(), own: one, frequencies: Frequencies::new(), own_frequencies: Frequencies::new(), map: String::new(), relisted: false, volume: 0.7, offset: 0, power: false, playing: None, music: None, fx: Default::default() };
         assert_eq!(r.toggle_power(None), "Radio 1 plays One");
         assert!(r.power);
         assert_eq!(r.toggle_power(None), "Radio off");
@@ -659,7 +703,7 @@ mod tests {
         std::fs::create_dir_all(&map).unwrap();
         std::fs::write(map.join("radio.cfg"), "# the town's stations\nvolume = 0.1\nMestske radio = http://example.org/mesto.mp3\nSecond = http://example.org/own.mp3\n").unwrap();
         let own = vec![("Mine".to_string(), "http://example.org/mine.mp3".to_string()), ("Own".to_string(), "http://EXAMPLE.org/own.mp3".to_string())];
-        let mut r = Radio { stations: own.clone(), own, frequencies: Default::default(), own_frequencies: Default::default(), map: String::new(), relisted: false, volume: 0.7, offset: 2, power: false, playing: None, fx: Default::default() };
+        let mut r = Radio { stations: own.clone(), own, frequencies: Default::default(), own_frequencies: Default::default(), map: String::new(), relisted: false, volume: 0.7, offset: 2, power: false, playing: None, music: None, fx: Default::default() };
         r.set_map(&dir, "maps/Mesto/global.cfg");
         let names: Vec<&str> = r.stations.iter().map(|s| s.0.as_str()).collect();
         assert_eq!(names, ["Mestske radio", "Second", "Mine"]);
