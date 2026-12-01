@@ -1,5 +1,7 @@
 //! Audio.
 
+pub mod hls;
+pub mod media;
 pub mod mixer;
 pub mod radio;
 pub mod radio_fx;
