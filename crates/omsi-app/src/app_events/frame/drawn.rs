@@ -50,6 +50,7 @@ impl App {
                 );
                 // (and the paper tickets lying on its desk)
                 self.gfx.sim_view.people.paper.clear(r, scene);
+                self.gfx.sim_view.people.phones.clear(r, scene);
                 if let Some(h) = self.session.humans.as_mut() {
                     h.sim.paper.on_desk.clear();
                 }

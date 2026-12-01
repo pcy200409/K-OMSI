@@ -29,13 +29,34 @@ pub fn is_reader_mesh(stem: &str) -> bool {
     READER.iter().any(|k| s.contains(k)) && !DRIVER.iter().any(|k| s.contains(k))
 }
 
+/// K-OMSI: a mesh file of a QR reader, where a passenger with a mobile ticket holds their
+/// phone (`people.set_ticket{phone = ...}`): the T-money e-pass terminal of the express and
+/// intercity buses (`int_epass*`, its screen and keys), anything named `qr`.
+pub fn is_qr_mesh(stem: &str) -> bool {
+    let s = stem.to_ascii_lowercase();
+    s.contains("epass") || s.contains("e_pass") || s.contains("qr")
+}
+
+/// How far a QR reader may be from where the passenger stands in the doorway (m): the
+/// e-pass sits on the dashboard beside the driver, a little further in than a card reader.
+pub const QR_FROM_DOOR: f32 = 3.5;
+
 /// The meshes of `ty` that are card readers: (mesh index, centre of its box in the mesh's
 /// own frame). Looked up once for the player's bus (`PeopleSim::set_cabin`).
 pub fn reader_meshes(ty: &crate::vehicle::VehicleType) -> Vec<(usize, Vec3)> {
+    meshes_where(ty, is_reader_mesh)
+}
+
+/// The same of the QR readers ([`is_qr_mesh`]).
+pub fn qr_meshes(ty: &crate::vehicle::VehicleType) -> Vec<(usize, Vec3)> {
+    meshes_where(ty, is_qr_mesh)
+}
+
+fn meshes_where(ty: &crate::vehicle::VehicleType, is: fn(&str) -> bool) -> Vec<(usize, Vec3)> {
     ty.meshes
         .iter()
         .enumerate()
-        .filter(|(_, m)| m.file.file_stem().and_then(|s| s.to_str()).is_some_and(is_reader_mesh))
+        .filter(|(_, m)| m.file.file_stem().and_then(|s| s.to_str()).is_some_and(is))
         .filter_map(|(i, _)| {
             let &(lo, hi) = ty.mesh_boxes.get(i)?;
             (hi.x > lo.x || hi.y > lo.y || hi.z > lo.z).then_some((i, (lo + hi) * 0.5))
@@ -56,11 +77,16 @@ pub fn shown_readers(v: &VehicleInstance, meshes: &[(usize, Vec3)]) -> Vec<Vec3>
 /// The reader for a passenger who came in at `from` (bus frame): the nearest across the
 /// floor, within [`TAG_FROM_DOOR`].
 pub fn pick_reader(readers: &[Vec3], from: Vec3) -> Option<Vec3> {
+    pick_reader_within(readers, from, TAG_FROM_DOOR)
+}
+
+/// [`pick_reader`] within `most` m.
+pub fn pick_reader_within(readers: &[Vec3], from: Vec3, most: f32) -> Option<Vec3> {
     let flat = |p: Vec3| (p - from).truncate().length();
     readers
         .iter()
         .copied()
-        .filter(|p| flat(*p) <= TAG_FROM_DOOR)
+        .filter(|p| flat(*p) <= most)
         .min_by(|a, b| flat(*a).total_cmp(&flat(*b)))
 }
 
