@@ -617,6 +617,7 @@ The switches of K-OMSI's own changes (OBIS and TACO, the weather and the floodin
 | `OMSI_OBIS_TOKEN` | text | K-OMSI: the device token sent to OBIS instead of the OBIS client's own (tests). |
 | `OMSI_ORIGINALS` | text | K-OMSI: obis,taco - the originals taken as installed (or not, when left out) instead of looking for them. |
 | `OMSI_POTHOLES` | flag | K-OMSI: the "Potholes" setting on for this run. |
+| `OMSI_STEAM_TRACE` | flag | Print the Steam connection's packets (the launcher's OMSI 2 download from Steam) to stderr; any value turns it on. (openOMSI's own switch, listed here by K-OMSI until openOMSI lists it.) |
 | `OMSI_STORM_CUTS` | flag | K-OMSI: the "Storm power cuts" setting on for this run (a lightning strike nearby may put the traffic lights and street lamps out). |
 | `OMSI_STRICT_LOD` | flag | K-OMSI: AI vehicles with interior lamps, displays, switched textures or a conditional lower level keep their full model at any size (the old rule) instead of drawing their lower levels of detail. |
 
