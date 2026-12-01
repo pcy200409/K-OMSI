@@ -2,7 +2,7 @@
 
 <p align="center"><b>Thank you Developer</b><br>5879, Aviatree</p>
 
-**K-OMSI 0.4** - [openOMSI](https://github.com/openOMSI-org/openOMSI) 개발판(main `5390a535`, 2026-11-29)을 바탕으로 K-OMSI 수정을 얹은 빌드입니다. K-OMSI는 공식 버전 출시와 별개로 공식 개발판의 새 커밋을 받아 넣으며, 버전도 0.4.x로 따로 매깁니다.
+**K-OMSI 0.4** - [openOMSI](https://github.com/openOMSI-org/openOMSI) 개발판(main `d07d39f6`, 2026-11-30)을 바탕으로 K-OMSI 수정을 얹은 빌드입니다. K-OMSI는 공식 버전 출시와 별개로 공식 개발판의 새 커밋을 받아 넣으며, 버전도 0.4.x로 따로 매깁니다.
 
 > **비공식 포크입니다.** K-OMSI는 공식 openOMSI(openOMSI.org)와 관계없는 독립 프로젝트이며, openOMSI의 이름·로고는 원작자의 것입니다([TRADEMARKS.md](https://github.com/pcy200409/K-OMSI/blob/release/TRADEMARKS.md)). 문제는 공식 저장소가 아니라 [K-OMSI 이슈](https://github.com/pcy200409/K-OMSI/issues)로 알려 주세요.
 >
@@ -24,7 +24,13 @@ K-OMSI = 이 빌드(K-OMSI)에 들어 있음, openOMSI 공식 = 공식 openOMSI 
 | --- | --- | :-: | :-: |
 | 업데이트 알림은 같은 계열만 | 0.4.34부터 본선(0.4.N)은 더 새 본선 판만, 0.4.32.x 같은 업데이트 판은 그 계열의 새 판만 알림. 본선 릴리스는 GitHub의 "Latest"로 표시하지 않음 | O | X |
 | OBIS 받기는 공식 omsi.ws로 | OBIS 다른 버스 받기가 K-OMSI 자체 `omsi.ws` 대신 공식 `omsi.ws` 위에서 돎. OBIS 클라이언트가 있으면 `obis.kr`은 `websocket-hosts.txt` 없이 허용, OBIS 피드만 큰 메시지(8 MB) 허용. komsi_obis는 새·옛 방식 둘 다 지원 | O | X |
-| 사고 처리 OMSI 2처럼 **(새)** | 공식은 들이받은 AI 차량이 노선에서 밀려나 비상등을 켜고 서고, 경찰 부르기(Esc → 운전·노선)·사고 현장 이탈 기록이 생김 (#1638). **K-OMSI는 이 기능을 뺌**: 부딪힌 차는 충격·손상만 받고 사고 문구·경찰 부르기·이탈 기록이 없음 (LAN 포함) | X | O |
+| Vanilla·Vanilla+ PBR 재질 **(새)** | Vanilla·Vanilla+에서도 PBR 재질을 그림 (#4500) | O | O |
+| Steam에서 OMSI 2 받기 **(새)** | 런처가 폰 Steam 앱 QR 코드 로그인으로 내 계정의 OMSI 2·DLC를 Steam에서 따로 된 폴더로 내려받음, 비밀번호는 openOMSI에 입력하지 않음 (#4497) | O | O |
+| Windows 설치기 **(새)** | 설치기에서 구성요소와 OMSI 2 폴더를 고르고, WebView2가 없는 Windows용 설치 파일을 함께 넣음 (#4506) | O | O |
+| 런처가 안 뜰 때 **(새)** | 런처 웹 화면이 열리지 않으면 말없이 꺼지지 않고 이유와 로그 위치를 알려 주며, 게임 자체 메뉴로 시작할 수 있음 | O | O |
+| 유리 김서림·빗방울 **(새)** | 김 서린 창 뒤가 여러 겹 복사본 대신 부드러운 빛으로 보임 (#4509), 포근하고 건조한 날엔 객실 유리에 김이 서리지 않음 (#4504), 유리 뒤 잘못된 텍셀 때문에 회색·검은 빗방울이 생기던 문제 수정 | O | O |
+| 업데이트 서명 목록 **(새)** | 공식은 릴리스마다 서명된 파일 목록을 올리고, 설치 전에 공식 키로 검사함 (#4507). **K-OMSI 릴리스는 공식 키로 서명할 수 없어 이 검사를 끔**: K-OMSI 업데이트는 전처럼 GitHub의 SHA-256으로만 확인 | X | O |
+| 사고 처리 OMSI 2처럼 | 공식은 들이받은 AI 차량이 노선에서 밀려나 비상등을 켜고 서고, 경찰 부르기(Esc → 운전·노선)·사고 현장 이탈 기록이 생김 (#1638). **K-OMSI는 이 기능을 뺌**: 부딪힌 차는 충격·손상만 받고 사고 문구·경찰 부르기·이탈 기록이 없음 (LAN 포함) | X | O |
 | 프레임 생성 (Windows) | NVIDIA DLSS 프레임 생성(Streamline)과 AMD FSR 3 프레임 생성(DirectX 12, 작업 중)을 한 설정으로, 게임 메뉴에서 재시작 없이 켜고 끔. 프레임 표시·성능 패널에 업스케일러와 생성 프레임 수 | O | O |
 | 밝기는 그래픽 설정으로 | 밝기가 맵·날씨마다 다시 맞추던 월드 옵션 값이 아니라 그래픽 설정 하나로 (옛 사용자 날씨의 `br=`는 읽기만) (#2052) | O | O |
 | 맵의 지연 허용 시간 | 맵 `global.cfg`의 `[pax_late_tolerance_min]`으로 승객이 지연을 불평하기 전 허용 분을 정함, 없으면 플레이어 설정(기본 5분) (#2718) | O | O |
