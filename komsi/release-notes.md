@@ -112,9 +112,10 @@ K-OMSI = 이 빌드(K-OMSI)에 들어 있음, openOMSI 공식 = 공식 openOMSI 
 | 스크립트·플러그인 추가 | 플러그인 `omsi.body_frame`·`omsi.mesh_point` (#3737), `[navigatortexture]` 지도 옵션 (#3892), 트롤리버스 교차·frog 반응 (#3941)·`[trolley_none]` (#3813) | O | O |
 | MAN NLC 김서림 | 히터를 켜면 앞유리에 김이 서리던 문제 수정 | O | O |
 | 인터넷 라디오 HLS 방송 | 인터넷 라디오가 HLS(`.m3u8`) 방송을 틈: 상대 주소와 조각 목록 갱신, ID3 태그 벗기기, MPEG-TS에서 AAC 꺼내기, 방송사 JSON 주소 풀기. KBS·MBC·SBS·TBN 같은 국내 방송을 `radio.cfg`에 넣어 들을 수 있음 (HE-AAC 방송은 기본 음질로만 풀려 조금 먹먹할 수 있음) | O | X |
-| 버스 라디오 MEDIA **(새)** | 버스 라디오의 MEDIA 소스가 그 차량의 Music 폴더 음악을 틈 | O | X |
-| 모바일 승차권 **(새)** | 플러그인이 모바일 승차권을 준 승객은 버스의 QR 단말기 앞으로 가서 휴대폰 화면(`Texture/K-OMSI/mobile_ticket`의 HTML)을 찍고 자리로 감 (`people.set_ticket`의 `phone`) | O | X |
-| 영상 판 링크 재생 **(새)** | HTML 판 `<video>`가 링크도 틈: 유튜브 영상·라이브, 방송사 HLS(`.m3u8`) 라이브, 인터넷 mp4. 소리도 함께 나오고, 끊긴 라이브는 다시 연결함. PC에 ffmpeg·yt-dlp가 있어야 함(`winget install yt-dlp.yt-dlp`로 둘 다 설치) | O | X |
+| 버스 라디오 MEDIA | 버스 라디오의 MEDIA 소스가 그 차량의 Music 폴더 음악을 틈 | O | X |
+| 모바일 승차권 | 플러그인이 모바일 승차권을 준 승객은 버스의 QR 단말기 앞으로 가서 휴대폰 화면(`Texture/K-OMSI/mobile_ticket`의 HTML)을 찍고 자리로 감 (`people.set_ticket`의 `phone`) | O | X |
+| 종이승차권 건네기 **(새)** | 승객이 종이 승차권을 기사에게 내밀고, 기사가 받으면 회수용을 찢어 승객용을 돌려줌 (`people.set_ticket{tear}`) | O | X |
+| 영상 판 링크 재생 | HTML 판 `<video>`가 링크도 틈: 유튜브 영상·라이브, 방송사 HLS(`.m3u8`) 라이브, 인터넷 mp4. 소리도 함께 나오고, 끊긴 라이브는 다시 연결함. PC에 ffmpeg·yt-dlp가 있어야 함(`winget install yt-dlp.yt-dlp`로 둘 다 설치) | O | X |
 | 업데이트해도 플러그인 유지 | 자동 업데이트가 플러그인 폴더를 통째로 바꿔 직접 넣은 플러그인(EB 단말기 eb_nearby 등)이 지워지던 문제 수정. 받은 판에 없는 플러그인·파일은 남기고, 설치된 쪽 `PLUGIN_STAMP`가 더 크면 그 플러그인을 그대로 둠 | O | X |
 | 고속도로 하차벨 수정 | 통과 정류장이 있는 고속도로에서 승객이 수십 km 앞 정차 정류장을 기준으로 아무 데서나 하차벨을 누르고 문 앞에 서던 문제 수정. 승객은 시간표의 다음 정류장을 다시 따름 (내비·안내방송·플러그인은 그대로) | O | X |
 | 계기판 겹친 표시 밤에 검게 | 같은 자리에 겹친 계기판 아이콘(일렉시티 기어 N 등)이 밤에 꺼진 사본 뒤로 묻히던 문제. 공식이 #3923을 되돌리고 깊이 처리를 새로 짜서 K-OMSI 따로 고친 것은 이번에 뺌 | O | O |
