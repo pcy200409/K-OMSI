@@ -292,6 +292,7 @@ impl TicketCall {
             payment: None,
             paper: None,
             print: None,
+            phone: None,
         }
     }
 }
