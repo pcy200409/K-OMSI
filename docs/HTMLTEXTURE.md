@@ -420,6 +420,30 @@ Not available: canvas, tables, lists (`ul`/`li`), forms and `input` fields, ifra
   (`-an` drops the sound; for a video that is heard use `-c:a aac -b:a 128k` instead)
   (H.264 needs even sizes; a pixel more or less is scaled away).
 
+#### Links (K-OMSI)
+
+```html
+<video src="https://www.youtube.com/@channel/live" autoplay style="width:960px;height:540px"></video>
+```
+
+* A `src` that starts with `http://` or `https://` is played from the network: a media file
+  or an HLS live stream (`.m3u8`, `.mp4` ...) directly, any other link (a YouTube video or
+  live, a broadcaster's page) through **yt-dlp**, which finds its media links. The decoding is
+  done by **ffmpeg**. Both programs are looked for next to `openomsi.exe` (or in its `tools`
+  folder) and then on the `PATH` (`winget install yt-dlp.yt-dlp` brings both). Without them
+  the poster is shown and the video counts as `ended`.
+* The picture is fitted into the box (black bars where the shapes differ), 30 frames per
+  second; the sound comes with it (unless `muted`) as with a file.
+* It runs only while it plays: `pause()`, a hidden element or another `src` stop the
+  download; `play()` opens it again where it stood (a live stream at its edge, some seconds
+  behind it, which is its buffer). The first picture of a link takes a few seconds (yt-dlp
+  2-5 s, then the start of the stream).
+* A live stream that breaks off is opened again by itself; a link that gives no picture three
+  times in a row ends (`ended` is true), so a page can go on to the next one. `currentTime`
+  is the time of the picture shown, `duration` is `NaN` for a live stream.
+* Links of YouTube and of broadcasters expire after some hours; the page keeps the link it was
+  given (the page link, not the media link), they are looked up again when needed.
+
 ### CSS
 
 * Selectors: tag, `#id`, `.class`, `*`, combinations like `div.a#b`, descendant chains (`.panel span`) and comma lists.
