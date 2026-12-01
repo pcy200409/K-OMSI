@@ -14,6 +14,8 @@ pub(crate) mod insides;
 pub(crate) mod map;
 pub(crate) mod media;
 pub(crate) mod native;
+// K-OMSI: omsi.obis and omsi.komsi (OBIS sending, the originals check)
+pub(crate) mod net;
 pub(crate) mod object;
 pub(crate) mod plugin;
 pub(crate) mod powers;
@@ -44,6 +46,7 @@ pub static GROUPS: &[&[ApiFn]] = &[
     storage::FNS,
     util::FNS,
     ws::FNS,
+    net::FNS,
     native::FNS,
     insides::FNS,
     powers::FNS,
