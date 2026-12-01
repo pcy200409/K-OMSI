@@ -5,6 +5,9 @@ use super::pax_stops::entry_on_platform;
 use super::*;
 
 const SHORT_RIDE_KM: f32 = 3.0;
+/// K-OMSI: how long a passenger holds a phone (a mobile ticket) to the reader before it
+/// reads the QR (s; the stamp comes at half a second left, a card's at 1 s).
+const PHONE_HOLD: f32 = 1.8;
 
 pub(super) fn short_ride(dest: Option<&str>, ride_km: f32) -> bool {
     dest.is_none() && ride_km > 0.0 && ride_km < SHORT_RIDE_KM
@@ -170,9 +173,13 @@ impl PeopleSim {
                     p.ticket = TICKET_NONE;
                 }
                 let ticket = p.ticket;
+                let phone = p.plugin().phone.is_some();
                 // K-OMSI: on the player's bus, the card reader at the door (see `tag_points`)
                 let reader = if ticket == TICKET_STAMP && bn.id == BusId::Player {
-                    tag_points::pick_reader(&self.player_readers, local).and_then(|r| tag_points::path_point_for(&bn.cabin, r, local).map(|k| (r, k)))
+                    // (a mobile ticket: the QR reader first)
+                    let qr = phone.then(|| tag_points::pick_reader_within(&self.player_qr, local, tag_points::QR_FROM_DOOR)).flatten();
+                    qr.and_then(|r| tag_points::path_point_for(&bn.cabin, r, local).map(|k| (r, k)))
+                        .or_else(|| tag_points::pick_reader(&self.player_readers, local).and_then(|r| tag_points::path_point_for(&bn.cabin, r, local).map(|k| (r, k))))
                 } else {
                     None
                 };
@@ -875,6 +882,19 @@ impl PeopleSim {
             }
         }
         let p = self.pax(i).unwrap().clone();
+        // K-OMSI: a mobile ticket - the phone comes up once they stand at the reader, and is
+        // held there a little longer than a card (the QR is read)
+        if p.ticket == TICKET_STAMP && p.sub == 1 && p.tag_walk <= 0.0 && !p.phone_up && bn.id == BusId::Player {
+            if let Some(page) = p.plugin().phone.clone() {
+                let person = self.people[i].id;
+                let print = p.plugin().print.clone();
+                self.bodies.ops.push(BodyOp::Phone { person, at: p.reach_at, from: p.pos.as_vec3(), page, print });
+                let pp = self.pax_mut(i).unwrap();
+                pp.phone_up = true;
+                pp.timer = pp.timer.max(PHONE_HOLD);
+            }
+        }
+        let p = self.pax(i).unwrap().clone();
         // (K-OMSI: held at the validator - fumbling for the card)
         if p.ticket == TICKET_STAMP && p.sub == 1 && self.held(i) {
             self.pax_mut(i).unwrap().timer = 1.0;
@@ -889,6 +909,11 @@ impl PeopleSim {
                 pp.sub = 2;
                 pp.reach = false;
             } else if p.sub == 2 && p.timer <= 0.0 {
+                if p.phone_up {
+                    let person = self.people[i].id;
+                    self.bodies.ops.push(BodyOp::PhoneGone { person });
+                    self.pax_mut(i).unwrap().phone_up = false;
+                }
                 self.route_to_place(i, bn);
                 let pp = self.pax_mut(i).unwrap();
                 pp.pt = pp.tag_pt.or_else(|| pp.stamper.and_then(|k| bn.cabin.stampers.get(k)).and_then(|s| s.0));

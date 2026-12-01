@@ -780,3 +780,225 @@ mod tests {
         assert_eq!(left(&d), vec![(11, 1)]);
     }
 }
+
+/// K-OMSI: the phones passengers hold up to a reader of the player's bus - a mobile ticket
+/// (`people.set_ticket{phone = ...}`). A phone made in code (7 x 15 cm, dark), its screen the
+/// page `Texture/K-OMSI/mobile_ticket/<page>.html` drawn upright at 512 x 1024 with the
+/// ticket's texts (`print`) as its string variables, shown while they stand at the reader.
+#[derive(Default)]
+pub struct PhoneTickets {
+    made: Option<(MeshId, MaterialId)>,
+    /// (whose, instance, place in the bus, its screen)
+    held: Vec<(u32, usize, Mat4, PhoneScreen)>,
+    /// Screens whose page has not drawn yet: (whose, the page, its texture).
+    drawing: Vec<(u32, omsi_sim::htmltex::HtmlTexture, omsi_render::TextureId)>,
+    /// Screens of phones put away, to show the next ones on.
+    spare: Vec<PhoneScreen>,
+}
+
+#[derive(Clone, Copy)]
+struct PhoneScreen {
+    texture: omsi_render::TextureId,
+    material: MaterialId,
+}
+
+/// The phone (m): body and screen.
+const PHONE: (f32, f32, f32) = (0.072, 0.150, 0.008);
+const PHONE_SCREEN: (f32, f32) = (0.066, 0.132);
+/// The screen page's size (px), upright.
+pub const PHONE_PAGE: (u32, u32) = (512, 1024);
+/// How far before the reader's middle the phone is held (m).
+const PHONE_BEFORE: f32 = 0.06;
+
+impl PhoneTickets {
+    /// The phone's mesh (material slot 0 the body, 1 the screen) and the body's material.
+    fn mesh(&mut self, renderer: &Renderer, scene: &mut Scene) -> (MeshId, MaterialId) {
+        if let Some(m) = self.made {
+            return m;
+        }
+        let data = phone_mesh();
+        let id = renderer.add_mesh(scene, &data);
+        let body = renderer.add_material(scene, None, AlphaMode::Opaque, [0.06, 0.06, 0.07, 1.0], false);
+        self.made = Some((id, body));
+        (id, body)
+    }
+
+    /// `person` holds up a phone showing `page` with `print` (see [`PhoneTickets`]): at `at`
+    /// (bus frame, where the hand reaches - the reader), the screen towards it from `from`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn show(&mut self, world: &World, renderer: &Renderer, scene: &mut Scene, person: u32, page: &str, print: &[(String, String)], at: Vec3, from: Vec3) {
+        self.remove(person, renderer, scene);
+        let dir = omsi_cfg::resolve_path(&world.root, "Texture/K-OMSI/mobile_ticket");
+        let path = dir.join(format!("{}.html", page.trim()));
+        let html = match std::fs::read(&path) {
+            Ok(b) => String::from_utf8_lossy(&b).into_owned(),
+            Err(e) => {
+                log::warn!("mobile tickets: {}: {e}", path.display());
+                return;
+            }
+        };
+        let (mesh, body) = self.mesh(renderer, scene);
+        let (pw, ph) = PHONE_PAGE;
+        let blank = omsi_texture::Image { width: pw, height: ph, rgba: [16u8, 16, 18, 255].repeat((pw * ph) as usize), has_alpha: false };
+        let screen = match self.spare.pop() {
+            Some(s) => {
+                if renderer.update_texture_mips(scene, s.texture, &blank) {
+                    renderer.rebind_textures(scene, &[s.texture]);
+                }
+                s
+            }
+            None => {
+                let texture = renderer.add_texture_data(scene, &omsi_texture::TextureData::from_image(blank));
+                // (a lit screen: as bright at night)
+                let material = renderer.add_material(scene, Some(texture), AlphaMode::Opaque, [1.0; 4], true);
+                PhoneScreen { texture, material }
+            }
+        };
+        let mut pg = omsi_sim::htmltex::HtmlTexture::with_api(0, pw as i32, ph as i32, &html, omsi_sim::htmltex::PageApi::Scenery).with_asset_dirs(vec![dir]);
+        pg.set_texts(print, &omsi_sim::vehicle_api::ApiValue::Null);
+        self.drawing.push((person, pg, screen.texture));
+        let local = phone_place(at, from);
+        let inst = renderer.add_instance(scene, mesh, DVec3::ZERO, Mat4::IDENTITY, vec![body, screen.material]);
+        self.held.push((person, inst, local, screen));
+        log::info!("mobile ticket of {person}: {page}");
+    }
+
+    /// `person`'s phone put away.
+    pub fn remove(&mut self, person: u32, renderer: &Renderer, scene: &mut Scene) {
+        let spare = &mut self.spare;
+        self.held.retain(|(p, inst, _, screen)| {
+            if *p == person {
+                renderer.remove_instance(scene, *inst);
+                spare.push(*screen);
+            }
+            *p != person
+        });
+        self.drawing.retain(|w| w.0 != person);
+    }
+
+    /// Every phone out of the picture (the bus is gone or another is driven).
+    pub fn clear(&mut self, renderer: &Renderer, scene: &mut Scene) {
+        for (_, inst, _, screen) in self.held.drain(..) {
+            renderer.remove_instance(scene, inst);
+            self.spare.push(screen);
+        }
+        self.drawing.clear();
+    }
+
+    pub fn instances(&self) -> impl Iterator<Item = usize> + '_ {
+        self.held.iter().map(|t| t.1)
+    }
+
+    /// The phones where the bus is now (and the screens whose page drew, drawn).
+    pub fn sync(&mut self, renderer: &Renderer, scene: &mut Scene, bus: &VehicleInstance) {
+        let mut k = 0;
+        while k < self.drawing.len() {
+            let (_, page, texture) = &mut self.drawing[k];
+            let Some(rgba) = page.poll() else {
+                k += 1;
+                continue;
+            };
+            let img = phone_screen(rgba, page.width, page.height);
+            if renderer.update_texture_mips(scene, *texture, &img) {
+                renderer.rebind_textures(scene, &[*texture]);
+            }
+            self.drawing.remove(k);
+        }
+        let rot = bus.body_rotation();
+        for (_, inst, local, _) in &self.held {
+            renderer.set_transform(scene, *inst, bus.position, rot * *local);
+        }
+    }
+}
+
+/// The phone's mesh: a dark box (material slot 0) and the screen over its front (slot 1,
+/// +Z; the page's top at +Y, its left at -X).
+pub fn phone_mesh() -> omsi_geometry::MeshData {
+    let (w, l, d) = (PHONE.0 / 2.0, PHONE.1 / 2.0, PHONE.2 / 2.0);
+    let mut positions = Vec::new();
+    let mut normals = Vec::new();
+    let mut uvs = Vec::new();
+    let mut indices = Vec::new();
+    let mut face = |c: [Vec3; 4], n: Vec3, uv: [glam::Vec2; 4]| {
+        let k = positions.len() as u32;
+        positions.extend(c);
+        normals.extend([n; 4]);
+        uvs.extend(uv);
+        indices.extend([k, k + 1, k + 2, k, k + 2, k + 3]);
+    };
+    let v = Vec3::new;
+    let zero = [glam::Vec2::ZERO; 4];
+    // the body: front, back, the four sides
+    face([v(-w, -l, d), v(w, -l, d), v(w, l, d), v(-w, l, d)], Vec3::Z, zero);
+    face([v(-w, l, -d), v(w, l, -d), v(w, -l, -d), v(-w, -l, -d)], -Vec3::Z, zero);
+    face([v(-w, -l, -d), v(w, -l, -d), v(w, -l, d), v(-w, -l, d)], -Vec3::Y, zero);
+    face([v(-w, l, d), v(w, l, d), v(w, l, -d), v(-w, l, -d)], Vec3::Y, zero);
+    face([v(-w, -l, -d), v(-w, -l, d), v(-w, l, d), v(-w, l, -d)], -Vec3::X, zero);
+    face([v(w, -l, d), v(w, -l, -d), v(w, l, -d), v(w, l, d)], Vec3::X, zero);
+    // the screen, a little over the front
+    let (sw, sl, sz) = (PHONE_SCREEN.0 / 2.0, PHONE_SCREEN.1 / 2.0, d + 0.0006);
+    let uv = glam::Vec2::new;
+    face([v(-sw, -sl, sz), v(sw, -sl, sz), v(sw, sl, sz), v(-sw, sl, sz)], Vec3::Z, [uv(0.0, 1.0), uv(1.0, 1.0), uv(1.0, 0.0), uv(0.0, 0.0)]);
+    omsi_geometry::MeshData { positions, normals, uvs, ranges: vec![(0, 36, 0), (36, 6, 1)], indices, one_sided: false }
+}
+
+/// The page's picture as the opaque screen: what it leaves clear is black.
+pub fn phone_screen(mut rgba: Vec<u8>, w: u32, h: u32) -> omsi_texture::Image {
+    rgba.resize((w * h * 4) as usize, 0);
+    for px in rgba.chunks_exact_mut(4) {
+        let a = px[3] as u32;
+        for c in &mut px[..3] {
+            *c = (*c as u32 * a / 255) as u8;
+        }
+        px[3] = 255;
+    }
+    omsi_texture::Image { width: w, height: h, rgba, has_alpha: false }
+}
+
+/// Where a phone held up to the reader at `at` by somebody at `from` is (bus frame): a little
+/// before the reader, upright, the screen towards the reader (away from them).
+pub fn phone_place(at: Vec3, from: Vec3) -> Mat4 {
+    let flat = (from - at).truncate();
+    let back = if flat.length() > 1e-3 { flat.normalize().extend(0.0) } else { -Vec3::Y };
+    let n = -back;
+    let up = Vec3::Z;
+    let x = up.cross(n);
+    let pos = at + back * PHONE_BEFORE;
+    Mat4::from_cols(x.extend(0.0), up.extend(0.0), n.extend(0.0), pos.extend(1.0))
+}
+
+#[cfg(test)]
+mod phone_tests {
+    use super::*;
+
+    #[test]
+    fn the_phone_stands_before_the_reader_its_screen_to_it() {
+        // somebody 0.4 m in front (-Y) of a reader at the dashboard
+        let at = Vec3::new(0.5, 3.0, 1.2);
+        let m = phone_place(at, Vec3::new(0.5, 2.6, 0.0));
+        let centre = m.transform_point3(Vec3::ZERO);
+        assert!((centre - Vec3::new(0.5, 3.0 - PHONE_BEFORE, 1.2)).length() < 1e-5, "{centre}");
+        // the screen (+Z of the phone) faces the reader, its top (+Y) up
+        assert!((m.transform_vector3(Vec3::Z) - Vec3::Y).length() < 1e-5);
+        assert!((m.transform_vector3(Vec3::Y) - Vec3::Z).length() < 1e-5);
+        // seen from the reader, the page's left (-X) is on the viewer's left: no mirror
+        // (looking along -Y with Z up, the viewer's right is -X of the bus)
+        let right_of_viewer = (-Vec3::Y).cross(Vec3::Z);
+        assert!(m.transform_vector3(Vec3::X).dot(right_of_viewer) > 0.99);
+        assert!(m.determinant() > 0.0);
+    }
+
+    #[test]
+    fn the_phone_mesh_has_a_body_and_a_screen() {
+        let d = phone_mesh();
+        assert_eq!(d.positions.len(), 28);
+        assert_eq!(d.indices.len(), 42);
+        assert_eq!(d.ranges, vec![(0, 36, 0), (36, 6, 1)]);
+    }
+
+    #[test]
+    fn a_clear_page_is_a_black_screen() {
+        let img = phone_screen(vec![255, 255, 255, 0, 200, 100, 50, 255], 2, 1);
+        assert_eq!(img.rgba, vec![0, 0, 0, 255, 200, 100, 50, 255]);
+    }
+}
