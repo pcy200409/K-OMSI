@@ -162,13 +162,10 @@ pub(crate) fn trusted_with(
     current: &str,
     m: Option<Manifest>,
 ) -> anyhow::Result<super::Release> {
+    // K-OMSI: K-OMSI releases are not signed with openOMSI's key (and carry no manifest), so a
+    // release without a manifest, newer or older, is checked by GitHub's SHA-256 alone.
+    let _ = current;
     let Some(m) = m else {
-        if super::newer(&r.version, current) {
-            anyhow::bail!(
-                "openOMSI {} has no signed manifest, so it cannot be checked and is not installed",
-                r.version
-            );
-        }
         if r.sha256.is_none() {
             anyhow::bail!(
                 "openOMSI {} has neither a signed manifest nor a SHA-256 to check it by",
@@ -334,8 +331,10 @@ mod tests {
     fn a_newer_release_needs_its_manifest_an_older_one_its_sha256() {
         let sha = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
         let m = || Some(verify(OPENSSL_JSON.as_bytes(), OPENSSL_SIG, &key(), "0.9.2").unwrap());
-        // newer than the build: refused without a manifest, taken with one
-        assert!(trusted_with(&release("0.9.2", Some(sha)), "0.9.1", None).is_err());
+        // newer than the build: K-OMSI takes it without a manifest by GitHub's SHA-256,
+        // and refuses it without either
+        assert!(trusted_with(&release("0.9.2", Some(sha)), "0.9.1", None).is_ok());
+        assert!(trusted_with(&release("0.9.2", None), "0.9.1", None).is_err());
         let t = trusted_with(&release("0.9.2", None), "0.9.1", m()).unwrap();
         assert_eq!(t.sha256.as_deref(), Some(sha));
         // GitHub and the manifest disagree: refused
