@@ -68,6 +68,9 @@ pub struct TicketChange {
     /// K-OMSI: a mobile ticket - the page (`Texture/K-OMSI/mobile_ticket/<phone>.html`) the
     /// phone a passenger who stamps holds to the reader shows, with the texts of `print`.
     pub phone: Option<String>,
+    /// K-OMSI: where the driver tears the handed-over ticket: the part (0..1 of the upright
+    /// paper picture, from its top) given back to the passenger; none: the driver keeps it.
+    pub tear: Option<f32>,
 }
 
 impl TicketChange {
@@ -95,10 +98,12 @@ pub struct PluginTicket {
     pub print: Vec<(String, String)>,
     /// K-OMSI: the page of the phone they hold to the reader (a mobile ticket).
     pub phone: Option<String>,
+    /// K-OMSI: the part of the ticket the driver hands back torn off (see `TicketChange`).
+    pub tear: Option<f32>,
 }
 
 /// A passenger nobody changed.
-static NO_PLUGIN: PluginTicket = PluginTicket { name: None, voice: None, payment: None, by: None, tag: None, paper: None, print: Vec::new(), phone: None };
+static NO_PLUGIN: PluginTicket = PluginTicket { name: None, voice: None, payment: None, by: None, tag: None, paper: None, print: Vec::new(), phone: None, tear: None };
 
 impl Pax {
     /// What a plugin made of the ticket (nothing for most passengers).
@@ -254,6 +259,9 @@ impl PeopleSim {
         if c.phone.as_deref().is_some_and(|s| s.contains(['/', '\\', ':']) || s.contains("..")) {
             return Err("invalid phone: a file name without a folder");
         }
+        if c.tear.is_some_and(|t| !t.is_finite() || t <= 0.0 || t >= 1.0) {
+            return Err("invalid tear: a part of the paper between 0 and 1");
+        }
         let mut ticket = c.ticket;
         let mut pick = false;
         let changes_ticket = c.changes_ticket();
@@ -349,6 +357,9 @@ impl PeopleSim {
         }
         if let Some(t) = &c.phone {
             p.plugin_mut().phone = text(t);
+        }
+        if let Some(t) = c.tear {
+            p.plugin_mut().tear = Some(t);
         }
         p.tidy_plugin();
         Ok(())
