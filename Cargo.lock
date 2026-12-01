@@ -3858,6 +3858,7 @@ dependencies = [
  "parking_lot 0.13.0",
  "symphonia",
  "ureq",
+ "url",
 ]
 
 [[package]]
