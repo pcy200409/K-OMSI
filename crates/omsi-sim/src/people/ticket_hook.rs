@@ -65,6 +65,9 @@ pub struct TicketChange {
     pub paper: Option<String>,
     /// K-OMSI: texts printed on the handed-over ticket (name, text; see `PaperTickets`).
     pub print: Option<Vec<(String, String)>>,
+    /// K-OMSI: a mobile ticket - the page (`Texture/K-OMSI/mobile_ticket/<phone>.html`) the
+    /// phone a passenger who stamps holds to the reader shows, with the texts of `print`.
+    pub phone: Option<String>,
 }
 
 impl TicketChange {
@@ -90,10 +93,12 @@ pub struct PluginTicket {
     pub paper: Option<String>,
     /// K-OMSI: the texts printed on it.
     pub print: Vec<(String, String)>,
+    /// K-OMSI: the page of the phone they hold to the reader (a mobile ticket).
+    pub phone: Option<String>,
 }
 
 /// A passenger nobody changed.
-static NO_PLUGIN: PluginTicket = PluginTicket { name: None, voice: None, payment: None, by: None, tag: None, paper: None, print: Vec::new() };
+static NO_PLUGIN: PluginTicket = PluginTicket { name: None, voice: None, payment: None, by: None, tag: None, paper: None, print: Vec::new(), phone: None };
 
 impl Pax {
     /// What a plugin made of the ticket (nothing for most passengers).
@@ -246,6 +251,9 @@ impl PeopleSim {
         if c.paper.as_deref().is_some_and(|s| s.contains(['/', '\\', ':']) || s.contains("..")) {
             return Err("invalid paper: a file name without a folder");
         }
+        if c.phone.as_deref().is_some_and(|s| s.contains(['/', '\\', ':']) || s.contains("..")) {
+            return Err("invalid phone: a file name without a folder");
+        }
         let mut ticket = c.ticket;
         let mut pick = false;
         let changes_ticket = c.changes_ticket();
@@ -338,6 +346,9 @@ impl PeopleSim {
         }
         if let Some(t) = &c.print {
             p.plugin_mut().print = t.clone();
+        }
+        if let Some(t) = &c.phone {
+            p.plugin_mut().phone = text(t);
         }
         p.tidy_plugin();
         Ok(())

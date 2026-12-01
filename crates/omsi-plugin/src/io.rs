@@ -1085,6 +1085,9 @@ pub struct TicketChange {
     /// page `Texture/K-OMSI/paper_ticket/<paper>.html` (else `ticket.html` there) as its string
     /// variables; `Some(empty)`: nothing printed.
     pub print: Option<Vec<(String, String)>>,
+    /// K-OMSI: a mobile ticket - the passenger who stamps holds a phone to the reader showing
+    /// the page `Texture/K-OMSI/mobile_ticket/<phone>.html` (with the texts of `print`).
+    pub phone: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]

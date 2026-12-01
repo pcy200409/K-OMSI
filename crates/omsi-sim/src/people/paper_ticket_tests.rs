@@ -158,3 +158,63 @@ fn the_ticket_is_drawn_on_the_paper_the_plugin_chose() {
     lay_down(&mut h, &bus, 0);
     assert!(h.bodies.ops.iter().any(|o| matches!(o, BodyOp::PaperTicket { person: 1, paper: Some(p), .. } if p == "동서울")));
 }
+
+/// K-OMSI: a mobile ticket - a passenger who stamps with a phone (`set_ticket{phone}`) holds it
+/// up at the validator, longer than a card, and puts it away when on to their place.
+#[test]
+fn a_mobile_ticket_is_held_up_to_the_reader() {
+    let tag = "phone";
+    let dir = std::env::temp_dir().join(format!("omsi-mobile-ticket-bus-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("test.bus"), "[boundingbox]\n2.5\n12\n3\n0\n0\n1.5\n\n[passengercabin]\ncabin.cfg\n\n[paths]\npaths.cfg\n").unwrap();
+    std::fs::write(dir.join("paths.cfg"), "[pathpnt]\n1.1\n4\n0.4\n\n[pathpnt]\n0\n4\n0.5\n\n[pathpnt]\n0\n-3\n0.5\n\n[pathlink]\n0\n1\n\n[pathlink]\n1\n2\n").unwrap();
+    std::fs::write(dir.join("cabin.cfg"), "[entry]\n0\n\n[exit]\n2\n\n[stamper]\n1\n0.5\n4.3\n1.2\n\n[passpos]\n-0.5\n0\n0.9\n0.45\n0\n").unwrap();
+    let def = omsi_vehicle::Vehicle::load(&dir.join("test.bus")).unwrap();
+    let cabin = Arc::new(Cabin::load_train(&[(&def, Vec3::ZERO, f32::INFINITY, false)]).expect("cabin"));
+    std::fs::remove_dir_all(&dir).ok();
+    let mut bus = player_bus(tag);
+    bus.cabin = cabin;
+    let world = crate::world_data::WorldData::default();
+    let ty = human_type(tag);
+    let mut h = PeopleSim::new(Path::new("/nonexistent"), 200);
+    h.player_cabin = Some(bus.cabin.clone());
+    h.people = vec![boarding(&ty, 1, Task::InBusToPlace)];
+    {
+        let p = h.pax_mut(0).unwrap();
+        p.inside = Some(BusId::Player);
+        p.ticket = TICKET_STAMP;
+        p.stamper = Some(0);
+        p.st = 7;
+        p.pos = DVec3::new(0.0, 4.0, 0.5);
+    }
+    let phone = TicketChange { phone: Some("mobile_epass_express".into()), print: Some(vec![("from".into(), "동서울".into())]), ..Default::default() };
+    assert_eq!(h.set_ticket(1, &phone, "x"), Ok(()));
+    let bad = TicketChange { phone: Some("../x".into()), ..Default::default() };
+    assert!(h.set_ticket(1, &bad, "x").is_err());
+    let buses = vec![bus];
+    let bus_ix: HashMap<BusId, usize> = [(BusId::Player, 0)].into_iter().collect();
+    let mut taken = false;
+    h.task_to_place(0, 0.0, &buses, &bus_ix, &world, None, &mut taken);
+    let shown: Vec<_> = h.bodies.ops.iter().filter_map(|o| match o {
+        BodyOp::Phone { person, page, print, at, .. } => Some((*person, page.clone(), print.clone(), *at)),
+        _ => None,
+    }).collect();
+    assert_eq!(shown, vec![(1, "mobile_epass_express".to_string(), vec![("from".to_string(), "동서울".to_string())], Vec3::new(0.5, 4.3, 1.2))]);
+    // held up: the stamp comes only after more than a second
+    let mut t = 0.0;
+    while h.take_ticket_events().is_empty() {
+        assert!(t < 3.0, "never stamped");
+        h.pax_mut(0).unwrap().timer -= 0.1;
+        t += 0.1;
+        h.task_to_place(0, 0.1, &buses, &bus_ix, &world, None, &mut taken);
+    }
+    assert!(t > 1.2, "stamped after {t} s");
+    assert!(!h.bodies.ops.iter().any(|o| matches!(o, BodyOp::PhoneGone { .. })), "still up as it reads");
+    for _ in 0..10 {
+        h.pax_mut(0).unwrap().timer -= 0.1;
+        h.task_to_place(0, 0.1, &buses, &bus_ix, &world, None, &mut taken);
+    }
+    assert!(h.bodies.ops.iter().any(|o| matches!(o, BodyOp::PhoneGone { person: 1 })), "put away");
+    assert!(!h.pax(0).unwrap().phone_up);
+    assert_eq!(h.bodies.ops.iter().filter(|o| matches!(o, BodyOp::Phone { .. })).count(), 1, "shown once");
+}
