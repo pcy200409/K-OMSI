@@ -66,6 +66,7 @@ K-OMSI = 이 빌드(K-OMSI)에 들어 있음, openOMSI 공식 = 공식 openOMSI�
 | 인터넷 라디오 HLS 방송 **(새)** | 인터넷 라디오가 HLS(`.m3u8`) 방송을 틈: 상대 주소와 조각 목록 갱신, ID3 태그 벗기기, MPEG-TS에서 AAC 꺼내기, 방송사 JSON 주소 풀기. KBS·MBC·SBS·TBN 같은 국내 방송을 `radio.cfg`에 넣어 들을 수 있음 (HE-AAC 방송은 기본 음질로만 풀려 조금 먹먹할 수 있음) | O | X |
 | 버스 라디오 MEDIA **(새)** | 버스 라디오의 MEDIA 소스가 그 차량의 Music 폴더 음악을 틈 | O | X |
 | HTML 판 인터넷 동영상 **(새)** | HTML 판 `<video>`가 인터넷 주소(HLS 생방송, YouTube)도 재생. ffmpeg·yt-dlp가 `openomsi.exe` 옆(또는 `tools` 폴더)이나 PATH에 있어야 함 (`winget install yt-dlp.yt-dlp`로 둘 다 설치), 없으면 포스터만 보임 | O | X |
+| 카메라 충돌 끄면 벽 통과 **(새)** | 설정의 카메라 충돌(Camera collisions)을 끄면 바깥 카메라가 벽·건물을 뚫고 거리를 그대로 지킴 (켜 두면 벽 앞에서 버스 지붕 쪽으로 당겨져 위에서 내려다보게 됨). 꺼도 땅 아래로는 내려가지 않음 | O | X |
 | HTML 판 동영상 | HTML 판에서 `<video>`로 mp4 재생, `muted`가 없으면 그 화면에서 소리가 남 (Windows) | O | X |
 | 승차권·동전 실내등 | 밤에 실내등을 켜도 승차권 묶음·요금함 동전이 새까맣던 문제 수정 (공식 #3967을 먼저 가져옴) | O | O |
 | 하차벨 어디서나 | 버스 안 어디서든 하차 요청(Ctrl+Alt+S), LAN·시간표 버스 포함 | O | X |
