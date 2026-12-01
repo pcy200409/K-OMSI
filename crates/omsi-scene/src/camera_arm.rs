@@ -413,6 +413,21 @@ pub fn free_length(
     up: DVec3,
     want: f64,
 ) -> f64 {
+    free_length_walls(world, pivot, dir, right, up, want, true)
+}
+
+/// [`free_length`]; with `walls` false only the ground stops the arm: the camera passes
+/// through buildings, walls and canopies at its full distance (K-OMSI: Camera collisions
+/// off) instead of being pulled in over the bus's roof, but never goes under the road.
+pub fn free_length_walls(
+    world: &World,
+    pivot: DVec3,
+    dir: DVec3,
+    right: DVec3,
+    up: DVec3,
+    want: f64,
+    walls: bool,
+) -> f64 {
     let reach = want + MARGIN;
     let offsets = [
         DVec3::ZERO,
@@ -430,7 +445,11 @@ pub fn free_length(
         lo = lo.min(*e);
         hi = hi.max(*e);
     }
-    let candidates = world.camera_blockers(lo.truncate(), hi.truncate());
+    let candidates = if walls {
+        world.camera_blockers(lo.truncate(), hi.truncate())
+    } else {
+        Vec::new()
+    };
     let mut free = reach;
     let mut what: Option<String> = None;
     for (ot, b) in &candidates {

@@ -237,9 +237,11 @@ impl App {
                 let Some(p) = self.player.as_mut() else {
                     return;
                 };
-                if self.view == "outside" && self.settings.camera_collision {
+                // Camera collisions off: still kept above the ground, only walls are passed
+                if self.view == "outside" {
                     if let Some(w) = self.world.as_ref() {
-                        cam = p.camera_clipped(cam, w, self.cam.orbit, dt);
+                        let walls = self.settings.camera_collision;
+                        cam = p.camera_clipped(cam, w, self.cam.orbit, dt, walls);
                     }
                 } else {
                     p.arm.reset();

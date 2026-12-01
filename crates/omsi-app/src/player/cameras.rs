@@ -190,13 +190,15 @@ impl Player {
     /// The outside camera must not go through walls or under the road: it stands short of
     /// the first building, wall or canopy between it and the point it orbits, and above the
     /// ground (see `camera_arm`). `dt` 0 is a single picture: the arm is where it would
-    /// settle, without easing.
+    /// settle, without easing. `walls` false (Camera collisions off): only the ground stops
+    /// it, the camera passes through scenery.
     pub(crate) fn camera_clipped(
         &mut self,
         mut cam: Camera,
         world: &scene::World,
         dist: f32,
         dt: f32,
+        walls: bool,
     ) -> Camera {
         let (at, heading, c) = self.vehicle.orbit_target();
         let centre = camera_arm::lift_pivot(world, orbit_pivot(at, heading, c));
@@ -208,7 +210,7 @@ impl Player {
         let right = cam.right().as_dvec3().normalize_or_zero();
         let up = back.cross(right).normalize_or_zero();
         let t0 = Instant::now();
-        let free = camera_arm::free_length(world, centre, back, right, up, want as f64) as f32;
+        let free = camera_arm::free_length_walls(world, centre, back, right, up, want as f64, walls) as f32;
         let len = if dt <= 0.0 {
             self.arm.reset();
             free
