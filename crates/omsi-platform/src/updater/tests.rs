@@ -556,3 +556,31 @@ fn an_app_bundle_update_leaves_the_applications_folder_alone() {
     assert!(!dir.join(STAGING).exists());
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// K-OMSI: the main line (0.4.N) and an update line (0.4.32.x) offer only their own releases.
+#[test]
+fn each_line_of_releases_offers_only_its_own() {
+    // the main line: newer main-line releases, never an update line's
+    assert!(same_line("0.4.34", "0.4.33"));
+    assert!(same_line("v0.4.35", "0.4.34"));
+    assert!(!same_line("0.4.32.1", "0.4.33"));
+    assert!(!same_line("0.4.33.1", "0.4.33"));
+    // an update line: its own releases only
+    assert!(same_line("0.4.32.2", "0.4.32.1"));
+    assert!(!same_line("0.4.33", "0.4.32.1"));
+    assert!(!same_line("0.4.34", "0.4.32.1"));
+    assert!(!same_line("0.4.33.1", "0.4.32.1"));
+    // the list: the newest stable release of the line, betas and drafts left out
+    let list = serde_json::json!([
+        {"tag_name": "v0.4.32.2", "draft": false, "prerelease": false},
+        {"tag_name": "v0.4.35", "draft": false, "prerelease": true},
+        {"tag_name": "v0.4.34", "draft": false, "prerelease": false},
+        {"tag_name": "v0.4.36", "draft": true, "prerelease": false},
+        {"tag_name": "v0.4.33", "draft": false, "prerelease": false},
+        {"tag_name": "v0.4.32.1", "draft": false, "prerelease": false},
+    ]);
+    let tag = |v: Option<&serde_json::Value>| v.and_then(|v| v["tag_name"].as_str()).map(str::to_string);
+    assert_eq!(tag(newest_stable_on_line(&list, "0.4.33")).as_deref(), Some("v0.4.34"));
+    assert_eq!(tag(newest_stable_on_line(&list, "0.4.32.1")).as_deref(), Some("v0.4.32.2"));
+    assert_eq!(tag(newest_stable_on_line(&list, "0.4.31.1")), None);
+}
