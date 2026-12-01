@@ -352,12 +352,27 @@ pub struct PaperTickets {
     made: Option<(MeshId, omsi_geometry::MeshData)>,
     /// The material of each paper ("" the default), made the first time it is laid down.
     papers: std::collections::HashMap<String, Vec<MaterialId>>,
-    /// (whose, instance, place on the point, the mesh it lies on, its own printed texture)
-    desk: Vec<(u32, usize, Mat4, Option<String>, Option<Printed>)>,
+    /// The tickets laid down or held out.
+    desk: Vec<DeskPaper>,
+    /// The torn-off meshes (by the part kept, in thousandths).
+    torn: std::collections::HashMap<u32, MeshId>,
     /// Printed tickets whose page has not drawn yet.
     printing: Vec<Printing>,
     /// The textures of printed tickets taken off the desk, to print the next ones on.
     spare: Vec<Printed>,
+}
+
+/// A paper ticket out: on the desk, or held out to the driver.
+struct DeskPaper {
+    person: u32,
+    instance: usize,
+    /// Its place: on the point (bus frame, or the mesh `parent`'s), or in the hand (bus frame).
+    local: Mat4,
+    parent: Option<String>,
+    printed: Option<Printed>,
+    materials: Vec<MaterialId>,
+    /// Torn by the driver: only the passenger's part is left (not taken by a click again).
+    torn: bool,
 }
 
 /// A printed ticket's own texture and material.
@@ -388,15 +403,7 @@ impl PaperTickets {
         if let Some((id, _)) = &self.made {
             return *id;
         }
-        let (w, l, z) = (PAPER_W / 2.0, PAPER_L / 2.0, 0.0015);
-        let data = omsi_geometry::MeshData {
-            positions: vec![Vec3::new(-w, -l, z), Vec3::new(w, -l, z), Vec3::new(w, l, z), Vec3::new(-w, l, z)],
-            normals: vec![Vec3::Z; 4],
-            uvs: vec![glam::Vec2::new(0.0, 1.0), glam::Vec2::new(1.0, 1.0), glam::Vec2::new(1.0, 0.0), glam::Vec2::new(0.0, 0.0)],
-            ranges: vec![(0, 6, 0)],
-            indices: vec![0, 1, 2, 0, 2, 3],
-            one_sided: false,
-        };
+        let data = paper_mesh(1.0);
         let id = renderer.add_mesh(scene, &data);
         self.made = Some((id, data));
         id
@@ -506,9 +513,10 @@ impl PaperTickets {
     }
 
     /// `person`'s ticket, on `paper` (with the texts `print`, see [`PaperTickets`]), laid on
-    /// the money point (`r`: the coins' random place on it).
+    /// the money point (`r`: the coins' random place on it), or held out to the driver at
+    /// `held` (where the hand is, where they stand; bus frame).
     #[allow(clippy::too_many_arguments)]
-    pub fn place(&mut self, world: &World, renderer: &Renderer, scene: &mut Scene, person: u32, paper: Option<&str>, print: &[(String, String)], point: Vec3, var: [f32; 2], parent: Option<&str>, r: [f32; 3]) {
+    pub fn place(&mut self, world: &World, renderer: &Renderer, scene: &mut Scene, person: u32, paper: Option<&str>, print: &[(String, String)], point: Vec3, var: [f32; 2], parent: Option<&str>, r: [f32; 3], held: Option<(Vec3, Vec3)>) {
         self.remove(person, renderer, scene);
         let id = self.mesh(renderer, scene);
         let printed = if print.is_empty() { None } else { self.printed(world, renderer, scene, person, paper, print) };
@@ -516,36 +524,59 @@ impl PaperTickets {
             Some(p) => vec![p.material],
             None => self.paper(world, renderer, scene, paper),
         };
-        // (a little above the coins, one over the other: no flicker between them)
-        let local = Money::coin_place(point + Vec3::new(0.0, 0.0, 0.002 + self.desk.len() as f32 * 0.001), var, r);
-        let inst = renderer.add_instance(scene, id, DVec3::ZERO, Mat4::IDENTITY, mats);
-        self.desk.push((person, inst, local, parent.map(str::to_string), printed));
+        let (local, parent) = match held {
+            Some((at, from)) => (paper_held_place(at, from), None),
+            // (a little above the coins, one over the other: no flicker between them)
+            None => (Money::coin_place(point + Vec3::new(0.0, 0.0, 0.002 + self.desk.len() as f32 * 0.001), var, r), parent.map(str::to_string)),
+        };
+        let instance = renderer.add_instance(scene, id, DVec3::ZERO, Mat4::IDENTITY, mats.clone());
+        self.desk.push(DeskPaper { person, instance, local, parent, printed, materials: mats, torn: false });
+    }
+
+    /// The driver tore `person`'s ticket: only `keep` of it (0..1 of the upright paper, from
+    /// its top - the passenger's part) is left where it is.
+    pub fn tear(&mut self, person: u32, keep: f32, renderer: &Renderer, scene: &mut Scene) {
+        let keep = keep.clamp(0.01, 1.0);
+        let k = (keep * 1000.0).round() as u32;
+        let mesh = match self.torn.get(&k) {
+            Some(m) => *m,
+            None => {
+                let m = renderer.add_mesh(scene, &paper_mesh(keep));
+                self.torn.insert(k, m);
+                m
+            }
+        };
+        for t in self.desk.iter_mut().filter(|t| t.person == person && !t.torn) {
+            renderer.remove_instance(scene, t.instance);
+            t.instance = renderer.add_instance(scene, mesh, DVec3::ZERO, Mat4::IDENTITY, t.materials.clone());
+            t.torn = true;
+        }
     }
 
     /// `person`'s ticket off the desk (the driver took it).
     pub fn remove(&mut self, person: u32, renderer: &Renderer, scene: &mut Scene) {
         let spare = &mut self.spare;
-        self.desk.retain(|(p, inst, _, _, printed)| {
-            if *p == person {
-                renderer.remove_instance(scene, *inst);
-                spare.extend(*printed);
+        self.desk.retain(|t| {
+            if t.person == person {
+                renderer.remove_instance(scene, t.instance);
+                spare.extend(t.printed);
             }
-            *p != person
+            t.person != person
         });
         self.printing.retain(|w| w.person != person);
     }
 
     /// Every ticket out of the picture (the bus is gone or another is driven).
     pub fn clear(&mut self, renderer: &Renderer, scene: &mut Scene) {
-        for (_, inst, _, _, printed) in self.desk.drain(..) {
-            renderer.remove_instance(scene, inst);
-            self.spare.extend(printed);
+        for t in self.desk.drain(..) {
+            renderer.remove_instance(scene, t.instance);
+            self.spare.extend(t.printed);
         }
         self.printing.clear();
     }
 
     pub fn instances(&self) -> impl Iterator<Item = usize> + '_ {
-        self.desk.iter().map(|t| t.1)
+        self.desk.iter().map(|t| t.instance)
     }
 
     /// The tickets where the bus is now (and the printed ones whose page drew, printed).
@@ -554,9 +585,9 @@ impl PaperTickets {
             self.print_frames(renderer, scene);
         }
         let rot = bus.body_rotation();
-        for (_, inst, local, parent, _) in &self.desk {
-            let on = parent.as_deref().map(|n| mesh_of(bus, n)).unwrap_or(Mat4::IDENTITY);
-            renderer.set_transform(scene, *inst, bus.position, rot * on * *local);
+        for t in &self.desk {
+            let on = t.parent.as_deref().map(|n| mesh_of(bus, n)).unwrap_or(Mat4::IDENTITY);
+            renderer.set_transform(scene, t.instance, bus.position, rot * on * t.local);
         }
     }
 
@@ -567,13 +598,44 @@ impl PaperTickets {
         let rot = bus.body_rotation();
         self.desk
             .iter()
-            .filter_map(|(p, _, local, parent, _)| {
-                let on = parent.as_deref().map(|n| mesh_of(bus, n)).unwrap_or(Mat4::IDENTITY);
-                omsi_geometry::ray_mesh(o, dir, data, &(rot * on * *local)).map(|t| (t, *p))
+            .filter(|t| !t.torn)
+            .filter_map(|t| {
+                let on = t.parent.as_deref().map(|n| mesh_of(bus, n)).unwrap_or(Mat4::IDENTITY);
+                omsi_geometry::ray_mesh(o, dir, data, &(rot * on * t.local)).map(|h| (h, t.person))
             })
             .min_by(|a, b| a.0.total_cmp(&b.0))
             .map(|h| h.1)
     }
+}
+
+/// The paper ticket's card: `keep` of it (0..1 of the upright paper picture, from its top;
+/// 1 the whole), the rest torn off. Upright: the picture's top at +Y, its face +Z.
+pub fn paper_mesh(keep: f32) -> omsi_geometry::MeshData {
+    let (w, l, z) = (PAPER_W / 2.0, PAPER_L / 2.0, 0.0015);
+    let keep = keep.clamp(0.0, 1.0);
+    let bottom = l - 2.0 * l * keep;
+    omsi_geometry::MeshData {
+        positions: vec![Vec3::new(-w, bottom, z), Vec3::new(w, bottom, z), Vec3::new(w, l, z), Vec3::new(-w, l, z)],
+        normals: vec![Vec3::Z; 4],
+        uvs: vec![glam::Vec2::new(0.0, keep), glam::Vec2::new(1.0, keep), glam::Vec2::new(1.0, 0.0), glam::Vec2::new(0.0, 0.0)],
+        ranges: vec![(0, 6, 0)],
+        indices: vec![0, 1, 2, 0, 2, 3],
+        one_sided: false,
+    }
+}
+
+/// Where a paper ticket held out at `at` by somebody at `from` is (bus frame): upright, its
+/// face to the driver (away from them), turned to be read as a ticket is - lying, as the
+/// paper pictures are landscape tickets stood upright turned a quarter to the left.
+pub fn paper_held_place(at: Vec3, from: Vec3) -> Mat4 {
+    let flat = (from - at).truncate();
+    let back = if flat.length() > 1e-3 { flat.normalize().extend(0.0) } else { -Vec3::Y };
+    let n = -back;
+    let up = Vec3::Z;
+    // the picture's top (+Y) to the reader's right, its right (+X) down
+    let y = up.cross(n);
+    let x = -up;
+    Mat4::from_cols(x.extend(0.0), y.extend(0.0), n.extend(0.0), at.extend(1.0))
 }
 
 /// The page's picture (`pw` x `ph`, the ticket lying) turned a quarter to the left - as the
@@ -853,6 +915,34 @@ mod phone_tests {
         let right_of_viewer = (-Vec3::Y).cross(Vec3::Z);
         assert!(m.transform_vector3(Vec3::X).dot(right_of_viewer) > 0.99);
         assert!(m.determinant() > 0.0);
+    }
+
+    #[test]
+    fn a_held_paper_ticket_reads_as_a_ticket_to_the_driver() {
+        // somebody standing behind (-Y) of where they hold it out
+        let at = Vec3::new(0.3, 4.0, 1.3);
+        let m = paper_held_place(at, Vec3::new(0.3, 3.5, 0.0));
+        assert!(m.determinant() > 0.0, "no mirror");
+        assert!((m.transform_point3(Vec3::ZERO) - at).length() < 1e-5);
+        // its face to the driver (+Y), the upright picture's top (+Y) to the reader's right
+        assert!((m.transform_vector3(Vec3::Z) - Vec3::Y).length() < 1e-5);
+        let right_of_reader = (-Vec3::Y).cross(Vec3::Z);
+        assert!(m.transform_vector3(Vec3::Y).dot(right_of_reader) > 0.99);
+        // the picture's right (the ticket's bottom, as read) down
+        assert!((m.transform_vector3(Vec3::X) + Vec3::Z).length() < 1e-5);
+    }
+
+    #[test]
+    fn a_torn_ticket_keeps_the_top_of_the_picture() {
+        let whole = paper_mesh(1.0);
+        let part = paper_mesh(0.4);
+        let top = |d: &omsi_geometry::MeshData| d.positions.iter().map(|p| p.y).fold(f32::MIN, f32::max);
+        let bottom = |d: &omsi_geometry::MeshData| d.positions.iter().map(|p| p.y).fold(f32::MAX, f32::min);
+        assert_eq!(top(&whole), top(&part), "torn at the bottom, the top where it was");
+        assert!((top(&part) - bottom(&part) - PAPER_L * 0.4).abs() < 1e-6);
+        assert!((top(&whole) - bottom(&whole) - PAPER_L).abs() < 1e-6);
+        let vmax = part.uvs.iter().map(|u| u.y).fold(0.0, f32::max);
+        assert!((vmax - 0.4).abs() < 1e-6, "the picture cut where the paper is");
     }
 
     #[test]

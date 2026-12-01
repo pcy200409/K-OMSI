@@ -962,6 +962,9 @@ pub struct TicketChange {
     /// K-OMSI: a mobile ticket - the passenger who stamps holds a phone to the reader showing
     /// the page `Texture/K-OMSI/mobile_ticket/<phone>.html` (with the texts of `print`).
     pub phone: Option<String>,
+    /// K-OMSI: where the driver tears a handed-over paper ticket - the part (0..1 of the
+    /// upright paper picture, from its top) the passenger gets back; none: the driver keeps it.
+    pub tear: Option<f32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]

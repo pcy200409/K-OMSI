@@ -293,6 +293,7 @@ impl TicketCall {
             paper: None,
             print: None,
             phone: None,
+            tear: None,
         }
     }
 }

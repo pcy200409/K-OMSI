@@ -23,7 +23,12 @@ pub enum BodyOp {
     Coins { coins: Vec<usize>, point: Vec3, var: [f32; 2], change: bool, parent: Option<String> },
     /// K-OMSI: a passenger's paper ticket laid on the cash desk's money point (`person`: whose).
     /// `paper`: the paper it is printed on (`Texture/K-OMSI/paper_ticket/<paper>.png`).
-    PaperTicket { person: u32, point: Vec3, var: [f32; 2], parent: Option<String>, paper: Option<String>, print: Vec<(String, String)> },
+    /// `held`: held out to the driver instead - at `at` (bus frame, where the hand reaches),
+    /// its face away from `from` (where they stand).
+    PaperTicket { person: u32, point: Vec3, var: [f32; 2], parent: Option<String>, paper: Option<String>, print: Vec<(String, String)>, held: Option<(Vec3, Vec3)> },
+    /// K-OMSI: the driver tore the held ticket: only `keep` of it (0..1 of the upright paper,
+    /// from its top) stays in the passenger's hand.
+    PaperTorn { person: u32, keep: f32 },
     /// K-OMSI: the driver took that paper ticket: off the desk.
     PaperGone { person: u32 },
     /// K-OMSI: a passenger holds their phone up to a reader (a mobile ticket): at `at` (bus
