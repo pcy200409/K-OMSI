@@ -537,6 +537,7 @@ pub(crate) fn set_ticket(
         payment: c.payment,
         paper: c.paper.clone(),
         print: c.print.clone(),
+        phone: c.phone.clone(),
     };
     h.set_ticket(id, &change, by).map_err(str::to_string)
 }
