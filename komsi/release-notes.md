@@ -62,6 +62,7 @@ K-OMSI = 이 빌드(K-OMSI)에 들어 있음, openOMSI 공식 = 공식 openOMSI�
 | C-ITS 단속카메라 속도 | 단속카메라 옆 속도표지판의 제한속도와 단속 판(과속·신호과속·구간)을 읽어 안내, 판·표지판 없는 카메라는 '교통정보'로 따로 안내 | O | X |
 | HTML 판 글꼴 지정 | HTML 판 페이지가 `<meta name="omsi-font">`로 자기 글꼴 파일(.ttf)을 지정, 그 페이지만 그 글꼴로 그림. 이번에 새 html 엔진(modern)에서도 됨 (`omsi.pageFont`) | O | X |
 | 모바일 승차권 **(새)** | 플러그인이 모바일 승차권을 준 승객은 버스의 QR 단말기 앞으로 가서 휴대폰 화면(`Texture/K-OMSI/mobile_ticket`의 HTML)을 찍고 자리로 감 (`people.set_ticket`의 `phone`) | O | X |
+| 종이승차권 건네기 **(새)** | 승객이 종이 승차권을 기사에게 내밀고, 기사가 받으면 회수용을 찢어 승객용을 돌려줌 (`people.set_ticket{tear}`) | O | X |
 | 인터넷 라디오 HLS 방송 **(새)** | 인터넷 라디오가 HLS(`.m3u8`) 방송을 틈: 상대 주소와 조각 목록 갱신, ID3 태그 벗기기, MPEG-TS에서 AAC 꺼내기, 방송사 JSON 주소 풀기. KBS·MBC·SBS·TBN 같은 국내 방송을 `radio.cfg`에 넣어 들을 수 있음 (HE-AAC 방송은 기본 음질로만 풀려 조금 먹먹할 수 있음) | O | X |
 | 버스 라디오 MEDIA **(새)** | 버스 라디오의 MEDIA 소스가 그 차량의 Music 폴더 음악을 틈 | O | X |
 | HTML 판 인터넷 동영상 **(새)** | HTML 판 `<video>`가 인터넷 주소(HLS 생방송, YouTube)도 재생. ffmpeg·yt-dlp가 `openomsi.exe` 옆(또는 `tools` 폴더)이나 PATH에 있어야 함 (`winget install yt-dlp.yt-dlp`로 둘 다 설치), 없으면 포스터만 보임 | O | X |
