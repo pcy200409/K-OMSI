@@ -49,8 +49,8 @@ jobs:
       - id: v
         env:
           PR: ${{ github.event.pull_request.number }}
-        # (K-OMSI 0.4.32.1: an update of 0.4.32 for those who stay on it, built from release-0.4.32)
-        run: echo "version=0.4.32.1${PR:+-pr$PR}" >> "$GITHUB_OUTPUT"
+        # (K-OMSI 0.4.32.x: updates of 0.4.32 for those who stay on it, built from release-0.4.32; now 0.4.32.3)
+        run: echo "version=0.4.32.3${PR:+-pr$PR}" >> "$GITHUB_OUTPUT"
       - env:
           VERSION: ${{ steps.v.outputs.version }}
         run: echo "### openOMSI $VERSION" >> "$GITHUB_STEP_SUMMARY"

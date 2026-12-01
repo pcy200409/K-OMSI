@@ -2,9 +2,9 @@
 
 <p align="center"><b>Thank you Developer</b><br>5879, Aviatree</p>
 
-**K-OMSI 0.4.32.1** - 0.4.32의 수정판입니다. 바탕은 0.4.32와 같은 [openOMSI](https://github.com/openOMSI-org/openOMSI) 0.3.57 이후 개발판(main `ba5ab098`, 2026-11-24)이고, 그 뒤 K-OMSI에서 고친 것만 더했습니다. K-OMSI 버전은 0.4.x로 따로 매깁니다.
+**K-OMSI 0.4.32.3** - 0.4.32의 수정판입니다. 바탕은 0.4.32와 같은 [openOMSI](https://github.com/openOMSI-org/openOMSI) 0.3.57 이후 개발판(main `ba5ab098`, 2026-11-24)이고, 그 뒤 K-OMSI에서 고친 것만 더했습니다. K-OMSI 버전은 0.4.x로 따로 매깁니다.
 
-> **0.4.33을 쓰는 분은 받을 필요가 없습니다.** 0.4.33은 공식 개발판의 새 커밋 452개를 받은 판이고, 0.4.32.1은 그 커밋들을 넣지 않고 0.4.32에 머무르는 분을 위한 판입니다. 0.4.32에서는 자동 업데이트로 0.4.32.1이 뜹니다. 0.4.33으로 가려면 릴리스 목록에서 직접 받으세요.
+> **0.4.33 이후 판(0.4.36 등)을 쓰는 분은 받을 필요가 없습니다.** 0.4.33부터는 공식 개발판의 새 커밋을 받은 본선이고, 0.4.32.3은 그 커밋들을 넣지 않고 0.4.32에 머무르는 분을 위한 판입니다. 본선으로 가려면 릴리스 목록에서 직접 받으세요.
 
 > **비공식 포크입니다.** K-OMSI는 공식 openOMSI(openOMSI.org)와 관계없는 독립 프로젝트이며, openOMSI의 이름·로고는 원작자의 것입니다([TRADEMARKS.md](https://github.com/pcy200409/K-OMSI/blob/release/TRADEMARKS.md)). 문제는 공식 저장소가 아니라 [K-OMSI 이슈](https://github.com/pcy200409/K-OMSI/issues)로 알려 주세요.
 >
@@ -60,7 +60,11 @@ K-OMSI = 이 빌드(K-OMSI)에 들어 있음, openOMSI 공식 = 공식 openOMSI�
 | 종이승차권 | 플러그인이 고른 시외·고속 승객이 현금통에 종이 승차권을 놓고, 기사가 받아야(표 클릭) 자리로 감. 터미널별 용지 그림 (`people.take_ticket`, `ticket_handed`) | O | X |
 | 주변 오브젝트 종류 | 플러그인이 주변 맵 오브젝트의 `.sco` 이름을 알 수 있음 (하이패스 요금소 알아보기 등) | O | X |
 | C-ITS 단속카메라 속도 | 단속카메라 옆 속도표지판의 제한속도와 단속 판(과속·신호과속·구간)을 읽어 안내, 판·표지판 없는 카메라는 '교통정보'로 따로 안내 | O | X |
-| HTML 판 글꼴 지정 **(새)** | HTML 판 페이지가 `<meta name="omsi-font">`로 자기 글꼴 파일(.ttf)을 지정, 그 페이지만 그 글꼴로 그림. 이번에 새 html 엔진(modern)에서도 됨 (`omsi.pageFont`) | O | X |
+| HTML 판 글꼴 지정 | HTML 판 페이지가 `<meta name="omsi-font">`로 자기 글꼴 파일(.ttf)을 지정, 그 페이지만 그 글꼴로 그림. 이번에 새 html 엔진(modern)에서도 됨 (`omsi.pageFont`) | O | X |
+| 모바일 승차권 **(새)** | 플러그인이 모바일 승차권을 준 승객은 버스의 QR 단말기 앞으로 가서 휴대폰 화면(`Texture/K-OMSI/mobile_ticket`의 HTML)을 찍고 자리로 감 (`people.set_ticket`의 `phone`) | O | X |
+| 인터넷 라디오 HLS 방송 **(새)** | 인터넷 라디오가 HLS(`.m3u8`) 방송을 틈: 상대 주소와 조각 목록 갱신, ID3 태그 벗기기, MPEG-TS에서 AAC 꺼내기, 방송사 JSON 주소 풀기. KBS·MBC·SBS·TBN 같은 국내 방송을 `radio.cfg`에 넣어 들을 수 있음 (HE-AAC 방송은 기본 음질로만 풀려 조금 먹먹할 수 있음) | O | X |
+| 버스 라디오 MEDIA **(새)** | 버스 라디오의 MEDIA 소스가 그 차량의 Music 폴더 음악을 틈 | O | X |
+| HTML 판 인터넷 동영상 **(새)** | HTML 판 `<video>`가 인터넷 주소(HLS 생방송, YouTube)도 재생. ffmpeg·yt-dlp가 `openomsi.exe` 옆(또는 `tools` 폴더)이나 PATH에 있어야 함 (`winget install yt-dlp.yt-dlp`로 둘 다 설치), 없으면 포스터만 보임 | O | X |
 | HTML 판 동영상 | HTML 판에서 `<video>`로 mp4 재생, `muted`가 없으면 그 화면에서 소리가 남 (Windows) | O | X |
 | 승차권·동전 실내등 | 밤에 실내등을 켜도 승차권 묶음·요금함 동전이 새까맣던 문제 수정 (공식 #3967을 먼저 가져옴) | O | O |
 | 하차벨 어디서나 | 버스 안 어디서든 하차 요청(Ctrl+Alt+S), LAN·시간표 버스 포함 | O | X |
