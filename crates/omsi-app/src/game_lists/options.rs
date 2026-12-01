@@ -570,6 +570,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "black_ice" => s.black_ice,
         "potholes" => s.potholes,
         "storm_outage" => s.storm_outage,
+        "realistic_damage" => s.realistic_damage,
         "mouse" => app.input.mouse_drive,
         "mouse_right" => s.mouse_right_off,
         "mouse_smooth" => s.mouse_smooth,
@@ -822,6 +823,10 @@ fn toggle_set_gameplay(
                 app.session.outage.tick(false, 0.0);
             }
             Some(("storm_outage", bit))
+        "realistic_damage" => {
+            app.settings.realistic_damage = on;
+            omsi_sim::vehicle::set_realistic_damage(on);
+            Some(("realistic_damage", bit))
         }
         "realistic_road" => {
             app.settings.realistic_road_physics = on;
