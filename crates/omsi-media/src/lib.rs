@@ -55,6 +55,9 @@ pub fn spawn_sound(_path: PathBuf, _at: f64, _looping: bool) -> Option<Sound> {
     None
 }
 
+// K-OMSI (patch/html-video-stream): network links through ffmpeg (and yt-dlp)
+pub mod net;
+
 /// A decoded picture: RGBA8, opaque, top-left origin.
 pub struct Frame {
     pub w: u32,
