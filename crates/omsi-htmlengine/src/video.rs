@@ -18,6 +18,13 @@
 //! * Decoding uses Windows Media Foundation (see `omsi_media`); elsewhere a video shows its
 //!   `poster`.
 //!
+//! * K-OMSI (patch/html-video-stream): a `src` that is a network link (`https://...`: a
+//!   media file, an HLS live stream, a YouTube video or live ...) is played by
+//!   `omsi_media::net` (ffmpeg, yt-dlp). Its frames come at their own pace and are shown as
+//!   they come; it runs only while it plays (a pause or a hidden video stops the download,
+//!   playing on opens it again where it was, a live stream at its edge). Its sound comes from
+//!   the same stream. One that cannot be opened counts as `ended`.
+//!
 //! From scripts: `play()`, `pause()`, `load()` (back to the start), `paused`, `ended`,
 //! `currentTime` (read and set, setting seeks), `duration` (`NaN` until known), `loop`,
 //! `autoplay`, `muted`, `volume`. See `Interp::media`.
@@ -61,6 +68,8 @@ pub(crate) struct Player {
     pub(crate) volume: f32,
     /// The sound playing now and its id for the game (see `HtmlRenderer::sounds`).
     pub(crate) sound: Option<(u64, omsi_media::Sound)>,
+    /// K-OMSI: a network link (see the module notes): where its decoder puts the sound.
+    net: Option<omsi_media::net::SoundSlot>,
 }
 
 /// Ids of sound streams, unique in the process (a new one for every start).
@@ -70,7 +79,9 @@ impl Player {
     /// A paused player for `src` (a file found with `dirs`); one that cannot play is kept
     /// too, so the file is not looked for in every frame.
     pub(crate) fn open(dirs: &[PathBuf], src: &str, size: (u32, u32), looping: bool, now: f64) -> Player {
-        let path = find(dirs, src);
+        // K-OMSI: a network link starts when it plays
+        let net = omsi_media::net::is_url(src).then(omsi_media::net::SoundSlot::default);
+        let path = if net.is_some() { None } else { find(dirs, src) };
         let link = path.clone().and_then(|p| omsi_media::spawn(p, size, looping));
         Player {
             src: src.to_string(),
@@ -93,12 +104,72 @@ impl Player {
             want_sound: false,
             volume: 1.0,
             sound: None,
+            net,
         }
+    }
+
+    /// K-OMSI: (re)open the network link at `at` (s), frames counted afresh.
+    fn net_open(&mut self, at: f64) {
+        let Some(slot) = self.net.clone() else { return };
+        self.epoch = 0;
+        self.pending = None;
+        self.end_seen = false;
+        self.ended = false;
+        self.shown_t = at;
+        self.link = omsi_media::net::spawn_url(self.src.trim().to_string(), self.size, self.looping, at, slot);
+    }
+
+    /// K-OMSI: take what a network link sent; frames are shown as they come.
+    fn net_tick(&mut self) -> bool {
+        let mut changed = false;
+        while let Some((_, rx)) = &self.link {
+            match rx.try_recv() {
+                Ok(Msg::Info { duration }) => self.duration = duration,
+                Ok(Msg::Frame { frame, t, epoch }) if epoch == self.epoch => {
+                    self.frame = Some(Arc::new(Img { w: frame.w, h: frame.h, rgba: frame.rgba, alpha: false }));
+                    self.shown_t = t;
+                    changed = true;
+                }
+                Ok(Msg::End { epoch }) if epoch == self.epoch => {
+                    self.ended = true;
+                    self.playing = false;
+                }
+                Ok(Msg::Frame { .. } | Msg::End { .. }) => {}
+                Err(TryRecvError::Empty) => break,
+                Ok(Msg::Failed) | Err(TryRecvError::Disconnected) => {
+                    // (a link that cannot be played ends, so a page can go on to another)
+                    self.link = None;
+                    self.ended = true;
+                    self.playing = false;
+                }
+            }
+        }
+        if !self.playing {
+            self.link = None;
+        }
+        changed
     }
 
     /// Start the sound where the pictures are, or stop it: it plays while the video plays and
     /// the page wants it heard. A seek starts it again at the new place.
     pub(crate) fn update_sound(&mut self, now: f64) {
+        if let Some(slot) = &self.net {
+            // K-OMSI: the sound of a network link comes with its pictures
+            let wanted = self.want_sound && self.playing && !self.ended && self.link.is_some() && self.volume > 0.0;
+            match (&self.sound, wanted) {
+                (Some(_), false) => {
+                    self.sound = None;
+                    *slot.lock().unwrap() = None;
+                }
+                (None, true) => {
+                    let s = omsi_media::net::new_sound();
+                    *slot.lock().unwrap() = Some(s.stream.clone());
+                    self.sound = Some((NEXT_SOUND.fetch_add(1, std::sync::atomic::Ordering::Relaxed), s));
+                }
+                _ => {}
+            }
+            return;
+        }
         let wanted = self.want_sound && self.playing && !self.ended && self.link.is_some() && self.volume > 0.0;
         match (&self.sound, wanted) {
             (Some(_), false) => self.sound = None,
@@ -133,6 +204,9 @@ impl Player {
 
     /// `currentTime`: seconds into the file.
     pub(crate) fn current_time(&self, now: f64) -> f64 {
+        if self.net.is_some() {
+            return self.shown_t;
+        }
         let p = self.position(now);
         match self.duration {
             d if d > 0.0 && self.looping => p.rem_euclid(d),
@@ -143,6 +217,16 @@ impl Player {
 
     pub(crate) fn set_playing(&mut self, on: bool, now: f64) {
         if on == self.playing {
+            return;
+        }
+        if self.net.is_some() {
+            self.playing = on;
+            if on {
+                let at = if self.ended { 0.0 } else { self.shown_t };
+                self.net_open(at);
+            } else {
+                self.link = None;
+            }
             return;
         }
         if on && self.ended {
@@ -157,6 +241,11 @@ impl Player {
 
     pub(crate) fn set_loop(&mut self, on: bool, now: f64) {
         if on == self.looping {
+            return;
+        }
+        if self.net.is_some() {
+            self.looping = on;
+            self.send(Cmd::Loop(on));
             return;
         }
         // the timeline of a loop runs on past the length: start a fresh one where we are
@@ -176,6 +265,17 @@ impl Player {
     }
 
     pub(crate) fn seek(&mut self, to: f64, now: f64) {
+        if self.net.is_some() {
+            let to = if self.duration > 0.0 { to.clamp(0.0, self.duration) } else { to.max(0.0) };
+            self.shown_t = to;
+            self.ended = false;
+            if self.link.is_some() {
+                self.epoch = self.epoch.wrapping_add(1);
+                let epoch = self.epoch;
+                self.send(Cmd::Seek { to, epoch });
+            }
+            return;
+        }
         self.sound = None;
         let to = if self.duration > 0.0 { to.clamp(0.0, self.duration) } else { to.max(0.0) };
         self.epoch = self.epoch.wrapping_add(1);
@@ -199,6 +299,9 @@ impl Player {
 
     /// Take the frames whose time has come; true when the visible frame changed.
     pub(crate) fn tick(&mut self, now: f64) -> bool {
+        if self.net.is_some() {
+            return self.net_tick();
+        }
         let pos = self.position(now);
         let mut changed = false;
         loop {
