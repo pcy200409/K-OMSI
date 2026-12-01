@@ -3,6 +3,11 @@
 
 use super::*;
 
+/// K-OMSI: openOMSI's OMSI 2 accidents (a car the player hits knocked off its route, the
+/// police, leaving the scene) are left out (user decision 2026-11-30): a hit car takes the
+/// impact and its damage as before, and nothing opens an accident.
+pub(crate) const KOMSI_ACCIDENTS: bool = false;
+
 /// Why a car was taken off the road. Whatever the cause, it gives back what it held (its
 /// berths, its place in their queues) once, as it goes (`TrafficSim::take_off`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -306,7 +311,8 @@ impl TrafficSim {
             };
             if car.body.is_loose() {
                 self.accident.hit_again(car.id, player, seq);
-            } else if !self.mirror
+            } else if KOMSI_ACCIDENTS
+                && !self.mirror
                 && !car.vehicle.ty.def.fixed
                 && car.body.kind == crate::ai_motion::MotionKind::Road
                 && self.accident.may_knock(player, seq)
