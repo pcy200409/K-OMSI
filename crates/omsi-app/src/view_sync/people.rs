@@ -444,10 +444,11 @@ impl Humans {
                         );
                     }
                 }
-                BodyOp::PaperTicket { person, point, var, parent, paper, print } => {
+                BodyOp::PaperTicket { person, point, var, parent, paper, print, held } => {
                     let r = self.sim.money.as_mut().map(|m| [m.rand_f(), m.rand_f(), m.rand_f()]).unwrap_or([0.5, 0.5, 0.0]);
-                    view.paper.place(world, renderer, scene, person, paper.as_deref(), &print, point, var, parent.as_deref(), r);
+                    view.paper.place(world, renderer, scene, person, paper.as_deref(), &print, point, var, parent.as_deref(), r, held);
                 }
+                BodyOp::PaperTorn { person, keep } => view.paper.tear(person, keep, renderer, scene),
                 BodyOp::PaperGone { person } => view.paper.remove(person, renderer, scene),
                 BodyOp::Phone { person, at, from, page, print } => view.phones.show(world, renderer, scene, person, &page, &print, at, from),
                 BodyOp::PhoneGone { person } => view.phones.remove(person, renderer, scene),
