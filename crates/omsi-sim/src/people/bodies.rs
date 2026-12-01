@@ -26,6 +26,12 @@ pub enum BodyOp {
     PaperTicket { person: u32, point: Vec3, var: [f32; 2], parent: Option<String>, paper: Option<String>, print: Vec<(String, String)> },
     /// K-OMSI: the driver took that paper ticket: off the desk.
     PaperGone { person: u32 },
+    /// K-OMSI: a passenger holds their phone up to a reader (a mobile ticket): at `at` (bus
+    /// frame, where the hand reaches), its screen turned away from `from` (where they stand),
+    /// showing the page `Texture/K-OMSI/mobile_ticket/<page>.html` with the texts `print`.
+    Phone { person: u32, at: Vec3, from: Vec3, page: String, print: Vec<(String, String)> },
+    /// K-OMSI: that phone is put away.
+    PhoneGone { person: u32 },
 }
 
 impl BodyOp {

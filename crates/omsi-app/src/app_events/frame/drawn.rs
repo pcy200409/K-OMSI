@@ -28,6 +28,7 @@ impl App {
                 crate::view_sync::people::drop_ticket_blocks(&mut self.gfx.sim_view.people, r, scene);
                 // (and the paper tickets lying on its desk)
                 self.gfx.sim_view.people.paper.clear(r, scene);
+                self.gfx.sim_view.people.phones.clear(r, scene);
                 if let Some(h) = self.session.humans.as_mut() {
                     h.sim.paper.on_desk.clear();
                 }
