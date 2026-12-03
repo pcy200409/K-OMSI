@@ -231,6 +231,8 @@ mod tests {
     /// reflection probe gone, the traffic's wet windows and the windows lit in a downpour.
     /// And #4153: the drops on the panes read as drops again, prefiltered under a pixel.
     /// And a page's LED destination sign burning brighter by day.
+    /// And the wet panes' blur read through a plain sampler, leaving non-finite reads out,
+    /// a drop's view kept within a few drop widths (#4258, #4333, #4435).
     /// (with Unix line ends: a Windows checkout may turn the parts' into CRLF, as it did the
     /// single files', and the 0.2.31 release's Windows test failed on that alone)
     #[test]
@@ -239,10 +241,10 @@ mod tests {
             super::SCENE.replace("\r\n", "\n"),
             super::ENHANCED.replace("\r\n", "\n"),
         );
-        assert_eq!((scene.len(), fnv1a(&scene)), (152041, 16478430361663833047));
+        assert_eq!((scene.len(), fnv1a(&scene)), (154087, 1480834767709813121));
         assert_eq!(
             (enhanced.len(), fnv1a(&enhanced)),
-            (120766, 16023946395745226912)
+            (121407, 12221123810676763347)
         );
     }
 }
