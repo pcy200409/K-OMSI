@@ -370,7 +370,8 @@ fn rain_crown(vid: u32, s: u32) -> RainOutE {
     // a few centimetres across, the bigger the drops the bigger, and at least a few pixels
     // (the crown drawn smaller inside it, its parts no thinner than a pixel)
     let scale = clamp(rp.fall.y / 0.0018, 0.6, 1.6) * (0.7 + 0.6 * h.z);
-    let half_w = 0.045 * scale;
+    // (K-OMSI: 3 cm, not 4.5 - the bigger crowns read as white figures standing on the road)
+    let half_w = 0.03 * scale;
     let grow = max(1.0, 2.0 / max(half_w * px_per_m, 1e-3));
     let to_cam = camera.cam_pos.xyz - p;
     let flat_side = vec3<f32>(-to_cam.y, to_cam.x, 0.0);
@@ -432,12 +433,15 @@ fn crown_alpha(in: RainOutE) -> f32 {
     let points = 7.0 + floor(seed * 5.0);
     let ang = asin(clamp(x, -1.0, 1.0));
     let tips = pow(abs(cos(ang * points * 0.5 + seed * 6.2831853)), 6.0);
-    let top = rise * (0.5 + 0.35 * tips) * (0.8 + 0.4 * fract(seed * 7.3));
+    let top = rise * (0.5 + 0.15 * tips) * (0.8 + 0.4 * fract(seed * 7.3));
     let outline = 0.3 + 0.7 * smoothstep(0.5, 1.0, abs(x));
-    let side = 1.0 - smoothstep(1.0 - px / r, 1.0 + px / r, abs(x));
-    let below = 1.0 - smoothstep(top - px, top + px, uv.y);
+    // (K-OMSI: edges two pixels soft, not one: a crisp rim with points read as a crown glyph)
+    let side = 1.0 - smoothstep(1.0 - 2.0 * px / r, 1.0 + 2.0 * px / r, abs(x));
+    let below = 1.0 - smoothstep(top - 2.0 * px, top + 2.0 * px, uv.y);
     // (a sheet thinner than a pixel is as faint as it is thin)
-    let crown = side * below * outline * step(0.0, uv.y) * 0.75 * min(1.0, 0.04 / px);
+    // (K-OMSI: a quarter as dense as before - a splash is a glint seen for a moment, not a
+    // white shape; at 0.75 every crown stood out as a figure on a wet street)
+    let crown = side * below * outline * step(0.0, uv.y) * 0.2 * min(1.0, 0.04 / px);
     // the droplets the points fling off, on arcs out and up and back down
     var drops = 0.0;
     let fly = max(age - 0.14, 0.0);
@@ -448,7 +452,7 @@ fn crown_alpha(in: RainOutE) -> f32 {
         let vy = 2.2 + 2.2 * hi.y;
         let q = vec2<f32>(sign(vx) * r * 0.9 + vx * fly, 0.5 * rise + vy * fly - 14.0 * fly * fly);
         let a = (1.0 - smoothstep(rad - px, rad + px, length(uv - q))) * step(0.0, q.y) * step(0.05, fly);
-        drops = max(drops, a * (0.07 / rad) * (0.07 / rad) * step(hi.z, 0.8));
+        drops = max(drops, a * 0.35 * (0.07 / rad) * (0.07 / rad) * step(hi.z, 0.8));
     }
     return clamp(in.shape.z * max(crown, drops) * (1.0 - age * age), 0.0, 1.0);
 }
