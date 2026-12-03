@@ -233,6 +233,7 @@ mod tests {
     /// And a page's LED destination sign burning brighter by day.
     /// And the wet panes' blur read through a plain sampler, leaving non-finite reads out,
     /// a drop's view kept within a few drop widths (#4258, #4333, #4435).
+    /// And the pane's projection kept as two columns, not a mat2x2 member (zeros on D3D12).
     /// (with Unix line ends: a Windows checkout may turn the parts' into CRLF, as it did the
     /// single files', and the 0.2.31 release's Windows test failed on that alone)
     #[test]
@@ -241,7 +242,7 @@ mod tests {
             super::SCENE.replace("\r\n", "\n"),
             super::ENHANCED.replace("\r\n", "\n"),
         );
-        assert_eq!((scene.len(), fnv1a(&scene)), (154087, 1480834767709813121));
+        assert_eq!((scene.len(), fnv1a(&scene)), (154410, 8371610420542656983));
         assert_eq!(
             (enhanced.len(), fnv1a(&enhanced)),
             (121407, 12221123810676763347)
