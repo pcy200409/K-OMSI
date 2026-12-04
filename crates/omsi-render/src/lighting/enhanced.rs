@@ -72,6 +72,20 @@ pub(crate) fn scale_metering(m: &mut [f32; 6], share: f32) {
 /// changes only as the bus drives into or out of lamp-lit streets, so the picture does not
 /// pump as lamps, headlights and screens come and go in view. `rest` is the sky's light with
 /// a lit city's average `artificial` in it.
+/// The lit-street level of the district round the camera by night (`city_glow`, its lamps
+/// within a few hundred metres), never below a village's few lamps - the same floor the sky
+/// model keeps (`atmosphere`'s `e_artificial`). With no floor a country road with no lamps
+/// left the eye to the moonlight alone, and the cab's lit dials, screens and signs - lit by
+/// themselves, not by the night - went glaring white there, while a lit tunnel looked right.
+pub(crate) fn night_district_light(city_glow: f32) -> f32 {
+    let glow = if city_glow.is_finite() { city_glow } else { 1.0 };
+    atmosphere::ARTIFICIAL * glow.clamp(NIGHT_DISTRICT_FLOOR, 1.0)
+}
+
+/// The least share of a lit city's street light (`atmosphere::ARTIFICIAL`) the night's
+/// exposure is set for: a village's few lamps, the sky model's own floor.
+pub(crate) const NIGHT_DISTRICT_FLOOR: f32 = 0.3;
+
 pub(crate) fn night_adaptation_light(rest: f32, artificial: f32, view: f32, district: f32, share: f32) -> f32 {
     let base = rest - artificial;
     let viewed = (base + view.max(district)).max(1e-6);
@@ -875,8 +889,9 @@ impl Renderer {
         // taken to the frame's darkness at once, every lamp's light in a lit village went
         // white. The district's level is a lit street's (`ARTIFICIAL`) by how lit the
         // place round the camera is (`city_glow`, its lamps within a few hundred metres);
-        // a country road with no lamps round it has none, and the moonlight still decides.
-        let district = atmosphere::ARTIFICIAL * st.input.city_glow.clamp(0.0, 1.0);
+        // a country road with no lamps round it keeps a village's few (`night_district_light`):
+        // to the moonlight alone the cab's self-lit dials and screens went glaring white.
+        let district = night_district_light(st.input.city_glow);
         let e_rest = match self.tone.view_lamps {
             Some(v) => night_adaptation_light(st.e_rest, st.e_artificial, v, district, auto_exposure_scale(lighting.auto_exposure)),
             None => st.e_rest,

@@ -840,8 +840,9 @@ impl Renderer {
         // taken to the frame's darkness at once, every lamp's light in a lit village went
         // white. The district's level is a lit street's (`ARTIFICIAL`) by how lit the
         // place round the camera is (`city_glow`, its lamps within a few hundred metres);
-        // a country road with no lamps round it has none, and the moonlight still decides.
-        let district = atmosphere::ARTIFICIAL * st.input.city_glow.clamp(0.0, 1.0);
+        // a country road with no lamps round it keeps a village's few (the sky model's own
+        // floor): to the moonlight alone the cab's self-lit dials and screens went glaring white.
+        let district = atmosphere::ARTIFICIAL * st.input.city_glow.clamp(0.3, 1.0);
         let e_rest = match self.tone.view_lamps {
             Some(v) => (st.e_rest - st.e_artificial + v.max(district)).max(1e-6),
             None => st.e_rest,

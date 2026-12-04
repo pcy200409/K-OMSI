@@ -102,6 +102,23 @@ fn the_auto_exposure_setting_scales_the_metering_and_off_holds_it() {
 }
 
 #[test]
+fn a_country_road_without_lamps_keeps_a_villages_light_for_the_night_exposure() {
+    let near = |a: f32, b: f32| (a - b).abs() < 1e-9;
+    let floor = crate::atmosphere::ARTIFICIAL * NIGHT_DISTRICT_FLOOR;
+    // no lamps round the camera, or a number gone wrong: a village's few, never nothing
+    assert!(near(night_district_light(0.0), floor));
+    assert!(near(night_district_light(-1.0), floor));
+    assert!(near(night_district_light(f32::NAN), crate::atmosphere::ARTIFICIAL));
+    // lit streets: as before
+    assert!(near(night_district_light(0.6), crate::atmosphere::ARTIFICIAL * 0.6));
+    assert!(near(night_district_light(4.0), crate::atmosphere::ARTIFICIAL));
+    // the floor is the sky model's own: on a dark road the exposure off keeps the light the
+    // sky state counted in (`rest - artificial + district` = `rest`), not the moonlight alone
+    let (rest, artificial) = (0.004_f32, floor);
+    assert!((night_adaptation_light(rest, artificial, 0.0, night_district_light(0.0), 0.0) - rest).abs() < 1e-7);
+}
+
+#[test]
 fn turned_off_the_night_exposure_keeps_to_the_district_not_the_lamps_in_view() {
     let near = |a: f32, b: f32| (a - b).abs() < 1e-5;
     let (rest, artificial, district) = (0.5_f32, 0.3_f32, 0.2_f32);
