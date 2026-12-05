@@ -373,6 +373,34 @@ impl VehicleType {
         (hi.y > lo.y).then_some((lo, hi))
     }
 
+    /// (K-OMSI) The `[boundingbox]` the cab is told by: stretched to the model's own length
+    /// (at most `OWN_BOX_REACH` past either end) and down to its lowest part (not lower than
+    /// `OWN_BOX_FLOOR` above the ground, so the road beside the bus stays outside). Many
+    /// packs copy one 9.77 m box onto 11 to 13 m coaches: their windscreen and dashboard lay
+    /// outside, took the rain of the traffic's windows (dots on the instrument cluster) and
+    /// were lit as the street. The width stays the box's: the mirrors would widen it.
+    pub fn own_box(&self) -> Option<[f32; 6]> {
+        let mut bb = self.def.bounding_box?;
+        let (lo, hi) = self
+            .meshes
+            .iter()
+            .zip(&self.mesh_boxes)
+            .filter(|(m, (lo, hi))| (hi.x > lo.x || hi.y > lo.y) && !self.model.meshes.get(m.def_index).is_some_and(|d| d.is_shadow))
+            .fold((Vec3::splat(f32::MAX), Vec3::splat(f32::MIN)), |(a, b), (_, (lo, hi))| (a.min(*lo), b.max(*hi)));
+        if hi.y > lo.y {
+            let (y0, y1) = (bb[4] - bb[1] * 0.5, bb[4] + bb[1] * 0.5);
+            let (z0, z1) = (bb[5] - bb[2] * 0.5, bb[5] + bb[2] * 0.5);
+            let y0 = y0.min(lo.y.max(y0 - OWN_BOX_REACH));
+            let y1 = y1.max(hi.y.min(y1 + OWN_BOX_REACH));
+            let z0 = z0.min(lo.z.max(OWN_BOX_FLOOR));
+            bb[1] = y1 - y0;
+            bb[4] = (y0 + y1) * 0.5;
+            bb[2] = z1 - z0;
+            bb[5] = (z0 + z1) * 0.5;
+        }
+        Some(bb)
+    }
+
     /// Half its length as Omsi.exe keeps it (type +0xd4): half the `[boundingbox]`'s
     /// length, else half the model's.
     pub fn half_length(&self) -> Option<f32> {
@@ -1111,6 +1139,12 @@ fn pole_animations(k: usize, base: Vec3, work_deg: f32) -> Vec<omsi_model::Anima
         Animation { origins: vec![hinge, AnimOrigin::RotY(90.0)], kind: Some(AnimKind::Rot), variable: format!("Trolley_Pole{k}_Azim"), factor: -1.0, offset: 0.0, ..Default::default() },
     ]
 }
+
+/// How far `VehicleType::own_box` may reach past either end of the `[boundingbox]`, m.
+const OWN_BOX_REACH: f32 = 3.0;
+/// The lowest `VehicleType::own_box` comes down to, m above the ground (the shaders add
+/// 0.25 m round the box).
+const OWN_BOX_FLOOR: f32 = 0.5;
 
 const POLE_NAMES: &[&str] = &["shtang", "штанг", "stange", "palk", "палк", "pole", "boom", "szedo", "szedő"];
 const ROPE_NAMES: &[&str] = &["verevk", "веревк", "верёвк", "канат", "seil"];
