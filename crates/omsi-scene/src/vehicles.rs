@@ -1699,6 +1699,23 @@ fn slot_halves<'a>(plain: &[&'a MaterialDef], first_item: &[&'a MaterialDef], la
 }
 
 #[rustfmt::skip]
+/// (K-OMSI) Whether the slot's mesh lies over a mesh that carries a rain film
+/// (`[alphascale] Rain_Window_*`): their boxes meet, give or take 5 cm.
+fn over_rain_film(cx: &SlotCx) -> bool {
+    let Some(&(lo, hi)) = cx.vt.mesh_boxes.get(cx.mesh_index) else {
+        return false;
+    };
+    let pad = glam::Vec3::splat(0.05);
+    cx.vt.meshes.iter().zip(&cx.vt.mesh_boxes).any(|(m, &(l2, h2))| {
+        m.overrides.iter().any(|o| {
+            o.alphascale
+                .as_deref()
+                .is_some_and(|v| v.trim().to_ascii_lowercase().starts_with("rain_window"))
+        }) && (lo - pad).cmple(h2).all()
+            && (l2 - pad).cmple(hi).all()
+    })
+}
+
 pub(crate) fn shadow_blob(is_shadow: bool, positions: &[glam::Vec3]) -> bool {
     let (lo, hi) = positions.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
         (lo.min(p.z), hi.max(p.z))
@@ -2034,6 +2051,20 @@ fn slot_extra(
         && !cx.settings.snow()
         && !omsi_cfg::flags::OMSI_TEXTURE_RAIN.is_set()
         && cx.settings.rain_quality() > 0;
+    // (K-OMSI) A pane laid over a rain film writes no depth. The films are drawn after the
+    // main pass (`split_rain`), and the inner glass a few millimetres nearer the eye hid the
+    // windscreen's drops and the wipers' sweep in every coach whose model leaves its inner
+    // glass without [matl_noZwrite] (the Universe, the Granbird, the C110 - checked over the
+    // installed buses: forty of them).
+    if extra.writes_depth
+        && !rain_layer
+        && !dirt_overlay
+        && !omsi_cfg::flags::OMSI_TEXTURE_RAIN.is_set()
+        && cx.settings.rain_quality() > 0
+        && over_rain_film(cx)
+    {
+        extra.writes_depth = false;
+    }
     // Some mod buses put [matl_noZcheck] on the complete body mesh.
     // That flag is for decals; on a body it disables depth writing and
     // lets the cabin bleed through the outside shell. Keep it on genuine
