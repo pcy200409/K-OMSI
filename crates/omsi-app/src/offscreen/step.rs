@@ -342,6 +342,9 @@ impl Offscreen<'_> {
             ..
         } = *self;
         let Some(player) = player.as_mut() else { return };
+        if duty.is_none() {
+            player.ibis_to_stop_free();
+        }
         if let Some(d) = duty.as_mut() {
             // (no plugins in an offscreen run: what they would be told goes to the log)
             let mut events = Vec::new();

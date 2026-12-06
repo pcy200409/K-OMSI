@@ -36,6 +36,37 @@ impl Player {
         }
     }
 
+    /// A page's `omsi.setNextStop(stop)` without a duty (free drive, the route typed from a
+    /// terminal's page): the IBIS goes to stop `stop` of the route it has (the page's
+    /// `vehicle.route.stops` are that route's then). It is put one stop short and the script's
+    /// own forward / back key is pressed (`IBIS_vor` / `IBIS_rueck`), so that the IBIS shows
+    /// the stop and announces it as when the driver steps it on; a script without those keys, or
+    /// whose key did not step (no power), gets the stop written. Before, the request waited for
+    /// a duty and the stop stayed at the route's first.
+    pub(crate) fn ibis_to_stop_free(&mut self) {
+        let Some(stop) = self.html_next_stop.take() else { return };
+        if self.vehicle.var("IBIS_RouteIndex").or_else(|| self.vehicle.var("ibox_routenindex")).is_none_or(|r| r < 0.0) {
+            return;
+        }
+        let Some(cur) = self.vehicle.var("IBIS_busstop") else {
+            if self.vehicle.var("ibox_busstop").is_some() {
+                self.vehicle.set_var("ibox_busstop", stop as f32);
+            }
+            return;
+        };
+        let (cur, to) = (cur.round() as i64, stop as i64);
+        if cur == to {
+            return;
+        }
+        let (short, key) = if to > cur { (to - 1, "IBIS_vor") } else { (to + 1, "IBIS_rueck") };
+        self.vehicle.set_var("IBIS_busstop", short as f32);
+        let pressed = self.vehicle.trigger(key);
+        if !pressed || self.vehicle.var("IBIS_busstop").map(|v| v.round() as i64) != Some(to) {
+            self.vehicle.set_var("IBIS_busstop", to as f32);
+        }
+        log::info!("HTML page: next stop {stop} without a duty ({})", if pressed { key } else { "written" });
+    }
+
     /// A page moved the duty to stop `stop` of `trip` (`omsi.setNextStop`): the IBIS follows,
     /// forwards or backwards, by `IBIS_busstop` / `ibox_busstop` (its keys only count up, so
     /// the typist cannot do this). Without a route in the IBIS there is nothing to move.

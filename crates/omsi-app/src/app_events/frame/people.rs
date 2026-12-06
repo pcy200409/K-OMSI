@@ -17,6 +17,10 @@ impl App {
         }
         if self.session.duty.is_none() {
             self.session.career.no_trip();
+            // (a terminal's page steps the IBIS's stop in free drive too)
+            if let Some(p) = self.player.as_mut() {
+                p.ibis_to_stop_free();
+            }
         }
         let announce = self.settings.auto_announce;
         if let (Some(d), Some(p), Some(w), false) = (
