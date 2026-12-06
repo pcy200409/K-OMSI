@@ -308,6 +308,8 @@ pub struct HtmlTexture {
     /// The departures the page has seen.
     last_departures: Option<crate::vehicle_api::ApiValue>,
     started: bool,
+    /// K-OMSI: when the page last ran while no visible mesh showed it (see [`HIDDEN_PAGE_EVERY`]).
+    hidden_run: Option<std::time::Instant>,
 }
 
 impl HtmlTexture {
@@ -330,6 +332,7 @@ impl HtmlTexture {
             last_env: None,
             last_departures: None,
             started: false,
+            hidden_run: None,
         }
     }
 }
@@ -399,8 +402,48 @@ pub(crate) fn drive_pages(
     depot: Option<&crate::vehicle_api::ApiValue>,
     departures: Option<&crate::vehicle_api::ApiValue>,
 ) -> PageOutput {
+    drive_pages_shown(pages, vars, api, env, depot, departures, &|_| true)
+}
+
+/// K-OMSI: how often a page runs while no visible mesh shows it - its script keeps
+/// setting the vehicle's variables and pressing its triggers, but it is not given every
+/// frame's variables and drawn sixty times a second for nobody. (A coach with an LED sign
+/// of each kind declared, of which one is shown, and terminals switched off, ran some
+/// forty pages a frame: 15-20 fps once the engine ran and the variables changed in every
+/// frame.) `KOMSI_HTML_ALL_PAGES=1` runs every page every frame, as before.
+pub const HIDDEN_PAGE_EVERY: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// K-OMSI: whether a page is due in this frame - always while `shown`, else every
+/// [`HIDDEN_PAGE_EVERY`] (its first run is never held back).
+pub(crate) fn page_due(started: bool, shown: bool, last: &mut Option<std::time::Instant>, now: std::time::Instant) -> bool {
+    if shown || !started {
+        *last = None;
+        return true;
+    }
+    if last.is_some_and(|t| now.duration_since(t) < HIDDEN_PAGE_EVERY) {
+        return false;
+    }
+    *last = Some(now);
+    true
+}
+
+/// [`drive_pages`] where `shown(script_index)` says whether a visible mesh shows the page.
+pub(crate) fn drive_pages_shown(
+    pages: &mut [HtmlTexture],
+    vars: &PageVars<'_>,
+    api: Option<&crate::vehicle_api::ApiValue>,
+    env: &crate::vehicle_api::ApiValue,
+    depot: Option<&crate::vehicle_api::ApiValue>,
+    departures: Option<&crate::vehicle_api::ApiValue>,
+    shown: &dyn Fn(usize) -> bool,
+) -> PageOutput {
     let mut out = PageOutput::default();
+    let now = std::time::Instant::now();
+    let all = std::env::var_os("KOMSI_HTML_ALL_PAGES").is_some();
     for t in pages.iter_mut() {
+        if !all && !page_due(t.started, shown(t.script_index), &mut t.hidden_run, now) {
+            continue;
+        }
         let api_changed = api.is_some_and(|a| t.last_api.as_ref() != Some(a));
         let env_changed = t.last_env.as_ref() != Some(env);
         let departures_changed = departures.is_some_and(|d| t.last_departures.as_ref() != Some(d));
@@ -550,6 +593,25 @@ impl VehicleInstance {
         }
     }
 
+    /// K-OMSI: by script texture index, whether a page may be seen - false only where every
+    /// mesh whose material shows it is hidden by its `[visible]` (a page no material names,
+    /// one bound by `[matl_change]` alone say, counts as seen).
+    fn pages_shown(&self) -> Vec<bool> {
+        let n = self.html_textures.iter().map(|t| t.script_index + 1).max().unwrap_or(0);
+        // 0 not named, 1 named by hidden meshes only, 2 named by a visible one
+        let mut state = vec![0u8; n];
+        for (i, vm) in self.ty.meshes.iter().enumerate() {
+            let Some(def) = self.ty.model.meshes.get(vm.def_index) else { continue };
+            let visible = self.mesh_props.get(i).is_none_or(|p| p.visible);
+            for m in &def.materials {
+                if let Some(s) = m.use_script_texture.and_then(|x| usize::try_from(x).ok()).and_then(|x| state.get_mut(x)) {
+                    *s = (*s).max(if visible { 2 } else { 1 });
+                }
+            }
+        }
+        state.into_iter().map(|s| s != 1).collect()
+    }
+
     pub fn update_html_textures(&mut self) {
         if self.host.remote_script_textures || self.html_textures.is_empty() {
             return;
@@ -581,7 +643,10 @@ impl VehicleInstance {
         let api = self.html_api_snapshot();
         let env = self.html_env_snapshot();
         let departures = (!self.host.html_departures.is_empty()).then(|| crate::vehicle_api::departures(&self.host.html_departures));
-        let out = drive_pages(&mut self.html_textures, &vars, Some(&api), &env, depot.as_ref(), departures.as_ref());
+        let shown = self.pages_shown();
+        let out = drive_pages_shown(&mut self.html_textures, &vars, Some(&api), &env, depot.as_ref(), departures.as_ref(), &|i| {
+            shown.get(i).is_none_or(|&s| s)
+        });
         for key in out.departure_wants {
             self.host.want_departures(key);
         }
@@ -614,6 +679,32 @@ impl VehicleInstance {
         }
     }
 }
+#[cfg(test)]
+mod hidden_page_tests {
+    use super::*;
+
+    #[test]
+    fn k_omsi_a_hidden_page_runs_twice_a_second_a_shown_one_every_frame() {
+        let t0 = std::time::Instant::now();
+        let at = |ms: u64| t0 + std::time::Duration::from_millis(ms);
+        let mut last = None;
+        // its first run is never held back, hidden or not
+        assert!(page_due(false, false, &mut last, at(0)));
+        assert!(last.is_none());
+        // hidden: once, then not until half a second has gone
+        assert!(page_due(true, false, &mut last, at(16)));
+        assert!(!page_due(true, false, &mut last, at(33)));
+        assert!(!page_due(true, false, &mut last, at(500)));
+        assert!(page_due(true, false, &mut last, at(520)));
+        // shown again: every frame, at once
+        assert!(page_due(true, true, &mut last, at(530)));
+        assert!(page_due(true, true, &mut last, at(540)));
+        assert!(last.is_none());
+        // and hidden again: the first frame runs
+        assert!(page_due(true, false, &mut last, at(550)));
+    }
+}
+
 #[cfg(test)]
 mod page_vars_tests {
     use super::*;
