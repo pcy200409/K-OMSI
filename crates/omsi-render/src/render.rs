@@ -43,6 +43,8 @@ pub(crate) struct ExposureLog {
     pub(crate) started: std::time::Instant,
     /// the pre-exposure (log2) and the metering settings of the frame being read back
     pub(crate) pending: (f32, [f32; 6]),
+    /// (K-OMSI) the exposure a snowfall by day adds in that frame (EV), `snow_day_bias`
+    pub(crate) pending_snow: f32,
     /// The tone mapping's metering correction last read back (EV). Self-lit surfaces (a
     /// display's text, a script texture) are drawn this much brighter or darker in advance,
     /// so that they come out at their own brightness whatever the metering does to the
@@ -68,6 +70,7 @@ impl ExposureLog {
             frame: 0,
             started: std::time::Instant::now(),
             pending: (0.0, [0.0; 6]),
+            pending_snow: 0.0,
             ev: 0.0,
             log: omsi_cfg::flags::OMSI_DEBUG_EXPOSURE.is_set(),
         })
@@ -79,6 +82,7 @@ impl ExposureLog {
         adapted: &wgpu::TextureView,
         pre_log2: f32,
         meter: [f32; 6],
+        snow: f32,
     ) {
         self.frame += 1;
         if self.waiting && self.ready.swap(false, std::sync::atomic::Ordering::Relaxed) {
@@ -88,14 +92,14 @@ impl ExposureLog {
                 let metered = half_to_f32(bits);
                 let (pre, m) = self.pending;
                 let gap = m[1] - metered;
-                let ev = (gap
+                let metered_ev = (gap
                     * if gap > 0.0 {
                         shortfall_adaptation(pre, m[3], m[0]).1
                     } else {
                         m[0]
                     })
-                .clamp(-m[2], m[3])
-                    + m[4];
+                .clamp(-m[2], m[3]);
+                let ev = metered_ev + m[4] + snow_day_ev(self.pending_snow, metered_ev);
                 if ev.is_finite() {
                     self.ev = ev;
                 }
@@ -138,6 +142,7 @@ impl ExposureLog {
             },
         );
         self.pending = (pre_log2, meter);
+        self.pending_snow = snow;
         let ready = self.ready.clone();
         // mapped once the frame's commands are submitted (see `render_inner`)
         self.waiting = true;

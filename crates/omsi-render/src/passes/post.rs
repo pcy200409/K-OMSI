@@ -31,6 +31,7 @@ impl Renderer {
         let (brighten, shortfall_gain) = shortfall_adaptation(self.tone.exposure.unwrap_or(0.0) / std::f32::consts::LN_2, m[3], m[0]);
         let shortfall_gain = shortfall_gain * auto;
         m[3] = brighten;
+        let snow = snow_day_bias(lighting.snowfall, after_sunset);
         let pu = PostUniform {
             // the metering may take a little off a bright picture and add a little to a
             // dark one: a night stays a night, snow stays white
@@ -60,7 +61,8 @@ impl Renderer {
                 let contrast = tone_contrast(self.tone.exposure.unwrap_or(0.0));
                 if rt_frame && !f.env.no_rt_grade { [1.0, 0.08, 0.0, contrast] } else { [0.0, 0.0, 0.0, contrast] }
             },
-            e: [shortfall_gain, 0.0, 0.0, 0.0],
+            // (y, K-OMSI: a snowfall by day is shown brighter, see `snow_day_bias`)
+            e: [shortfall_gain, snow, 0.0, 0.0],
         };
         self.queue
             .write_buffer(&self.tone.post_buf, 0, bytemuck::bytes_of(&pu));
@@ -118,7 +120,7 @@ impl Renderer {
             let lost = self.device_lost().is_some();
             if let Some(log) = self.tone.exposure_log.as_mut().filter(|_| with_overlays && !lost) {
                 let pre = self.tone.exposure.unwrap_or(0.0) / std::f32::consts::LN_2;
-                log.sample(encoder, &self.tone.adapt_views[self.tone.adapt_front], pre, m);
+                log.sample(encoder, &self.tone.adapt_views[self.tone.adapt_front], pre, m, snow);
             }
             // (timed on its last pass: the glow chain with the metering, see GpuTimers)
             for i in (0..levels).rev() {

@@ -102,6 +102,31 @@ fn the_auto_exposure_setting_scales_the_metering_and_off_holds_it() {
 }
 
 #[test]
+fn a_snowfall_by_day_is_shown_brighter_and_a_night_or_a_dry_day_is_not() {
+    // no snow, or by night: nothing
+    assert_eq!(snow_day_bias(0.0, 0.0), 0.0);
+    assert_eq!(snow_day_bias(1.0, 1.0), 0.0);
+    // a heavy and a light snowfall by day: in full
+    assert_eq!(snow_day_bias(1.0, 0.0), SNOW_DAY_BIAS);
+    assert_eq!(snow_day_bias(0.25, 0.0), SNOW_DAY_BIAS);
+    // the first flakes and the dusk: part of it
+    assert!((snow_day_bias(0.125, 0.0) - SNOW_DAY_BIAS * 0.5).abs() < 1e-6);
+    assert!((snow_day_bias(1.0, 0.5) - SNOW_DAY_BIAS * 0.5).abs() < 1e-6);
+    // out of range or not a number: clamped, or nothing
+    assert_eq!(snow_day_bias(3.0, -1.0), SNOW_DAY_BIAS);
+    assert_eq!(snow_day_bias(f32::NAN, 0.0), 0.0);
+    assert_eq!(snow_day_bias(1.0, f32::NAN), 0.0);
+    // seen from the street (the metering darkens a snow field, or leaves it): all of it
+    assert_eq!(snow_day_ev(SNOW_DAY_BIAS, -0.4), SNOW_DAY_BIAS);
+    assert_eq!(snow_day_ev(SNOW_DAY_BIAS, 0.0), SNOW_DAY_BIAS);
+    // from the cab, the picture brightened for the dark cabin: what is left of it, or nothing
+    assert!((snow_day_ev(SNOW_DAY_BIAS, 0.25) - (SNOW_DAY_BIAS - 0.25)).abs() < 1e-6);
+    assert_eq!(snow_day_ev(SNOW_DAY_BIAS, 2.0), 0.0);
+    // no snowfall: nothing, whatever the metering does
+    assert_eq!((snow_day_ev(0.0, -1.0), snow_day_ev(0.0, 1.0), snow_day_ev(f32::NAN, 0.0)), (0.0, 0.0, 0.0));
+}
+
+#[test]
 fn a_country_road_without_lamps_keeps_a_villages_light_for_the_night_exposure() {
     let near = |a: f32, b: f32| (a - b).abs() < 1e-9;
     let floor = crate::atmosphere::ARTIFICIAL * NIGHT_DISTRICT_FLOOR;

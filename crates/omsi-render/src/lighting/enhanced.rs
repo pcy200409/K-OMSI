@@ -58,6 +58,33 @@ pub(crate) fn auto_exposure_scale(setting: f32) -> f32 {
     if setting.is_finite() { setting.clamp(0.0, 1.0) } else { 1.0 }
 }
 
+/// K-OMSI: how much brighter (EV) a snowfall by day is shown. The light model's exposure is
+/// an incident meter's and the metering takes a little more off a bright picture, so the
+/// heavy overcast of a snowfall came out grey: the snow on the ground a mid grey (130 of
+/// 255 at 14:00 in a heavy snowfall), not white. 0.6 EV brings it to some 165.
+pub(crate) const SNOW_DAY_BIAS: f32 = 0.6;
+
+/// The exposure a snowfall adds (EV) for how hard it snows (0..1) and how far the sun has
+/// set (0 day .. 1 night): in full from a light snowfall on (as the fresh snow on the
+/// roads, `precip_state`), fading out over the dusk - a night is left as it is. post.wgsl
+/// `graded` takes off it what the metering has already brightened (a dark cab).
+pub(crate) fn snow_day_bias(snowfall: f32, after_sunset: f32) -> f32 {
+    if !snowfall.is_finite() || !after_sunset.is_finite() {
+        return 0.0;
+    }
+    let snowing = (snowfall.clamp(0.0, 1.0) * 4.0).min(1.0);
+    SNOW_DAY_BIAS * snowing * (1.0 - after_sunset.clamp(0.0, 1.0))
+}
+
+/// What of a snowfall's exposure (`snow_day_bias`, EV) is added on top of the metering's
+/// correction: less what the metering has already brightened - seen from the cab the picture
+/// is brightened for the dark cabin, and the snow's share on top bleached the street behind
+/// the windscreen. As post.wgsl `graded` has it.
+pub(crate) fn snow_day_ev(bias: f32, metered_ev: f32) -> f32 {
+    let bias = if bias.is_finite() { bias.max(0.0) } else { 0.0 };
+    (bias - metered_ev.max(0.0)).clamp(0.0, bias)
+}
+
 /// The metering (`meter_tuning`) with only `share` of it: its gain and how far it may
 /// darken and brighten are scaled; its target, bias and night vision stay.
 pub(crate) fn scale_metering(m: &mut [f32; 6], share: f32) {
