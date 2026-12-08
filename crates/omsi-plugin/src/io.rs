@@ -1233,4 +1233,8 @@ pub struct LanPlayer {
     pub speed_kmh: f32,
     pub on_foot: bool,
     pub passengers: u32,
+    /// The bus's fleet number and number plate (its `number` and `ident` string variables;
+    /// empty on foot or before the player's info came).
+    pub number: String,
+    pub ident: String,
 }

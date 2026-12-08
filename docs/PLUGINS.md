@@ -1126,7 +1126,7 @@ declared to call the function (a plain `.lua` file has all except native process
 | `omsi.lan.active()` | boolean | Whether this game is in a LAN session. | 0.2.22 |
 | `omsi.lan.chat(text)` | true, or false and the reason | Says a line in the session's chat, as the player would (every player sees it; at most one a second). *Permission: `lan`.* | 0.2.22 |
 | `omsi.lan.me()` | id, name, host | This player in the session: its id (the host is 1), its name, whether it hosts. | 0.2.22 |
-| `omsi.lan.players()` | list of tables | The other players of the session: `{id, name, host, bus, line, tour, x, y, z, heading, speed, on_foot, passengers}`. | 0.2.22 |
+| `omsi.lan.players()` | list of tables | The other players of the session: `{id, name, host, bus, line, tour, x, y, z, heading, speed, on_foot, passengers, number, ident}` (`number` the bus's fleet number, `ident` its number plate). | 0.2.22 |
 | `omsi.lan.send(to, text)` | true, or false and the reason | Sends a short text (at most 120 characters, no `\|`) to the same plugin on another player's game (`to` its id; 0: every other player); it hears `lan_message(from, text)`. A player sends at most about ten a second; a game without the plugin ignores them. *Permission: `lan`.* | 0.2.22 |
 
 #### The game

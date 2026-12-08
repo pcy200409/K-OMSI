@@ -293,6 +293,7 @@ fn the_game_lan_and_panels() {
         assert(omsi.lan.active())
         local id, name, host = omsi.lan.me(); assert(id == 1 and name == "Host" and host)
         assert(omsi.lan.players()[1].name == "Anna")
+        assert(omsi.lan.players()[1].number == "1234" and omsi.lan.players()[1].ident == "70A 1234")
         assert(omsi.lan.send(2, "hello"))
         assert(omsi.lan.send(0, "all"))
         local ok, why = omsi.lan.send(2, string.rep("x", 121)); assert(not ok and why:find("120"))

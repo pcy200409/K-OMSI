@@ -58,7 +58,7 @@ pub static FNS: &[ApiFn] = &[
     }),
     def!("lan.active", "lan", [], "boolean", "Whether this game is in a LAN session.", NEW, None, false, |c, a| c.io().lan().is_some()),
     def!("lan.me", "lan", [], "id, name, host", "This player in the session: its id (the host is 1), its name, whether it hosts.", NEW, None, true, |c, a| multi(c.io().lan().map(|(h, id, n)| [Value::from(id), Value::Str(n), Value::Bool(h)]))),
-    def!("lan.players", "lan", [], "list of tables", "The other players of the session: `{id, name, host, bus, line, tour, x, y, z, heading, speed, on_foot, passengers}`.", NEW, None, false, |c, a| {
+    def!("lan.players", "lan", [], "list of tables", "The other players of the session: `{id, name, host, bus, line, tour, x, y, z, heading, speed, on_foot, passengers, number, ident}` (`number` the bus's fleet number, `ident` its number plate).", NEW, None, false, |c, a| {
         Value::List(c.io().lan_players().into_iter().map(|p| rec(vec![
             ("id", p.id.into()),
             ("name", p.name.into()),
@@ -73,6 +73,8 @@ pub static FNS: &[ApiFn] = &[
             ("speed", Value::from(p.speed_kmh)),
             ("on_foot", p.on_foot.into()),
             ("passengers", p.passengers.into()),
+            ("number", p.number.into()),
+            ("ident", p.ident.into()),
         ])).collect())
     }),
     def!("lan.send", "lan", [p("to", "integer"), p("text", "string")], "true, or false and the reason", "Sends a short text (at most 120 characters, no `|`) to the same plugin on another player's game (`to` its id; 0: every other player); it hears `lan_message(from, text)`. A player sends at most about ten a second; a game without the plugin ignores them.", NEW, Lan, true, |c, a| {

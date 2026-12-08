@@ -449,6 +449,8 @@ pub(crate) fn lan_players(app: &App) -> Vec<op::LanPlayer> {
                 speed_kmh: s.speed_kmh,
                 on_foot,
                 passengers: s.passengers as u32,
+                number: s.number.clone(),
+                ident: s.ident.clone(),
             }
         })
         .collect()

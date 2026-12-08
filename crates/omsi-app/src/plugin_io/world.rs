@@ -342,7 +342,7 @@ pub(crate) fn lan_players(app: &App) -> Vec<op::LanPlayer> {
                 (Some(w), false) => ([w.x, w.y, w.z, w.heading as f64], true),
                 _ => ([s.x, s.y, s.z, s.heading as f64], false),
             };
-            op::LanPlayer { id: s.id, name: s.name.clone(), host: s.id == 1, bus: s.bus.clone(), line: s.line.clone(), tour: s.tour.clone(), pos, speed_kmh: s.speed_kmh, on_foot, passengers: s.passengers as u32 }
+            op::LanPlayer { id: s.id, name: s.name.clone(), host: s.id == 1, bus: s.bus.clone(), line: s.line.clone(), tour: s.tour.clone(), pos, speed_kmh: s.speed_kmh, on_foot, passengers: s.passengers as u32, number: s.number.clone(), ident: s.ident.clone() }
         })
         .collect()
 }

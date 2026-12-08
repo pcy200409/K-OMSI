@@ -2130,7 +2130,7 @@
       "name": "lan.players",
       "group": "lan",
       "since": "0.2.22",
-      "doc": "The other players of the session: `{id, name, host, bus, line, tour, x, y, z, heading, speed, on_foot, passengers}`.",
+      "doc": "The other players of the session: `{id, name, host, bus, line, tour, x, y, z, heading, speed, on_foot, passengers, number, ident}` (`number` the bus's fleet number, `ident` its number plate).",
       "params": [],
       "returns": "list of tables",
       "multi": false,

@@ -765,6 +765,8 @@ impl PluginIo for Game {
             id: 2,
             name: "Anna".into(),
             bus: "x.bus".into(),
+            number: "1234".into(),
+            ident: "70A 1234".into(),
             ..Default::default()
         }]
     }
