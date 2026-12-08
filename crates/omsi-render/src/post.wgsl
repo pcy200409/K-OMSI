@@ -25,7 +25,7 @@ struct PostParams {
     // tunnel, a dark cab) the eye makes up. Nothing anchors it as white anchors a surplus (a
     // snow field stays white), so it follows far more of it than of a surplus.
     // y (K-OMSI) the exposure a snowfall by day adds (EV), less what the metering has
-    // already brightened (see `graded`)
+    // brightened beyond z (EV: a dark cabin in view, see `graded`)
     e: vec4<f32>,
 };
 @group(0) @binding(0) var<uniform> p: PostParams;
@@ -349,10 +349,11 @@ fn graded(in: VsOut) -> vec3<f32> {
     let gap = p.b.z - metered;
     let metered_ev = clamp(gap * select(p.c.x, p.e.x, gap > 0.0), -p.a.y, p.a.z);
     // (K-OMSI: a snowfall by day, `p.e.y` - the street under it came out grey, the snow on
-    // the ground a mid grey. Only what the metering has not already added: seen from the
-    // cab the picture is brightened for the dark cabin, and more on top bleached the street
-    // behind the windscreen)
-    let snow_ev = clamp(p.e.y - max(metered_ev, 0.0), 0.0, max(p.e.y, 0.0));
+    // the ground a mid grey. Less what the metering has brightened beyond `p.e.z`: from the
+    // aisle the picture is brightened over a stop for the dark cabin, and more on top
+    // bleached the street behind the windscreen; from the driver's seat it is half a stop,
+    // and all of the snowfall's share is wanted)
+    let snow_ev = clamp(p.e.y - max(metered_ev - p.e.z, 0.0), 0.0, max(p.e.y, 0.0));
     let ev = metered_ev + p.b.w + snow_ev;
     c = max(c, vec3<f32>(0.0));
     if (p.c.y > 0.0) {

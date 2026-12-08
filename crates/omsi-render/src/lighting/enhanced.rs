@@ -67,7 +67,7 @@ pub(crate) const SNOW_DAY_BIAS: f32 = 0.6;
 /// The exposure a snowfall adds (EV) for how hard it snows (0..1) and how far the sun has
 /// set (0 day .. 1 night): in full from a light snowfall on (as the fresh snow on the
 /// roads, `precip_state`), fading out over the dusk - a night is left as it is. post.wgsl
-/// `graded` takes off it what the metering has already brightened (a dark cab).
+/// `graded` takes off it what the metering has brightened for a dark cabin (`snow_day_ev`).
 pub(crate) fn snow_day_bias(snowfall: f32, after_sunset: f32) -> f32 {
     if !snowfall.is_finite() || !after_sunset.is_finite() {
         return 0.0;
@@ -76,13 +76,20 @@ pub(crate) fn snow_day_bias(snowfall: f32, after_sunset: f32) -> f32 {
     SNOW_DAY_BIAS * snowing * (1.0 - after_sunset.clamp(0.0, 1.0))
 }
 
+/// How far the metering may have brightened the picture (EV) before a snowfall's exposure
+/// is cut back. From the driver's seat, the windscreen filling most of the view, the
+/// metering adds some half a stop for the dashboard, and the snow outside was still a mid
+/// grey (166 of 255): all of the snowfall's share is wanted there (207). From the aisle
+/// behind the driver it adds over a stop for the dark cabin, the street behind the
+/// windscreen is at 200 already, and more on top bleached it (235).
+pub(crate) const SNOW_DAY_CAB: f32 = 0.5;
+
 /// What of a snowfall's exposure (`snow_day_bias`, EV) is added on top of the metering's
-/// correction: less what the metering has already brightened - seen from the cab the picture
-/// is brightened for the dark cabin, and the snow's share on top bleached the street behind
-/// the windscreen. As post.wgsl `graded` has it.
+/// correction: less what the metering has brightened beyond `SNOW_DAY_CAB` (a dark cabin
+/// in view). As post.wgsl `graded` has it.
 pub(crate) fn snow_day_ev(bias: f32, metered_ev: f32) -> f32 {
     let bias = if bias.is_finite() { bias.max(0.0) } else { 0.0 };
-    (bias - metered_ev.max(0.0)).clamp(0.0, bias)
+    (bias - (metered_ev - SNOW_DAY_CAB).max(0.0)).clamp(0.0, bias)
 }
 
 /// The metering (`meter_tuning`) with only `share` of it: its gain and how far it may

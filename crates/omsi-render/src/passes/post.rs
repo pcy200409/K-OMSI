@@ -61,8 +61,8 @@ impl Renderer {
                 let contrast = tone_contrast(self.tone.exposure.unwrap_or(0.0));
                 if rt_frame && !f.env.no_rt_grade { [1.0, 0.08, 0.0, contrast] } else { [0.0, 0.0, 0.0, contrast] }
             },
-            // (y, K-OMSI: a snowfall by day is shown brighter, see `snow_day_bias`)
-            e: [shortfall_gain, snow, 0.0, 0.0],
+            // (y z, K-OMSI: a snowfall by day is shown brighter, see `snow_day_bias`)
+            e: [shortfall_gain, snow, SNOW_DAY_CAB, 0.0],
         };
         self.queue
             .write_buffer(&self.tone.post_buf, 0, bytemuck::bytes_of(&pu));

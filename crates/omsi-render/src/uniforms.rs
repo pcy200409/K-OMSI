@@ -105,7 +105,8 @@ pub(crate) struct PostUniform {
     pub(crate) d: [f32; 4],
     /// x how much of a metered shortfall (a picture darker than the light model expects: a
     /// tunnel, a dark cab) the eye makes up, the rest as post.wgsl's `c.x` does for a surplus;
-    /// y (K-OMSI) the exposure a snowfall by day adds (EV), `snow_day_bias`
+    /// y (K-OMSI) the exposure a snowfall by day adds (EV), `snow_day_bias`, z how far the
+    /// metering may have brightened before it is cut back (`SNOW_DAY_CAB`)
     pub(crate) e: [f32; 4],
 }
 

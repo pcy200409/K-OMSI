@@ -119,9 +119,11 @@ fn a_snowfall_by_day_is_shown_brighter_and_a_night_or_a_dry_day_is_not() {
     // seen from the street (the metering darkens a snow field, or leaves it): all of it
     assert_eq!(snow_day_ev(SNOW_DAY_BIAS, -0.4), SNOW_DAY_BIAS);
     assert_eq!(snow_day_ev(SNOW_DAY_BIAS, 0.0), SNOW_DAY_BIAS);
-    // from the cab, the picture brightened for the dark cabin: what is left of it, or nothing
-    assert!((snow_day_ev(SNOW_DAY_BIAS, 0.25) - (SNOW_DAY_BIAS - 0.25)).abs() < 1e-6);
-    assert_eq!(snow_day_ev(SNOW_DAY_BIAS, 2.0), 0.0);
+    // from the driver's seat, the picture a little brighter for the dashboard: still all of it
+    assert_eq!(snow_day_ev(SNOW_DAY_BIAS, SNOW_DAY_CAB), SNOW_DAY_BIAS);
+    // from the aisle, brightened for the dark cabin: what is left of it, or nothing
+    assert!((snow_day_ev(SNOW_DAY_BIAS, SNOW_DAY_CAB + 0.25) - (SNOW_DAY_BIAS - 0.25)).abs() < 1e-6);
+    assert_eq!(snow_day_ev(SNOW_DAY_BIAS, SNOW_DAY_CAB + SNOW_DAY_BIAS + 0.1), 0.0);
     // no snowfall: nothing, whatever the metering does
     assert_eq!((snow_day_ev(0.0, -1.0), snow_day_ev(0.0, 1.0), snow_day_ev(f32::NAN, 0.0)), (0.0, 0.0, 0.0));
 }
