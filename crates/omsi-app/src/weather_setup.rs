@@ -9,7 +9,8 @@ pub(crate) use omsi_content::weather_choice::{
 };
 use omsi_weather::climate::ClimateStats;
 pub(crate) use omsi_weather::conditions::{
-    cloud_drift_at, cloud_drift_step, initial_wetness, precip_of, road_wetness, snow_on_road,
+    DryingAir, cloud_drift_at, cloud_drift_step, initial_wetness, precip_of, road_wetness,
+    snow_on_road,
     street_condition,
 };
 
