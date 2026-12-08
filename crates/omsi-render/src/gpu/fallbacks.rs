@@ -72,12 +72,7 @@ pub(crate) fn optional_pipeline<T>(
 /// (`~/.openomsi/gpu-fallback.cfg`, lines `adapter|msaa|basic@<version>`: the game's version
 /// that found the full set failing, see `build_with_fallbacks`; older lines have no version).
 pub(crate) fn fallback_path() -> Option<std::path::PathBuf> {
-    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))?;
-    Some(
-        std::path::PathBuf::from(home)
-            .join(".openomsi")
-            .join("gpu-fallback.cfg"),
-    )
+    Some(omsi_cfg::folders::user_dir()?.join("gpu-fallback.cfg"))
 }
 
 pub(crate) fn parse_fallbacks(text: &str) -> Vec<(String, u32, bool, String, bool)> {
