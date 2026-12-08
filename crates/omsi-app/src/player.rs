@@ -1212,6 +1212,7 @@ impl Player {
         audio: Option<&omsi_audio::AudioEngine>,
         inside: bool,
         listener_follows_bus: bool,
+        allow_physical_wheel: bool,
     ) {
         self.tick_startup(dt);
         self.tick_auto_drag(dt);
@@ -1251,21 +1252,25 @@ impl Player {
         if a.steering.is_some_and(|s| s.abs() > 0.02) {
             self.axes.steering = 0.0;
         }
+        // (the same choice of the analog steering for the controls and the cab's wheel: #4641)
+        let analog_steering = a.steering.filter(|s| analog_steers(*s, self.axes.steering));
+        let wheel = if allow_physical_wheel {
+            analog_steering.and(a.physical_wheel)
+        } else {
+            None
+        };
         self.vehicle.set_controls(omsi_sim::Controls {
             throttle,
             brake,
             clutch: a.clutch.unwrap_or(self.axes.clutch).max(self.axes.clutch),
             // (a wheel at rest does not hold against the keys)
-            steering: match a.steering {
-                Some(s) if s.abs() > 0.02 || self.axes.steering == 0.0 => s,
-                _ => self.axes.steering,
-            },
+            steering: analog_steering.unwrap_or(self.axes.steering),
         });
         let (lever, mark) = (
             self.vehicle.var("lights_sw_blinker"),
             self.vehicle.host.trigger_mark(),
         );
-        self.vehicle.update(dt);
+        self.vehicle.update_with_physical_wheel(dt, wheel);
         if let Some(keep) = kept_indicator(
             self.blinker_cancel,
             lever,
@@ -1845,4 +1850,10 @@ mod steering_view_tests {
         assert!(centered > 0.0 && centered < 30.0);
         assert_eq!(steering_view_yaw(30.0, 0.0, 0.0, true, 45.0, 0.25), 30.0);
     }
+}
+
+/// Whether the analog steering counts over the keys': a wheel at rest does not hold against
+/// them (#4641).
+fn analog_steers(analog: f32, keyboard: f32) -> bool {
+    analog.abs() > 0.02 || keyboard == 0.0
 }

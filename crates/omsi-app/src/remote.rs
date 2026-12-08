@@ -58,6 +58,7 @@ impl App {
             r.phone_steers = omsi_remote::cockpit::phone_steers(r.phone_steers, d.held, a.steering.is_some() || p.axes.left_key || p.axes.right_key);
             if r.phone_steers {
                 a.steering = Some(d.steering);
+                a.physical_wheel = None;
             }
             a.stick = false;
             a.throttle = Some(a.throttle.unwrap_or(0.0).max(d.throttle));
