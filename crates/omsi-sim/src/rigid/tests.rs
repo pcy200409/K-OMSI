@@ -359,6 +359,7 @@ fn pusher_front_section_is_pushed_through_the_joint() {
         radius: 0.47,
         driven_load: 70_000.0,
         brake: 0.0,
+        rolling: 0.0,
         load: 70_000.0,
         joint_load: 0.0,
     };
@@ -467,6 +468,7 @@ fn towed_weight_on_a_grade() {
         radius: 0.47,
         driven_load: 0.0,
         brake: 0.0,
+        rolling: 0.0,
         load: 70_000.0,
         joint_load: 0.0,
     };
@@ -771,7 +773,10 @@ fn a_face_stops_the_wheels_at_any_speed() {
         for kmh in [10.0f32, 30.0, 50.0, 80.0] {
             let mut rb = RigidBody::from_definition(&bus(), &[]);
             rb.place(DVec3::new(0.0, -10.0, 0.0), 0.0);
-            run(&mut rb, 1.0, 0.0, 5000.0, &wall);
+            // (resting unbraked: a braked bus that stands is held as a whole in OMSI 2's model,
+            // which leaves it resting a little differently, and the rebound below changes by a
+            // few per cent with that: 1.50 m/s at 80 km/h and 20 fps, against 1.49 so)
+            run(&mut rb, 1.0, 0.0, 0.0, &wall);
             rb.velocity = Vec3::new(0.0, kmh / 3.6, 0.0);
             let kinetic = rb.kinetic_energy();
             let (mut front, mut top, mut crash) = (f64::MIN, f64::MIN, 0.0);
@@ -1655,6 +1660,7 @@ fn without_the_setting_the_body_is_omsi_s() {
     assert!((ratio - 1.0).abs() < 0.03, "{ratio}");
 }
 
+mod anchor;
 mod standing;
 
 /// A tyre that leaves the ground or is put down anew starts without a lagging contact patch.
