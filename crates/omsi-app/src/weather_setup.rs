@@ -9,7 +9,8 @@ pub(crate) use omsi_content::weather_choice::{
 };
 use omsi_weather::climate::ClimateStats;
 pub(crate) use omsi_weather::conditions::{
-    cloud_drift_at, cloud_drift_step, initial_wetness, precip_of, road_wetness, street_condition,
+    cloud_drift_at, cloud_drift_step, initial_wetness, precip_of, road_wetness, snow_on_road,
+    street_condition,
 };
 
 /// Weather from `--weather`, else the clear-sky default.
@@ -610,6 +611,7 @@ pub(crate) fn apply_weather(
     v.host.precip_rate = rate;
     v.host.wind = crate::rain::weather_wind(w);
     v.host.street_cond = street_condition(w, wetness);
+    v.host.snow_on_road = snow_on_road(w);
     v.set_var("PrecipType", kind as f32);
     v.set_var("PrecipRate", rate);
     v.host.temperature = w.temp.0;
