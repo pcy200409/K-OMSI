@@ -13,6 +13,27 @@ export const dirty = (a) => JSON.stringify(a.groups) !== JSON.stringify(a.saved)
  * replace them: the lists stay those of the date they were read on, the one a save compares with). */
 export const shouldRead = (a, map, date) => !!map && a.loaded !== `${map}|${date}` && a.loading !== `${map}|${date}` && !a.busy && !dirty(a);
 
+/** The depot buses ticked to be given one paint (#4020): `{ group, type, rows }`, rows of one
+ * type of one depot (they share its repaints, so a paint chosen exists for all of them), or null.
+ * Ticking a bus of another type or depot starts a new selection there; the last one unticked
+ * leaves none. */
+export function tickRow(ticked, group, type, row) {
+  if (!ticked || ticked.group !== group || ticked.type !== type) return { group, type, rows: [row] };
+  const rows = ticked.rows.includes(row) ? ticked.rows.filter((r) => r !== row) : [...ticked.rows, row].sort((a, b) => a - b);
+  return rows.length ? { group, type, rows } : null;
+}
+
+/** "Select all" of a type of `count` buses: all of them ticked, or none when all already are. */
+export function tickAll(ticked, group, type, count) {
+  const all = !!ticked && ticked.group === group && ticked.type === type && ticked.rows.length === count;
+  return all || !count ? null : { group, type, rows: [...Array(count).keys()] };
+}
+
+/** The rows ticked of a type's `entries` given `paint` ('' their own), the others as they are. */
+export function paintRows(entries, rows, paint) {
+  for (const r of rows) if (entries[r]) entries[r].paint = paint;
+}
+
 /** `io`: `call(cmd, args)`, `get()` the page's state, `up(patch)` to change it, `toast(text, kind)`
  * and `t(text)`. */
 export function listsModel({ call, get, up, toast, t }) {
@@ -27,7 +48,7 @@ export function listsModel({ call, get, up, toast, t }) {
       if (mine !== latest) return;
       const groups = data.groups.map(({ random, modified, ...g }) => g);
       const rules = data.lines.filter((l) => l.rule).map((l) => l.rule);
-      up({ loaded: key, loading: null, data, groups: clone(groups), saved: clone(groups), rules: clone(rules), savedRules: clone(rules), pick: null });
+      up({ loaded: key, loading: null, data, groups: clone(groups), saved: clone(groups), rules: clone(rules), savedRules: clone(rules), pick: null, ticked: null });
     } catch (e) {
       if (mine !== latest) return;
       up({ loaded: key, loading: null, error: String(e.message || e) });
