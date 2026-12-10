@@ -3151,3 +3151,4 @@
 "IBIS: line {line}, route {route}": "IBIS: สาย {line} เส้นทาง {route}"
 "Mirror panels with the indicators": "แผงกระจกตามไฟเลี้ยว"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "แผงกระจกในห้องคนขับ (Ctrl+M) จะแสดงเฉพาะเมื่อไฟเลี้ยวกะพริบ: ซ้ายแสดงกระจกซ้าย ขวาแสดงกระจกขวา ไฟฉุกเฉินแสดงทั้งหมด"
+"Missing font replacement": "แทนที่แบบอักษรที่หายไป"
