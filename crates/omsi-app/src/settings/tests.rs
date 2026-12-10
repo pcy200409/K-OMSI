@@ -1321,3 +1321,15 @@ fn mouse_hold_is_read_and_written_back() {
     }
     assert!(!Settings::from_text("mouse_hold=off\n").mouse_hold);
 }
+
+/// K-OMSI: `view_distance=map` keeps the whole map loaded; the objects are still drawn only
+/// as far as the farthest of the menu's distances.
+#[test]
+fn view_distance_map_is_the_whole_map() {
+    use super::{parse_view_distance, WHOLE_MAP_DISTANCE};
+    assert_eq!(parse_view_distance("map"), Some(WHOLE_MAP_DISTANCE));
+    assert_eq!(parse_view_distance("ALL"), Some(WHOLE_MAP_DISTANCE));
+    assert_eq!(parse_view_distance("1500"), Some(1500.0));
+    assert_eq!(parse_view_distance("auto"), None);
+    assert_eq!(parse_view_distance("-5"), None);
+}
