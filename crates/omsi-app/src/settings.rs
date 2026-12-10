@@ -357,7 +357,7 @@ pub struct Settings {
     pub puddles: String,
     /// Windy trees: the trees' foliage bends and sways in the weather's wind and its gusts
     /// (above the trunk only; with no wind nothing moves).
-    pub windy_trees: bool,
+    pub windy_trees: bool, pub stars_twinkle: bool,
     /// Lights in the houses in a downpour: by day in a heavy rain some of the windows round
     /// the street are lit, as people switch the light on when it gets that dark.
     pub rain_lights: bool,
@@ -398,7 +398,8 @@ pub struct Settings {
     pub mirror_hud: u8,
     /// The mirror panels (Ctrl+M) drawn every frame, as ETS2 draws its screen mirrors, rather than
     /// in turn with the other mirrors within `mirror_refresh`.
-    pub mirror_hud_every_frame: bool, pub mirror_hud_blinkers: bool,
+    pub mirror_hud_every_frame: bool,
+    pub mirror_hud_blinkers: bool,
     /// OMSI's `sound_doppler`: approaching sounds higher, receding ones lower.
     pub doppler: bool,
     /// OMSI's `[sound_maxcount]`: how many sound entries the sound packs nearest the camera
@@ -1238,6 +1239,7 @@ impl Settings {
                 "vehicle_smoke" => s.vehicle_smoke = omsi_launcher_lib::vehicle_smoke(v).into(),
                 "puddles" => s.puddles = omsi_launcher_lib::puddles(v).into(),
                 "windy_trees" => s.windy_trees = b(v),
+                "stars_twinkle" => s.stars_twinkle = b(v),
                 "rain_lights" => s.rain_lights = b(v),
                 "detailed_trees" => s.detailed_trees = b(v),
                 "road_snow" => s.road_snow = b(v),
@@ -2113,7 +2115,7 @@ impl Settings {
             "remote_cockpit={}\nremote_cockpit_port={}\n",
             self.remote_cockpit as u8, self.remote_cockpit_port
         ));
-        text.push_str(&format!("windy_trees={}\n", self.windy_trees as u8));
+        text.push_str(&format!("windy_trees={}\nstars_twinkle={}\n", self.windy_trees as u8, self.stars_twinkle as u8));
         text.push_str(&format!("rain_lights={}\n", self.rain_lights as u8));
         text.push_str(&format!("detailed_trees={}\n", self.detailed_trees as u8));
         text.push_str(&format!("road_snow={}\n", self.road_snow as u8));
