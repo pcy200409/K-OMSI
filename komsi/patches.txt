@@ -49,7 +49,6 @@ patch/paper-ticket-print
 patch/ai-lod-always
 patch/html-rotate
 patch/auto-exposure
-patch/no-mx
 patch/pax-virtual-stop
 patch/updater-keep-plugins
 patch/no-accidents
