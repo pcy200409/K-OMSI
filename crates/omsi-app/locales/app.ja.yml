@@ -3498,3 +3498,4 @@
 "IBIS: line {line}, route {route}": "IBIS: 系統 {line}、ルート {route}"
 "Mirror panels with the indicators": "ウインカー連動のミラーパネル"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "運転席のミラーパネル（Ctrl+M）はウインカー点滅中のみ表示されます: 左は左ミラー、右は右ミラー、ハザードはすべて"
+"Missing font replacement": "不足フォントの代替"
