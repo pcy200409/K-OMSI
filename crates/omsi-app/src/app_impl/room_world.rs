@@ -139,6 +139,7 @@ impl App {
                 &self.settings.pax_free_drive,
             );
             humans.board_when_stopped = self.settings.pax_board_when_stopped;
+            humans.board_at_standstill = self.settings.pax_board_at_standstill;
             humans.boarding = self.settings.boarding.clone();
             humans.rear_door_boarding = self.settings.rear_door_boarding;
             humans.stand_chance = self.settings.standing_chance;

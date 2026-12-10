@@ -81,9 +81,9 @@ pub struct Settings {
     /// Whether the stops of the map fill in free drive (#2712): `auto` (the default) - yes,
     /// while the player has no duty; `on` - always; `off` - only where a trip is due.
     pub pax_free_drive: String,
-    /// The stop's passengers walk to the bus only once it stands still with a door open
-    /// (#2757); off, they set off as soon as it is listed and rolling in, as OMSI had it.
-    pub pax_board_when_stopped: bool,
+    /// The stop's passengers walk to the bus only once it stands still with a door open (#2757)
+    /// or, with `pax_board_at_standstill`, once it stands still (#4331); off, as OMSI had it.
+    pub pax_board_when_stopped: bool, pub pax_board_at_standstill: bool,
     /// Read a stop's `pass_enter_min/max` as the map writes them (0.7 stays 0.7, #3154).
     pub pax_stop_numbers_exact: bool,
     /// At each stop of a depot file that keeps two recordings per stop, the game presses the
@@ -357,7 +357,8 @@ pub struct Settings {
     pub puddles: String,
     /// Windy trees: the trees' foliage bends and sways in the weather's wind and its gusts
     /// (above the trunk only; with no wind nothing moves).
-    pub windy_trees: bool, pub stars_twinkle: bool,
+    pub windy_trees: bool,
+    pub stars_twinkle: bool,
     /// Lights in the houses in a downpour: by day in a heavy rain some of the windows round
     /// the street are lit, as people switch the light on when it gets that dark.
     pub rain_lights: bool,
@@ -1081,6 +1082,7 @@ impl Settings {
                         .to_string()
                 }
                 "pax_board_when_stopped" => s.pax_board_when_stopped = b(v),
+                "pax_board_at_standstill" => s.pax_board_at_standstill = b(v),
                 "pax_stop_numbers_exact" => s.pax_stop_numbers_exact = b(v),
                 "auto_announce" => s.auto_announce = b(v),
                 "enhanced" => s.enhanced = b(v),
@@ -2053,6 +2055,10 @@ impl Settings {
         ));
         text.push_str(&format!("pax_free_drive={}\n", self.pax_free_drive));
         text.push_str(&format!(
+            "pax_board_at_standstill={}\n",
+            self.pax_board_at_standstill as u8
+        ));
+        text.push_str(&format!(
             "pax_board_when_stopped={}\n",
             self.pax_board_when_stopped as u8
         ));
@@ -2115,7 +2121,10 @@ impl Settings {
             "remote_cockpit={}\nremote_cockpit_port={}\n",
             self.remote_cockpit as u8, self.remote_cockpit_port
         ));
-        text.push_str(&format!("windy_trees={}\nstars_twinkle={}\n", self.windy_trees as u8, self.stars_twinkle as u8));
+        text.push_str(&format!(
+            "windy_trees={}\nstars_twinkle={}\n",
+            self.windy_trees as u8, self.stars_twinkle as u8
+        ));
         text.push_str(&format!("rain_lights={}\n", self.rain_lights as u8));
         text.push_str(&format!("detailed_trees={}\n", self.detailed_trees as u8));
         text.push_str(&format!("road_snow={}\n", self.road_snow as u8));
