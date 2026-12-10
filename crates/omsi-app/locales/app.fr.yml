@@ -4602,3 +4602,4 @@
 "IBIS: line {line}, route {route}": "IBIS : ligne {line}, itinéraire {route}"
 "Mirror panels with the indicators": "Panneaux de rétroviseurs avec les clignotants"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Les panneaux de rétroviseurs dans la cabine (Ctrl+M) n'apparaissent que pendant qu'un clignotant clignote : le gauche montre le rétroviseur gauche, le droit le droit, les feux de détresse tous"
+"Missing font replacement": "Remplacer les polices manquantes"
