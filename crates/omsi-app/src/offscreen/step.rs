@@ -1291,6 +1291,7 @@ impl Offscreen<'_> {
                 world,
                 spray_wet,
                 world.settings.rain_quality(),
+                None,
             );
         }
         // (the air and the sun dry the road as in the window; no snow cover kept here to melt)

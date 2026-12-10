@@ -664,6 +664,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "coll_vehicles" => s.collision_vehicles,
         "realistic_road" => s.realistic_road_physics,
         "realistic_damage" => s.realistic_damage,
+        "flood" => s.flood,
         "mouse" => app.input.mouse_drive,
         "mouse_right" => s.mouse_right_off,
         "mouse_smooth" => s.mouse_smooth,
@@ -931,6 +932,10 @@ fn toggle_set_gameplay(
             app.settings.realistic_damage = on;
             omsi_sim::vehicle::set_realistic_damage(on);
             Some(("realistic_damage", bit))
+        }
+        "flood" => {
+            app.settings.flood = on;
+            Some(("flood", bit))
         }
         "realistic_road" => {
             app.settings.realistic_road_physics = on;
