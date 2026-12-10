@@ -731,6 +731,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "detailed_trees" => s.detailed_trees,
         "road_snow" => s.road_snow,
         "mirror_hud_every_frame" => s.mirror_hud_every_frame,
+        "mirror_hud_blinkers" => s.mirror_hud_blinkers,
         "mirror_shadows" => s.mirror_shadows,
         "mirror_particles" => s.mirror_particles,
         "ambient" => s.ambient,

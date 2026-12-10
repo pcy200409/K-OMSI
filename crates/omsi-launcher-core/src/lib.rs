@@ -3586,6 +3586,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     v["road_snow"] = json!(false); // opt-in; off preserves the weather's classic snow on roads
     v["sim_thread"] = json!(false); // (switched in the game's Display menu, saved through this writer)
     v["mx_graphics"] = json!(false);
+    v["mirror_hud_blinkers"] = json!(false);
     v["mirror_hud_every_frame"] = json!(false);
     v["mirror_shadows"] = json!(false);
     v["mirror_particles"] = json!(false);
@@ -4476,6 +4477,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             | "detailed_trees"
             | "road_snow"
             | "mirror_hud_every_frame"
+            | "mirror_hud_blinkers"
             | "mirror_shadows"
             | "mirror_particles"
             | "ai_wait_timed_stops_only"
@@ -5255,6 +5257,10 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
     text.push_str(&format!(
         "mirror_hud_every_frame={}\n",
         b("mirror_hud_every_frame", false)
+    ));
+    text.push_str(&format!(
+        "mirror_hud_blinkers={}\n",
+        b("mirror_hud_blinkers", false)
     ));
     text.push_str(&format!(
         "mirror_shadows={}\nmirror_particles={}\n",
