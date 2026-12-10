@@ -34,7 +34,7 @@ patch/pax-tag-reach
 patch/paint-cti-stamp
 patch/texture-holes
 patch/lan-stop-bell
-patch/led-day-glow
+# patch/led-day-glow   (left out for now: openOMSI took enh.led.w and the LED mask range for its nightmap glow; to be ported)
 patch/korean-ime
 patch/plugin-budget
 patch/html-script-budget
