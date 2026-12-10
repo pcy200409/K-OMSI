@@ -173,6 +173,8 @@ pub struct Pax {
     pub tag_at: Option<Vec3>,
     pub tag_pt: Option<usize>,
     pub tag_walk: f32,
+    /// K-OMSI: their phone (a mobile ticket) is up at the reader, drawn (`BodyOp::Phone`).
+    pub phone_up: bool,
     /// `HeightOfSeat` (+0x648) and `PAX_State` (+0x64c: 0 stand, 1 walk, 2 sit).
     pub seat_h: f32,
     pub pax_state: f32,
@@ -278,6 +280,7 @@ impl Pax {
             tag_at: None,
             tag_pt: None,
             tag_walk: 0.0,
+            phone_up: false,
             seat_h: 0.0,
             pax_state: 0.0,
             timer: 0.0,
