@@ -442,7 +442,7 @@ pub struct Settings {
     /// With a wheel steering, Left/Right switch the interior cameras as without one (as in
     /// Omsi.exe, whose view_interiorcam keys, 0x706a3c, ask for no controller), instead of
     /// turning the head (a glance), #1345; on by default since #2164.
-    pub arrows_switch_cams: bool,
+    pub arrows_switch_cams: bool, pub arrow_look_stays: bool,
     /// Game controllers switched off, by name (`|` between them).
     pub ctrl_off: String,
     /// Keyboard steering at OMSI's steady pace (`KeyboardAxes::linear`).
@@ -972,7 +972,7 @@ impl Settings {
                 "pad_deadzone" => s.pad_deadzone = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 0.4)).unwrap_or(s.pad_deadzone),
                 "pad_type" => s.pad_type = pad_type(v).into(),
                 "pad_buttons" => s.pad_buttons = b(v),
-                "arrows_switch_cams" => s.arrows_switch_cams = b(v),
+                "arrows_switch_cams" => s.arrows_switch_cams = b(v), "arrow_look_stays" => s.arrow_look_stays = b(v),
                 "pad_steer_smooth" => s.pad_steer_smooth = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 300.0)).unwrap_or(s.pad_steer_smooth),
                 "reflections" | "envmap" => s.reflections = v.trim().parse::<f32>().ok().filter(|x| x.is_finite()).map_or_else(|| if b(v) { 1.0 } else { 0.0 }, |x| x.clamp(0.0, 1.0)),
                 "road_glare" => s.road_glare = v.parse::<f32>().ok().filter(|x| x.is_finite()).map(|x| x.clamp(0.0, 2.0)).unwrap_or(1.0),
@@ -1180,7 +1180,7 @@ impl Settings {
         text.push_str(&format!("pad_deadzone={}\n", self.pad_deadzone));
         text.push_str(&format!("pad_type={}\n", self.pad_type));
         text.push_str(&format!("pad_buttons={}\n", self.pad_buttons as u8));
-        text.push_str(&format!("arrows_switch_cams={}\n", self.arrows_switch_cams as u8));
+        text.push_str(&format!("arrows_switch_cams={}\narrow_look_stays={}\n", self.arrows_switch_cams as u8, self.arrow_look_stays as u8));
         text.push_str(&format!("voice_enabled={}\nvoice_mode={}\nvoice_mic_gain={}\nvoice_threshold_db={}\nvoice_input_device={}\n", self.voice_enabled as u8, self.voice_mode, self.voice_mic_gain, self.voice_threshold_db, self.voice_input_device));
         text.push_str(&format!("voice_volume={}\nvoice_volume_nearby={}\nvoice_volume_radio={}\nvoice_range={}\nvoice_talker_list={}\nvoice_all_off={}\n", self.voice_volume, self.voice_volume_nearby, self.voice_volume_radio, self.voice_range, self.voice_talker_list as u8, self.voice_all_off as u8));
         text.push_str(&format!("remote_cockpit={}\nremote_cockpit_port={}\n", self.remote_cockpit as u8, self.remote_cockpit_port));
