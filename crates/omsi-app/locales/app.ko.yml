@@ -4311,3 +4311,5 @@
 "Turn switched-off plugins on again": "꺼진 플러그인 다시 켜기"
 "No plugin is switched off": "꺼진 플러그인이 없습니다"
 "click picks, drag moves, wheel turns (Shift: height), P place an object, T labels, Delete, C copy, V variant, Backspace undo, PgUp/PgDn/F ground, [ ] brush, Ctrl+S save, Esc leave": "클릭: 선택, 드래그: 이동, 휠: 회전 (Shift: 높이), P 오브젝트 놓기, T 라벨, Delete, C 복사, V 변형, Backspace 실행 취소, PgUp/PgDn/F 지면, [ ] 브러시, Ctrl+S 저장, Esc 나가기"
+"Auto exposure": "자동 노출"
+"Enhanced graphics: how strongly the picture's brightness follows what is in view (lamps, headlights, screens); lower it if the night pumps brighter and darker. Off keeps the brightness the time of day gives": "향상 그래픽: 화면 밝기가 시야에 들어온 것(가로등·전조등·화면)을 얼마나 따라갈지. 밤에 밝기가 출렁이면 낮추세요. 끄면 시간대에 따른 밝기만 씁니다"
