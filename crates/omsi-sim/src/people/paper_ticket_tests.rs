@@ -159,6 +159,47 @@ fn the_ticket_is_drawn_on_the_paper_the_plugin_chose() {
     assert!(h.bodies.ops.iter().any(|o| matches!(o, BodyOp::PaperTicket { person: 1, paper: Some(p), .. } if p == "동서울")));
 }
 
+#[test]
+fn the_ticket_is_held_out_to_the_driver_over_the_desk() {
+    let (mut h, bus) = at_desk("held", 1);
+    let money = bus.cabin.money_point.unwrap();
+    lay_down(&mut h, &bus, 0);
+    let held = h.bodies.ops.iter().find_map(|o| match o {
+        BodyOp::PaperTicket { person: 1, held, .. } => Some(*held),
+        _ => None,
+    });
+    let (at, _) = held.flatten().expect("held out, not laid down");
+    assert!(at.z > money.z + 0.1, "above the desk");
+    let p = h.pax(0).unwrap();
+    assert!(p.reach, "the arm stays out with it");
+    assert!((p.reach_at - at).length() < 1e-5, "the hand where the ticket is");
+}
+
+#[test]
+fn a_torn_ticket_is_taken_back_before_going_on() {
+    let (mut h, bus) = at_desk("tear", 1);
+    let bad = TicketChange { tear: Some(1.5), ..Default::default() };
+    assert_eq!(h.set_ticket(1, &bad, "x"), Err("invalid tear: a part of the paper between 0 and 1"));
+    let tear = TicketChange { tear: Some(0.4), ..Default::default() };
+    assert_eq!(h.set_ticket(1, &tear, "x"), Ok(()));
+    lay_down(&mut h, &bus, 0);
+    h.bodies.ops.clear();
+    assert_eq!(h.take_paper(1), Ok(()));
+    assert!(h.bodies.ops.iter().any(|o| matches!(o, BodyOp::PaperTorn { person: 1, keep } if (*keep - 0.4).abs() < 1e-6)), "torn, not gone");
+    assert!(!h.bodies.ops.iter().any(|o| matches!(o, BodyOp::PaperGone { .. })));
+    h.desk_hand(0, 0.0, &bus);
+    assert_eq!(h.pax(0).unwrap().sub, 6, "taking their part back");
+    assert!(h.pax(0).unwrap().reach);
+    assert_eq!(h.boarded, 0);
+    h.pax_mut(0).unwrap().timer = 0.0;
+    h.desk_hand(0, 0.0, &bus);
+    assert!(h.bodies.ops.iter().any(|o| matches!(o, BodyOp::PaperGone { person: 1 })), "put away");
+    let p = h.pax(0).unwrap();
+    assert_eq!((p.sub, p.ticket, p.reach), (0, TICKET_NONE, false));
+    assert_eq!(h.boarded, 1);
+    assert_eq!(h.desk_busy, None);
+}
+
 /// K-OMSI: a mobile ticket - a passenger who stamps with a phone (`set_ticket{phone}`) holds it
 /// up at the validator, longer than a card, and puts it away when on to their place.
 #[test]
