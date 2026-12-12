@@ -373,6 +373,38 @@ fn a_pictures_alpha_decides_how_a_blend_is_drawn() {
 }
 
 #[test]
+fn only_a_pane_just_inside_a_rain_film_hides_it() {
+    use crate::vehicles::share_inside_film;
+    use glam::Vec3;
+    // a square metre of the right side of a bus, in the plane x, from y0 along the bus
+    let square = |x: f32, y0: f32| -> Vec<[Vec3; 3]> {
+        let at = |y: f32, z: f32| Vec3::new(x, y0 + y, z);
+        vec![[at(0.0, 1.0), at(1.0, 1.0), at(1.0, 2.0)], [at(0.0, 1.0), at(1.0, 2.0), at(0.0, 2.0)]]
+    };
+    let film = square(1.2, 0.0);
+    let interior = |p: Vec3| Vec3::new(0.0, p.y, 1.5);
+    let share = |pane: &[[Vec3; 3]]| share_inside_film(pane, &film, &interior);
+    // the inner glass 4 mm inside the film (a coach's windscreen): all of it
+    assert!(share(&square(1.196, 0.0)) > 0.99);
+    // whichever way its triangles wind
+    let wound: Vec<[Vec3; 3]> = square(1.196, 0.0).iter().map(|t| [t[0], t[2], t[1]]).collect();
+    assert!(share(&wound) > 0.99);
+    // the pane the film is modelled on, in its very plane: it hides nothing
+    assert_eq!(share(&square(1.2, 0.0)), 0.0);
+    // a pane outside the film (the film on the glass's inner face)
+    assert_eq!(share(&square(1.204, 0.0)), 0.0);
+    // a partition 10 cm inside: too far to be the film's glass
+    assert_eq!(share(&square(1.1, 0.0)), 0.0);
+    // a lamp cover further along the bus, no film before it
+    assert_eq!(share(&square(1.196, 3.0)), 0.0);
+    // a pane half under the film: half of it
+    assert!((share(&square(1.196, 0.5)) - 0.5).abs() < 0.01);
+    // no film, no pane
+    assert_eq!(share_inside_film(&square(1.196, 0.0), &[], &interior), 0.0);
+    assert_eq!(share(&[]), 0.0);
+}
+
+#[test]
 fn only_a_flat_shadow_mesh_is_drawn_as_a_shadow_blob() {
     use glam::Vec3;
     use crate::vehicles::shadow_blob;

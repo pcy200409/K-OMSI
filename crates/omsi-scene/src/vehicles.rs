@@ -1698,23 +1698,139 @@ fn slot_halves<'a>(plain: &[&'a MaterialDef], first_item: &[&'a MaterialDef], la
     halves
 }
 
-#[rustfmt::skip]
-/// (K-OMSI) Whether the slot's mesh lies over a mesh that carries a rain film
-/// (`[alphascale] Rain_Window_*`): their boxes meet, give or take 5 cm.
+/// (K-OMSI) How near a rain film a pane counts as lying in its very plane, m: the glass the
+/// film is modelled on, the same triangles in the same mesh.
+const FILM_GAP: f32 = 0.0005;
+/// (K-OMSI) How far inside a rain film a pane may lie and still hide it, m (the Universe's
+/// inner windscreen glass lies 4 to 26 mm inside its film).
+const FILM_REACH: f32 = 0.03;
+/// (K-OMSI) The share of a pane's area that must lie inside a rain film for the pane to
+/// write no depth (a New Super Aero City's side panes reach 6 % where a neighbour's film
+/// laps over them, the inner glass of a C110's rear window 34 %).
+const FILM_SHARE: f32 = 0.2;
+
+/// (K-OMSI) The triangles of a mesh's material slot.
+fn slot_triangles(data: &MeshData, slot: usize) -> Vec<[glam::Vec3; 3]> {
+    let mut tris = Vec::new();
+    for &(first, count, material) in &data.ranges {
+        if material as usize != slot {
+            continue;
+        }
+        let start = first as usize;
+        let end = start.saturating_add(count as usize).min(data.indices.len());
+        for tri in data.indices.get(start..end).unwrap_or_default().chunks_exact(3) {
+            let corner = |k: usize| data.positions.get(tri[k] as usize).copied();
+            if let (Some(a), Some(b), Some(c)) = (corner(0), corner(1), corner(2)) {
+                tris.push([a, b, c]);
+            }
+        }
+    }
+    tris
+}
+
+/// (K-OMSI) The share (0..1, by area) of a pane that lies on the cabin's side of a rain
+/// film, `FILM_GAP` to `FILM_REACH` inside it: the film is found from the triangle's centre
+/// along its normal, away from `interior` (the point of the cabin the pane at a place
+/// faces). A triangle with a film in its own plane counts as lying on it, not inside.
+pub(crate) fn share_inside_film(pane: &[[glam::Vec3; 3]], films: &[[glam::Vec3; 3]], interior: &dyn Fn(glam::Vec3) -> glam::Vec3) -> f32 {
+    use glam::Vec3;
+    let boxes: Vec<(Vec3, Vec3)> = films
+        .iter()
+        .map(|f| (f[0].min(f[1]).min(f[2]) - Vec3::splat(FILM_REACH), f[0].max(f[1]).max(f[2]) + Vec3::splat(FILM_REACH)))
+        .collect();
+    // (a windscreen is some hundreds of triangles: every few of them tell as much)
+    let step = (pane.len() / 128).max(1);
+    let (mut inside, mut all) = (0.0f32, 0.0f32);
+    for t in pane.iter().step_by(step) {
+        let cross = (t[1] - t[0]).cross(t[2] - t[0]);
+        let area = cross.length() * 0.5;
+        if !area.is_finite() || area <= 1e-9 {
+            continue;
+        }
+        let centre = (t[0] + t[1] + t[2]) / 3.0;
+        let mut n = cross / (area * 2.0);
+        if n.dot(interior(centre) - centre) < 0.0 {
+            n = -n;
+        }
+        let out = -n;
+        all += area;
+        let (mut on, mut behind) = (false, false);
+        for (f, (lo, hi)) in films.iter().zip(&boxes) {
+            if !(centre.cmpge(*lo).all() && centre.cmple(*hi).all()) {
+                continue;
+            }
+            // (Moeller and Trumbore: where the line through the centre meets the film's triangle)
+            let (e1, e2) = (f[1] - f[0], f[2] - f[0]);
+            let p = out.cross(e2);
+            let det = e1.dot(p);
+            if det.abs() < 1e-12 {
+                continue;
+            }
+            let s = centre - f[0];
+            let u = s.dot(p) / det;
+            let q = s.cross(e1);
+            let v = out.dot(q) / det;
+            if u < -1e-4 || v < -1e-4 || u + v > 1.0 + 1e-4 {
+                continue;
+            }
+            let d = e2.dot(q) / det;
+            if d.abs() <= FILM_GAP {
+                on = true;
+                break;
+            }
+            behind |= d > FILM_GAP && d <= FILM_REACH;
+        }
+        if behind && !on {
+            inside += area;
+        }
+    }
+    if all > 0.0 { inside / all } else { 0.0 }
+}
+
+/// (K-OMSI) Whether the slot's pane hides a rain film (`[alphascale] Rain_Window_*`) from
+/// the cabin: a real share of it lies just inside one (`share_inside_film`). The test was
+/// "the mesh's box meets a film mesh's box" at first, and took far too much: a New Super
+/// Aero City's headlamp covers (one mesh for all four corners of the bus, its box the whole
+/// body) and the panes its films are modelled on, which hide nothing - their depth left out,
+/// the lamps' shades and the window's inner layers were drawn over them.
 fn over_rain_film(cx: &SlotCx) -> bool {
     let Some(&(lo, hi)) = cx.vt.mesh_boxes.get(cx.mesh_index) else {
         return false;
     };
-    let pad = glam::Vec3::splat(0.05);
-    cx.vt.meshes.iter().zip(&cx.vt.mesh_boxes).any(|(m, &(l2, h2))| {
-        m.overrides.iter().any(|o| {
-            o.alphascale
+    let pad = glam::Vec3::splat(FILM_REACH);
+    let mut films = Vec::new();
+    for (m, &(l2, h2)) in cx.vt.meshes.iter().zip(&cx.vt.mesh_boxes) {
+        if !((lo - pad).cmple(h2).all() && (l2 - pad).cmple(hi).all()) {
+            continue;
+        }
+        for o in &m.overrides {
+            let film = o
+                .alphascale
                 .as_deref()
-                .is_some_and(|v| v.trim().to_ascii_lowercase().starts_with("rain_window"))
-        }) && (lo - pad).cmple(h2).all()
-            && (l2 - pad).cmple(hi).all()
-    })
+                .is_some_and(|v| v.trim().to_ascii_lowercase().starts_with("rain_window"));
+            if let Some(slot) = omsi_sim::vehicle::override_slot(&m.materials, o).filter(|_| film) {
+                films.extend(slot_triangles(&m.data, slot));
+            }
+        }
+    }
+    if films.is_empty() {
+        return false;
+    }
+    // the cabin, as the pane at a place faces it: the model's middle, at the place's own
+    // length along the bus short of its ends
+    let (all_lo, all_hi) = cx
+        .vt
+        .mesh_boxes
+        .iter()
+        .filter(|(lo, hi)| hi.x > lo.x || hi.y > lo.y)
+        .fold((glam::Vec3::splat(f32::MAX), glam::Vec3::splat(f32::MIN)), |(a, b), (lo, hi)| (a.min(*lo), b.max(*hi)));
+    let mid = (all_lo + all_hi) * 0.5;
+    let (y0, y1) = (all_lo.y + 1.5, all_hi.y - 1.5);
+    let interior = move |p: glam::Vec3| glam::Vec3::new(mid.x, if y1 > y0 { p.y.clamp(y0, y1) } else { mid.y }, mid.z);
+    share_inside_film(&slot_triangles(&cx.vm.data, cx.slot), &films, &interior) >= FILM_SHARE
 }
+
+#[rustfmt::skip]
 
 pub(crate) fn shadow_blob(is_shadow: bool, positions: &[glam::Vec3]) -> bool {
     let (lo, hi) = positions.iter().fold((f32::MAX, f32::MIN), |(lo, hi), p| {
@@ -2056,7 +2172,9 @@ fn slot_extra(
     // windscreen's drops and the wipers' sweep in every coach whose model leaves its inner
     // glass without [matl_noZwrite] (the Universe, the Granbird, the C110 - checked over the
     // installed buses: forty of them).
+    // (only a pane by its name, and one that lies just inside a film: `over_rain_film`)
     if extra.writes_depth
+        && transparent_layer_hint
         && !rain_layer
         && !dirt_overlay
         && !omsi_cfg::flags::OMSI_TEXTURE_RAIN.is_set()
