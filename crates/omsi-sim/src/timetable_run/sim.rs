@@ -28,6 +28,7 @@ use std::sync::Arc;
 pub use choice::{depot_file, pool_depot};
 pub use dispatch::{tour_entry, TOUR_ENTRY_LANES};
 pub use place::Placing;
+pub use take_on::{TourWay, tour_way};
 
 /// What the timetable needs of the loaded map: its folders, the AI lists, the tiles, the
 /// date and the places of the stops. The world snapshot (`crate::world_data::WorldData`)
