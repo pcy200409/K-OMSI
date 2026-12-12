@@ -94,6 +94,7 @@ impl TrafficSim {
             group_uvg,
             uvg_defaults: Arc::new(uvg_defaults),
             cars: Vec::new(),
+            trolley_wires: None,
             dormant: Vec::new(),
             dormant_age: HashMap::new(),
             dormant_stuck: HashMap::new(),

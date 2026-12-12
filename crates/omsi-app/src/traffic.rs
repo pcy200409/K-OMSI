@@ -48,6 +48,7 @@ pub(crate) use omsi_sim::ai_traffic::viewer::Viewer;
 /// replayed by `view_sync::apply_traffic`.
 pub struct Traffic {
     pub sim: TrafficSim,
+    pub(crate) trolley_source: Option<crate::trolley_net::Source>,
     /// What the renders have to follow since the view last caught up, oldest first (see
     /// `TrafficEvent`).
     pub(crate) events: Vec<TrafficEvent>,
@@ -110,6 +111,7 @@ impl Traffic {
     fn with_sim(sim: TrafficSim, root: &Path) -> Traffic {
         Traffic {
             sim,
+            trolley_source: None,
             events: Vec::new(),
             snapshot: Default::default(),
             looks: Default::default(),

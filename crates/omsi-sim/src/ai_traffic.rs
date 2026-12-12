@@ -158,6 +158,7 @@ pub struct TrafficSim {
     /// the second, and so on. It applies on the paths without a rule for the group.
     pub uvg_defaults: Arc<Vec<i32>>,
     pub cars: Vec<AiCar>,
+    pub trolley_wires: Option<Arc<omsi_trolley::WireNet>>,
     /// The random cars out of range (see `DormantCar`).
     pub dormant: Vec<DormantCar>,
     /// Seconds dormant random cars have been away from the populated area. A bounded
