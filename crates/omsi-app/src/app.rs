@@ -826,6 +826,7 @@ impl App {
                         h.set_lan_seed(lan::population_seed(lan));
                     }
                     h.exact_fare = self.settings.exact_fare;
+                    h.stamp_reject = (self.settings.pax_stamp_reject_percent / 100.0).clamp(0.0, 0.1);
                     // Until owner handoff is validated, connections are single-player only.
                     h.transfer_percent = if self
                         .args

@@ -3575,3 +3575,5 @@
 "Enhanced Medium": "Покращена: середня"
 "Enhanced High": "Покращена: висока"
 "Enhanced Very High": "Покращена: дуже висока"
+"Validators reject a valid ticket": "Валідатори відхиляють дійсний квиток"
+"The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Імовірність, що пасажирові доведеться знову прикласти дійсний квиток; друга відмова рідша, тоді він показує квиток водієві"

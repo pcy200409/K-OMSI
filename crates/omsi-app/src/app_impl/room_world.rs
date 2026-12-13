@@ -127,6 +127,7 @@ impl App {
         if self.session.humans.is_none() {
             let mut humans = humans::Humans::new(&self.args.root, &mut self.gfx.sim_view.people);
             humans.exact_fare = self.settings.exact_fare;
+            humans.stamp_reject = (self.settings.pax_stamp_reject_percent / 100.0).clamp(0.0, 0.1);
             humans.visual_hailing =
                 self.settings.passenger_hailing && self.settings.passenger_animation == "enhanced";
             humans.bad_driving = self.settings.pax_bad_driving;

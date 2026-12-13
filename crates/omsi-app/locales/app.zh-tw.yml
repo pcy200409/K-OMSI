@@ -4628,3 +4628,5 @@
 "Enhanced Medium": "增強(中等)"
 "Enhanced High": "增強(高配置)"
 "Enhanced Very High": "增強(超高配置)"
+"Validators reject a valid ticket": "驗票機拒絕有效車票"
+"The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "乘客需要再刷一次有效車票的機率；第二次被拒較少見，之後他會把票給司機看"

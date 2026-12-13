@@ -4628,3 +4628,5 @@
 "Enhanced Medium": "Amélioré : moyen"
 "Enhanced High": "Amélioré : élevé"
 "Enhanced Very High": "Amélioré : très élevé"
+"Validators reject a valid ticket": "Les valideurs refusent un titre valable"
+"The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "La probabilité qu'un passager doive valider à nouveau un titre valable ; un second refus est plus rare, et il le montre alors au conducteur"
