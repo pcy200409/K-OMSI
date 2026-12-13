@@ -503,16 +503,13 @@ impl Player {
     pub(crate) fn action(&mut self, name: &str, pressed: bool) -> bool {
         if pressed {
             log::info!("action: {name}");
+            self.vehicle.host.honks += name.eq_ignore_ascii_case("horn") as u32;
         }
         if name.eq_ignore_ascii_case("blinker_left_toggle")
             || name.eq_ignore_ascii_case("blinker_right_toggle")
         {
             if pressed {
-                self.toggle_indicator(if name.eq_ignore_ascii_case("blinker_left_toggle") {
-                    1
-                } else {
-                    2
-                });
+                self.toggle_indicator(2 - name.eq_ignore_ascii_case("blinker_left_toggle") as u8);
             }
             return true;
         }

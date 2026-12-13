@@ -170,6 +170,8 @@ pub struct Pax {
     pub stamper: Option<usize>,
     /// How often the validator has rejected their ticket on this boarding (#1435).
     pub scan_fails: u8,
+    /// Stepped back from the kerb for the player's horn (#3440).
+    pub kerb_room: Option<super::make_room::Room>,
     /// K-OMSI: the card reader they tag on at instead (bus frame), the path point next to
     /// it, and how far they may still step up to it (`tag_points`).
     pub tag_at: Option<Vec3>,
@@ -280,6 +282,7 @@ impl Pax {
             door: None,
             stamper: None,
             scan_fails: 0,
+            kerb_room: None,
             tag_at: None,
             tag_pt: None,
             tag_walk: 0.0,

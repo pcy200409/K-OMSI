@@ -113,6 +113,7 @@ pub mod pose_facts;
 pub mod tag_points;
 #[rustfmt::skip]
 pub mod money;
+pub mod make_room;
 #[rustfmt::skip]
 pub mod world;
 #[cfg(test)]

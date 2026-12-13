@@ -56,6 +56,7 @@ fn setup(tag: &str) -> (PeopleSim, PlayerBusView) {
             readers: Vec::new(),
             qr: Vec::new(),
         }),
+        honks: 0,
     };
     (people, view)
 }
