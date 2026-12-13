@@ -4634,3 +4634,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "ალბათობა, რომ მგზავრს მოქმედი ბილეთის ხელახლა დასკანერება მოუწევს; მეორე უარი უფრო იშვიათია, მაშინ ის მძღოლს აჩვენებს"
 "Ticket inspectors boarded.": "ბილეთების კონტროლიორები ავიდნენ."
 "Ticket inspectors boarded. A passenger was asked to leave.": "ბილეთების კონტროლიორები ავიდნენ. ერთ მგზავრს ჩასვლა სთხოვეს."
+"Driver's body in the cab view": "მძღოლის სხეული კაბინის ხედში"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "მძღოლის ხედში თქვენ ქვემოთ აჩვენებს მძღოლის სხეულს, დამალულია მხოლოდ თავი; შიდა სარკე მაშინ მას თავის გარეშე აჩვენებს"

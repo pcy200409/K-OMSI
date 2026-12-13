@@ -4634,3 +4634,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "La probabilité qu'un passager doive valider à nouveau un titre valable ; un second refus est plus rare, et il le montre alors au conducteur"
 "Ticket inspectors boarded.": "Des contrôleurs sont montés à bord."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Des contrôleurs sont montés à bord. Un passager a été prié de descendre."
+"Driver's body in the cab view": "Corps du conducteur en vue cabine"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Affiche le corps du conducteur sous vous en vue conducteur, seule la tête est masquée ; le rétroviseur intérieur le montre alors sans tête"

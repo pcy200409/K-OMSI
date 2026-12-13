@@ -3476,3 +3476,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Annak esélye, hogy az utasnak újra kell kezeltetnie az érvényes jegyét; a második elutasítás ritkább, ekkor megmutatja a sofőrnek"
 "Ticket inspectors boarded.": "Jegyellenőrök szálltak fel."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Jegyellenőrök szálltak fel. Egy utast leszállításra kértek."
+"Driver's body in the cab view": "A sofőr teste a fülkenézetben"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "A vezetőnézetben megmutatja alattad a sofőr testét, csak a fej rejtett; a belső tükör ekkor fej nélkül mutatja"

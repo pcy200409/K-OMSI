@@ -3867,3 +3867,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "乘客需要再刷一次有效车票的概率；第二次被拒较少见，之后他会把票给司机看"
 "Ticket inspectors boarded.": "查票员上车了。"
 "Ticket inspectors boarded. A passenger was asked to leave.": "查票员上车了。一名乘客被要求下车。"
+"Driver's body in the cab view": "驾驶视角中显示司机身体"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "在驾驶视角中显示你下方的司机身体，只隐藏头部；此时车内后视镜会看到没有头的司机"

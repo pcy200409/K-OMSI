@@ -4656,3 +4656,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Die Wahrscheinlichkeit, dass ein Fahrgast eine gültige Fahrkarte erneut entwerten muss; eine zweite Ablehnung ist seltener, dann zeigt er sie dem Fahrer"
 "Ticket inspectors boarded.": "Fahrkartenkontrolleure sind eingestiegen."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Fahrkartenkontrolleure sind eingestiegen. Ein Fahrgast wurde gebeten auszusteigen."
+"Driver's body in the cab view": "Körper des Fahrers in der Fahrersicht"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Zeigt in der Fahrersicht den Körper des Fahrers unter dir, nur der Kopf ist ausgeblendet; der Innenspiegel zeigt ihn dann ohne Kopf"

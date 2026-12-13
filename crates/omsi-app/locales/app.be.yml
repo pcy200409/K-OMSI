@@ -3474,3 +3474,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Імавернасць, што пасажыру давядзецца прыкласці сапраўдны білет яшчэ раз; другая адмова радзейшая, і тады ён паказвае білет кіроўцу"
 "Ticket inspectors boarded.": "Кантралёры квіткоў зайшлі ў аўтобус."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Кантралёры квіткоў зайшлі ў аўтобус. Аднаго пасажыра папрасілі выйсці."
+"Driver's body in the cab view": "Цела кіроўцы ў выглядзе з кабіны"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Паказвае цела кіроўцы пад вамі ў выглядзе кіроўцы, схаваная толькі галава; унутранае люстэрка тады паказвае яго без галавы"

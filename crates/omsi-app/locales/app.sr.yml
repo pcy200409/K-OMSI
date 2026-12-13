@@ -4634,3 +4634,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Вероватноћа да путник мора поново да поништи важећу карту; друго одбијање је ређе и тада је показује возачу"
 "Ticket inspectors boarded.": "Ушли су контролори карата."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Ушли су контролори карата. Један путник је замољен да изађе."
+"Driver's body in the cab view": "Тело возача у погледу из кабине"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Приказује тело возача испод вас у погледу возача, скривена је само глава; унутрашње огледало га тада приказује без главе"

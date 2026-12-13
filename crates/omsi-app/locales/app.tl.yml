@@ -3182,3 +3182,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Ang tsansang kailangang i-scan muli ng pasahero ang balidong tiket; mas bihira ang ikalawang pagtanggi, at saka niya ito ipapakita sa drayber"
 "Ticket inspectors boarded.": "Sumakay ang mga inspektor ng tiket."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Sumakay ang mga inspektor ng tiket. Pinababa ang isang pasahero."
+"Driver's body in the cab view": "Katawan ng drayber sa tanaw mula sa kabina"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Ipinapakita ang katawan ng drayber sa ilalim mo sa tanaw ng drayber, ulo lang ang nakatago; ipapakita siya ng salamin sa loob nang walang ulo"

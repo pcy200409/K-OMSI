@@ -3490,3 +3490,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Pravděpodobnost, že cestující musí platnou jízdenku označit znovu; druhé odmítnutí je vzácnější a pak ji ukáže řidiči"
 "Ticket inspectors boarded.": "Nastoupili revizoři."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Nastoupili revizoři. Jeden cestující byl vyzván, aby vystoupil."
+"Driver's body in the cab view": "Tělo řidiče v pohledu z kabiny"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Ukáže tělo řidiče pod vámi v pohledu řidiče, skrytá je jen hlava; vnitřní zrcátko ho pak ukazuje bez hlavy"

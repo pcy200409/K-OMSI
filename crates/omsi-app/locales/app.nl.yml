@@ -3847,3 +3847,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "De kans dat een reiziger een geldig kaartje opnieuw moet scannen; een tweede weigering is zeldzamer, dan laat hij het aan de bestuurder zien"
 "Ticket inspectors boarded.": "Er zijn controleurs ingestapt."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Er zijn controleurs ingestapt. Een passagier is gevraagd uit te stappen."
+"Driver's body in the cab view": "Lichaam van de bestuurder in het cabinezicht"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Toont in het bestuurderszicht het lichaam van de bestuurder onder je, alleen het hoofd verborgen; de binnenspiegel toont hem dan zonder hoofd"

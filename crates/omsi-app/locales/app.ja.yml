@@ -3530,3 +3530,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "乗客が有効な切符をもう一度読み取らせる必要がある確率。2回目の拒否はまれで、その場合は運転士に見せます"
 "Ticket inspectors boarded.": "検札係が乗車しました。"
 "Ticket inspectors boarded. A passenger was asked to leave.": "検札係が乗車しました。乗客が一人降車を求められました。"
+"Driver's body in the cab view": "運転席視点でのドライバーの体"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "運転席視点で自分の下にドライバーの体を表示し、頭だけを隠します。そのため室内ミラーには頭のない姿が映ります"

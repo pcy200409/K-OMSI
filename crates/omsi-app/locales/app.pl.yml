@@ -3740,3 +3740,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Szansa, że pasażer musi skasować ważny bilet jeszcze raz; drugie odrzucenie jest rzadsze, wtedy pokazuje bilet kierowcy"
 "Ticket inspectors boarded.": "Do autobusu weszli kontrolerzy biletów."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Do autobusu weszli kontrolerzy biletów. Jednego pasażera poproszono o wyjście."
+"Driver's body in the cab view": "Ciało kierowcy w widoku z kabiny"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Pokazuje ciało kierowcy pod tobą w widoku kierowcy, ukryta jest tylko głowa; lusterko wewnętrzne pokazuje go wtedy bez głowy"

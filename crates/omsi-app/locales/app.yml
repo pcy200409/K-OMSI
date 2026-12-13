@@ -9487,3 +9487,7 @@ _version: 2
   en: "Signal only at request stops"
 "Nobody signals at a stop where the bus stops anyway: the first and last of its trip, and those the timetable has it always serve":
   en: "Nobody signals at a stop where the bus stops anyway: the first and last of its trip, and those the timetable has it always serve"
+"Driver's body in the cab view":
+  en: "Driver's body in the cab view"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head":
+  en: "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head"

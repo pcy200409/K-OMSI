@@ -4081,3 +4081,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Risken att en passagerare måste validera en giltig biljett igen; ett andra avslag är ovanligare, och då visar hen den för föraren"
 "Ticket inspectors boarded.": "Biljettkontrollanter har stigit på."
 "Ticket inspectors boarded. A passenger was asked to leave.": "Biljettkontrollanter har stigit på. En passagerare ombads att kliva av."
+"Driver's body in the cab view": "Förarens kropp i hyttvyn"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Visar förarens kropp under dig i förarvyn, bara huvudet dolt; innerbackspegeln visar honom då utan huvud"

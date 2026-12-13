@@ -4665,3 +4665,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Вероятность, что пассажиру придётся снова приложить действительный билет; второй отказ реже, тогда он показывает билет водителю"
 "Ticket inspectors boarded.": "В автобус вошли контролёры."
 "Ticket inspectors boarded. A passenger was asked to leave.": "В автобус вошли контролёры. Одного пассажира попросили выйти."
+"Driver's body in the cab view": "Тело водителя в виде из кабины"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Показывает тело водителя под вами в виде водителя, скрыта только голова; внутреннее зеркало тогда показывает его без головы"

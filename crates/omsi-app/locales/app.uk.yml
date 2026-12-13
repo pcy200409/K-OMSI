@@ -3581,3 +3581,5 @@
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "Імовірність, що пасажирові доведеться знову прикласти дійсний квиток; друга відмова рідша, тоді він показує квиток водієві"
 "Ticket inspectors boarded.": "До автобуса зайшли контролери."
 "Ticket inspectors boarded. A passenger was asked to leave.": "До автобуса зайшли контролери. Одного пасажира попросили вийти."
+"Driver's body in the cab view": "Тіло водія у вигляді з кабіни"
+"Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Показує тіло водія під вами у вигляді водія, прихована лише голова; внутрішнє дзеркало тоді показує його без голови"
