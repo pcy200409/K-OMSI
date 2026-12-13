@@ -2807,6 +2807,9 @@ mod sim_thread_tests;
 pub mod bus_seats;
 
 #[cfg(test)]
+#[path = "settings/body_in_cab_tests.rs"]
+mod body_in_cab_tests;
+#[cfg(test)]
 #[path = "settings/others_detail_tests.rs"]
 mod others_detail_tests;
 
