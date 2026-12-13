@@ -139,6 +139,8 @@ mod paper_ticket_tests;
 #[rustfmt::skip]
 mod destination_tests;
 #[cfg(test)]
+mod make_room_tests;
+#[cfg(test)]
 #[rustfmt::skip]
 mod entry_doors_tests;
 #[cfg(test)]
