@@ -4693,3 +4693,7 @@
 "room to spare: {fps} fps": "запас есть: {fps} fps"
 "no more frames than the screen shows": "не больше кадров, чем показывает экран"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Игра шла медленно: {fps} fps ({situation}) при цели {target}. Оптимизировать графику под ваш ПК?"
+"Previous stop": "Предыдущая остановка"
+"IBIS: previous stop": "IBIS: предыдущая остановка"
+"IBIS: next stop": "IBIS: следующая остановка"
+"This bus has no IBIS stop to change": "У этого автобуса нет остановки IBIS для изменения"

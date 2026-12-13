@@ -3501,3 +3501,7 @@
 "room to spare: {fps} fps": "қор жеткілікті: {fps} fps"
 "no more frames than the screen shows": "экран көрсететіннен көп кадр емес"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Ойын баяу жүрді: {target} мақсатта {fps} fps ({situation}). Графиканы компьютеріңізге оңтайландыру керек пе?"
+"Previous stop": "Алдыңғы аялдама"
+"IBIS: previous stop": "IBIS: алдыңғы аялдама"
+"IBIS: next stop": "IBIS: келесі аялдама"
+"This bus has no IBIS stop to change": "Бұл автобуста өзгертетін IBIS аялдамасы жоқ"

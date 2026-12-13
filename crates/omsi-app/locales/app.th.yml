@@ -3211,3 +3211,7 @@
 "room to spare: {fps} fps": "เหลือเฟือ: {fps} fps"
 "no more frames than the screen shows": "ไม่เกินจำนวนเฟรมที่หน้าจอแสดงได้"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "เกมทำงานช้า: {fps} fps ({situation}) จากเป้าหมาย {target} ปรับกราฟิกให้เหมาะกับพีซีของคุณไหม?"
+"Previous stop": "ป้ายก่อนหน้า"
+"IBIS: previous stop": "IBIS: ป้ายก่อนหน้า"
+"IBIS: next stop": "IBIS: ป้ายถัดไป"
+"This bus has no IBIS stop to change": "รถบัสคันนี้ไม่มีป้าย IBIS ให้เปลี่ยน"

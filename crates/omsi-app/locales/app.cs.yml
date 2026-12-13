@@ -3518,3 +3518,7 @@
 "room to spare: {fps} fps": "rezerva: {fps} fps"
 "no more frames than the screen shows": "ne víc snímků, než obrazovka ukáže"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Hra běžela pomalu: {fps} fps ({situation}) při cíli {target}. Optimalizovat grafiku pro váš PC?"
+"Previous stop": "Předchozí zastávka"
+"IBIS: previous stop": "IBIS: předchozí zastávka"
+"IBIS: next stop": "IBIS: další zastávka"
+"This bus has no IBIS stop to change": "Tento autobus nemá v IBIS zastávku ke změně"

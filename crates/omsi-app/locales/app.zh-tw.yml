@@ -4662,3 +4662,7 @@
 "room to spare: {fps} fps": "餘裕充足：{fps} fps"
 "no more frames than the screen shows": "幀數不超過螢幕顯示的幀數"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "遊戲執行緩慢：目標 {target}，實際 {fps} fps（{situation}）。要為您的電腦最佳化圖形嗎？"
+"Previous stop": "上一站"
+"IBIS: previous stop": "IBIS：上一站"
+"IBIS: next stop": "IBIS：下一站"
+"This bus has no IBIS stop to change": "這輛巴士沒有可更改的 IBIS 站點"

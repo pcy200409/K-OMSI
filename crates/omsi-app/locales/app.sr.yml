@@ -4662,3 +4662,7 @@
 "room to spare: {fps} fps": "ima rezerve: {fps} fps"
 "no more frames than the screen shows": "ne više slika nego što ekran prikazuje"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Igra je radila sporo: {fps} fps ({situation}) za cilj od {target}. Optimizovati grafiku za vaš računar?"
+"Previous stop": "Претходна станица"
+"IBIS: previous stop": "IBIS: претходна станица"
+"IBIS: next stop": "IBIS: следећа станица"
+"This bus has no IBIS stop to change": "Овај аутобус нема IBIS станицу за промену"

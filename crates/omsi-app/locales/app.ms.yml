@@ -3211,3 +3211,7 @@
 "room to spare: {fps} fps": "banyak ruang: {fps} fps"
 "no more frames than the screen shows": "tidak lebih bingkai daripada yang dipaparkan skrin"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Permainan berjalan perlahan: {fps} fps ({situation}) daripada sasaran {target}. Optimumkan grafik untuk PC anda?"
+"Previous stop": "Hentian sebelumnya"
+"IBIS: previous stop": "IBIS: hentian sebelumnya"
+"IBIS: next stop": "IBIS: hentian seterusnya"
+"This bus has no IBIS stop to change": "Bas ini tiada hentian IBIS untuk diubah"

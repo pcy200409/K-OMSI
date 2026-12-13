@@ -4664,3 +4664,7 @@
 "room to spare: {fps} fps": "folga de sobra: {fps} fps"
 "no more frames than the screen shows": "não mais quadros do que a tela mostra"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "O jogo ficou lento: {fps} fps ({situation}) para {target} desejados. Otimizar os gráficos para o seu PC?"
+"Previous stop": "Parada anterior"
+"IBIS: previous stop": "IBIS: parada anterior"
+"IBIS: next stop": "IBIS: próxima parada"
+"This bus has no IBIS stop to change": "Este ônibus não tem parada do IBIS para mudar"

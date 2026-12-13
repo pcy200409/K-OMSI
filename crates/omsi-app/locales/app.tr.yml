@@ -3516,3 +3516,7 @@
 "room to spare: {fps} fps": "bol pay var: {fps} fps"
 "no more frames than the screen shows": "ekranın gösterdiğinden fazla kare yok"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Oyun yavaş çalıştı: {target} hedefine karşı {fps} fps ({situation}). Grafikler bilgisayarınız için optimize edilsin mi?"
+"Previous stop": "Önceki durak"
+"IBIS: previous stop": "IBIS: önceki durak"
+"IBIS: next stop": "IBIS: sonraki durak"
+"This bus has no IBIS stop to change": "Bu otobüsün değiştirilecek IBIS durağı yok"

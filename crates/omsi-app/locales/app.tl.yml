@@ -3210,3 +3210,7 @@
 "room to spare: {fps} fps": "maluwag pa: {fps} fps"
 "no more frames than the screen shows": "hindi hihigit sa mga frame na ipinapakita ng screen"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Bumagal ang laro: {fps} fps ({situation}) sa target na {target}. I-optimize ang graphics para sa iyong PC?"
+"Previous stop": "Nakaraang hintuan"
+"IBIS: previous stop": "IBIS: nakaraang hintuan"
+"IBIS: next stop": "IBIS: susunod na hintuan"
+"This bus has no IBIS stop to change": "Walang IBIS na hintuan ang bus na ito na mababago"

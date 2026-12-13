@@ -3211,3 +3211,7 @@
 "room to spare: {fps} fps": "còn dư nhiều: {fps} fps"
 "no more frames than the screen shows": "không nhiều khung hình hơn màn hình hiển thị"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Trò chơi chạy chậm: {fps} fps ({situation}) so với mục tiêu {target}. Tối ưu đồ họa cho máy của bạn?"
+"Previous stop": "Điểm dừng trước"
+"IBIS: previous stop": "IBIS: điểm dừng trước"
+"IBIS: next stop": "IBIS: điểm dừng tiếp theo"
+"This bus has no IBIS stop to change": "Xe buýt này không có điểm dừng IBIS để thay đổi"

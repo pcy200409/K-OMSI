@@ -3558,3 +3558,7 @@
 "room to spare: {fps} fps": "余裕あり: {fps} fps"
 "no more frames than the screen shows": "画面が表示する以上のフレームは描かない"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "ゲームの動作が遅くなりました: 目標 {target} に対して {fps} fps（{situation}）。グラフィックをこのPC向けに最適化しますか？"
+"Previous stop": "前の停留所"
+"IBIS: previous stop": "IBIS: 前の停留所"
+"IBIS: next stop": "IBIS: 次の停留所"
+"This bus has no IBIS stop to change": "このバスには変更できるIBISの停留所がありません"

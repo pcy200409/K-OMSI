@@ -3503,3 +3503,7 @@
 "room to spare: {fps} fps": "काफ़ी गुंजाइश: {fps} fps"
 "no more frames than the screen shows": "स्क्रीन जितने फ़्रेम दिखाती है उससे अधिक नहीं"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "गेम धीमा चला: {target} के लक्ष्य पर {fps} fps ({situation})। अपने पीसी के लिए ग्राफ़िक्स ऑप्टिमाइज़ करें?"
+"Previous stop": "पिछला स्टॉप"
+"IBIS: previous stop": "IBIS: पिछला स्टॉप"
+"IBIS: next stop": "IBIS: अगला स्टॉप"
+"This bus has no IBIS stop to change": "इस बस में बदलने के लिए कोई IBIS स्टॉप नहीं है"

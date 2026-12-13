@@ -3875,3 +3875,7 @@
 "room to spare: {fps} fps": "ruimte genoeg: {fps} fps"
 "no more frames than the screen shows": "niet meer beelden dan het scherm toont"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Het spel liep traag: {fps} fps ({situation}) voor {target} beoogd. De graphics voor je pc optimaliseren?"
+"Previous stop": "Vorige halte"
+"IBIS: previous stop": "IBIS: vorige halte"
+"IBIS: next stop": "IBIS: volgende halte"
+"This bus has no IBIS stop to change": "Deze bus heeft geen IBIS-halte om te wijzigen"

@@ -4109,3 +4109,7 @@
 "room to spare: {fps} fps": "gott om marginal: {fps} fps"
 "no more frames than the screen shows": "inte fler bilder än skärmen visar"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Spelet gick långsamt: {fps} fps ({situation}) för {target} som mål. Optimera grafiken för din dator?"
+"Previous stop": "Föregående hållplats"
+"IBIS: previous stop": "IBIS: föregående hållplats"
+"IBIS: next stop": "IBIS: nästa hållplats"
+"This bus has no IBIS stop to change": "Den här bussen har ingen IBIS-hållplats att ändra"

@@ -3502,3 +3502,7 @@
 "room to spare: {fps} fps": "ёсць запас: {fps} fps"
 "no more frames than the screen shows": "не больш кадраў, чым паказвае экран"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "Гульня ішла павольна: {fps} fps ({situation}) пры мэце {target}. Аптымізаваць графіку пад ваш ПК?"
+"Previous stop": "Папярэдні прыпынак"
+"IBIS: previous stop": "IBIS: папярэдні прыпынак"
+"IBIS: next stop": "IBIS: наступны прыпынак"
+"This bus has no IBIS stop to change": "У гэтага аўтобуса няма прыпынку IBIS, які можна змяніць"

@@ -3504,3 +3504,7 @@
 "room to spare: {fps} fps": "bőven van tartalék: {fps} fps"
 "no more frames than the screen shows": "nem több képkocka, mint amennyit a képernyő mutat"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "A játék lassan futott: {fps} fps ({situation}) a kitűzött {target} helyett. Optimalizáljuk a grafikát a gépedhez?"
+"Previous stop": "Előző megálló"
+"IBIS: previous stop": "IBIS: előző megálló"
+"IBIS: next stop": "IBIS: következő megálló"
+"This bus has no IBIS stop to change": "Ennek a busznak nincs módosítható IBIS-megállója"

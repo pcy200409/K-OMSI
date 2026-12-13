@@ -4662,3 +4662,7 @@
 "room to spare: {fps} fps": "საკმარისი მარაგი: {fps} fps"
 "no more frames than the screen shows": "არა იმაზე მეტი კადრი, ვიდრე ეკრანი აჩვენებს"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "თამაში ნელა მიდიოდა: {fps} fps ({situation}) {target}-ის მიზნით. გავაუმჯობესოთ გრაფიკა თქვენი კომპიუტერისთვის?"
+"Previous stop": "წინა გაჩერება"
+"IBIS: previous stop": "IBIS: წინა გაჩერება"
+"IBIS: next stop": "IBIS: შემდეგი გაჩერება"
+"This bus has no IBIS stop to change": "ამ ავტობუსს არ აქვს შესაცვლელი IBIS გაჩერება"

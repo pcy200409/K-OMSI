@@ -4291,3 +4291,7 @@
 "room to spare: {fps} fps": "여유 충분: {fps} fps"
 "no more frames than the screen shows": "화면이 보여주는 것보다 많은 프레임은 그리지 않음"
 "The game ran slowly: {fps} fps ({situation}) for {target} aimed at. Optimise the graphics for your PC?": "게임이 느렸습니다: 목표 {target} 대비 {fps} fps ({situation}). 이 PC에 맞게 그래픽을 최적화할까요?"
+"Previous stop": "이전 정류장"
+"IBIS: previous stop": "IBIS: 이전 정류장"
+"IBIS: next stop": "IBIS: 다음 정류장"
+"This bus has no IBIS stop to change": "이 버스에는 바꿀 IBIS 정류장이 없습니다"
