@@ -1,9 +1,10 @@
 //! K-OMSI: paper tickets handed to the driver (`TICKET_HAND`) - the Korean intercity and
 //! express buses' printed tickets. A plugin makes a passenger of the player's bus one who
-//! hands over a ticket (`people.set_ticket{kind = "hand"}`); at the cash desk they reach
-//! for the money point and lay the ticket down, and wait there - the people behind them
+//! hands over a ticket (`people.set_ticket{kind = "hand"}`); at the cash desk they hold the
+//! ticket out to the driver, over the money point, and wait there - the people behind them
 //! too - until the driver takes it (a click on the ticket, or `people.take_ticket`). Only
-//! then do they go on to their place: nobody rides without handing it over.
+//! then do they go on to their place: nobody rides without handing it over. With `tear`
+//! the driver tears it there and the passenger takes their part back before going on.
 //!
 //! The plugins hear of it (`ticket_handed`, `ticket_taken`), and of a ticket stamped at a
 //! validator of the player's bus (`ticket_stamped`: a card or a paper ticket scanned at the
@@ -41,10 +42,17 @@ pub struct PaperDesk {
     pub taken: Vec<u32>,
     /// What happened since the app last looked (`take_ticket_events`): the person and what.
     pub events: Vec<(u32, TicketEvent)>,
+    /// Whose ticket the driver tore: their part is still in their hand.
+    pub torn: Vec<u32>,
 }
 
-/// How long the passenger reaches for the desk before the ticket lies there (s).
+/// How long the passenger reaches out before the ticket is held there (s).
 const LAY_DOWN: f32 = 0.6;
+/// Where the ticket is held out: above the money point, a little back towards the passenger (m).
+const HOLD_UP: f32 = 0.22;
+const HOLD_BACK: f32 = 0.12;
+/// How long the passenger takes their torn-off part back before going on (s).
+const TAKE_BACK: f32 = 0.8;
 /// In `auto` boarding the game plays the driver: it takes the ticket after this (s).
 const AUTO_TAKE: f32 = 1.5;
 
@@ -76,7 +84,16 @@ impl PeopleSim {
         self.paper.on_desk.remove(k);
         self.paper.taken.push(person);
         self.paper.events.push((person, TicketEvent::Taken));
-        self.bodies.ops.push(BodyOp::PaperGone { person });
+        // (torn: their part stays in their hand until they have taken it back)
+        let tear = self.people.iter().find(|p| p.id == person).and_then(|p| if let State::Pax(x) = &p.state { x.plugin().tear } else { None });
+        match tear {
+            Some(keep) => {
+                self.paper.torn.retain(|q| *q != person);
+                self.paper.torn.push(person);
+                self.bodies.ops.push(BodyOp::PaperTorn { person, keep });
+            }
+            None => self.bodies.ops.push(BodyOp::PaperGone { person }),
+        }
         Ok(())
     }
 
@@ -121,8 +138,12 @@ impl PeopleSim {
                 return;
             }
             self.desk_busy = Some(id);
+            let at = bn.cabin.money_point.map(|m| hold_point(m, p.pos.as_vec3()));
             let pp = self.pax_mut(i).unwrap();
             pp.reach = true;
+            if let Some(at) = at {
+                pp.reach_at = at;
+            }
             pp.look_driver = true;
             pp.timer = LAY_DOWN;
             pp.sub = 4;
@@ -133,14 +154,16 @@ impl PeopleSim {
             if let Some((pos, var, parent)) = bn.cabin.money_var.clone() {
                 let paper = p.plugin().paper.clone();
                 let print = p.plugin().print.clone();
-                self.bodies.ops.push(BodyOp::PaperTicket { person: id, point: pos, var, parent, paper, print });
+                // (held out to the driver where the hand is)
+                let held = bn.cabin.money_point.map(|m| (hold_point(m, p.pos.as_vec3()), p.pos.as_vec3()));
+                self.bodies.ops.push(BodyOp::PaperTicket { person: id, point: pos, var, parent, paper, print, held });
             }
             self.paper.on_desk.retain(|q| *q != id);
             self.paper.on_desk.push(id);
             self.paper.taken.retain(|q| *q != id);
             self.paper.events.push((id, TicketEvent::Handed));
+            // (the arm stays out with the ticket until the driver takes it)
             let pp = self.pax_mut(i).unwrap();
-            pp.reach = false;
             pp.timer = AUTO_TAKE;
             pp.sub = 5;
         } else if p.sub == 5 {
@@ -149,18 +172,37 @@ impl PeopleSim {
             }
             let Some(k) = self.paper.taken.iter().position(|q| *q == id) else { return };
             self.paper.taken.remove(k);
-            self.desk_busy = None;
-            self.boarded += 1;
-            self.served += 1;
-            self.route_to_place(i, bn);
-            let pp = self.pax_mut(i).unwrap();
-            pp.reach = false;
-            pp.talking = false;
-            pp.look_driver = false;
-            pp.sub = 0;
-            pp.ticket = TICKET_NONE;
-            pp.pt = bn.cabin.sale.and_then(|s| s.0);
+            if self.paper.torn.contains(&id) {
+                // the driver tore it: they take their part back first
+                let pp = self.pax_mut(i).unwrap();
+                pp.timer = TAKE_BACK;
+                pp.sub = 6;
+                return;
+            }
+            self.go_on_from_desk(i, bn);
+        } else if p.sub == 6 {
+            if p.timer > 0.0 {
+                return;
+            }
+            self.paper.torn.retain(|q| *q != id);
+            self.bodies.ops.push(BodyOp::PaperGone { person: id });
+            self.go_on_from_desk(i, bn);
         }
+    }
+
+    /// Done at the desk: on to the place.
+    fn go_on_from_desk(&mut self, i: usize, bn: &BusNow) {
+        self.desk_busy = None;
+        self.boarded += 1;
+        self.served += 1;
+        self.route_to_place(i, bn);
+        let pp = self.pax_mut(i).unwrap();
+        pp.reach = false;
+        pp.talking = false;
+        pp.look_driver = false;
+        pp.sub = 0;
+        pp.ticket = TICKET_NONE;
+        pp.pt = bn.cabin.sale.and_then(|s| s.0);
     }
 
     /// Somebody of the desk has gone (off the bus, gone from the world) with their ticket
@@ -168,8 +210,20 @@ impl PeopleSim {
     /// the driver to take (it is drawn until taken).
     pub fn paper_forget(&mut self, person: u32) {
         self.paper.taken.retain(|q| *q != person);
+        if self.paper.torn.contains(&person) {
+            self.paper.torn.retain(|q| *q != person);
+            self.bodies.ops.push(BodyOp::PaperGone { person });
+        }
         if self.desk_busy == Some(person) {
             self.desk_busy = None;
         }
     }
+}
+
+/// Where a ticket is held out to the driver by somebody standing at `from` at the desk whose
+/// money point is `money` (bus frame): above it, a little back towards them.
+pub fn hold_point(money: Vec3, from: Vec3) -> Vec3 {
+    let flat = (from - money).truncate();
+    let back = if flat.length() > 1e-3 { flat.normalize().extend(0.0) } else { Vec3::ZERO };
+    money + Vec3::Z * HOLD_UP + back * HOLD_BACK
 }
