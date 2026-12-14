@@ -271,6 +271,9 @@ pub struct PeopleSim {
     /// where those shown are this frame (bus frame).
     pub player_reader_meshes: Vec<(usize, Vec3)>,
     pub player_readers: Vec<Vec3>,
+    /// K-OMSI: the same of its QR readers (`tag_points::qr_meshes`), for mobile tickets.
+    pub player_qr_meshes: Vec<(usize, Vec3)>,
+    pub player_qr: Vec<Vec3>,
     pub player_next_stop: Option<RequestStop>,
     /// Which places of each bus are taken.
     pub seats: HashMap<BusId, Vec<bool>>,

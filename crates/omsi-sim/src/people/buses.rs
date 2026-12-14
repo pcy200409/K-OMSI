@@ -355,6 +355,7 @@ impl PeopleSim {
             let (half, centre) = bb_from(b.bounding_box);
             let trailers = cv.trailers.clone();
             self.player_readers = cv.readers.clone();
+            self.player_qr = cv.qr.clone();
             let terminus = match &b.terminus {
                 Some(shown) => shown.clone(),
                 // (a bus whose scripts keep no destination index: on a duty, its trip's
