@@ -1409,9 +1409,6 @@ impl Plugins {
         process_grants: api::process::ProcessGrants,
         process_permissions: Option<std::sync::Arc<api::process::ProcessPermissions>>,
     ) -> Plugins {
-        if let Some(dir) = dirs.first() {
-            ws::load_hosts(dir);
-        }
         let mut loaded: Vec<Plugin> = Vec::new();
         let mut status = status::Status::new(hosts.status_file.clone());
         let off = |name: &str, stem: &str| status::is_off(&hosts.off, name, stem);
