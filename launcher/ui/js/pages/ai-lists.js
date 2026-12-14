@@ -352,11 +352,10 @@ function onPick(vs) {
       }
     }
     if (notes.length) toast(notes.join(' '), 'info');
-    // (a type added to a depot changes its shape: the ticks made before go, #4020)
-    change({ groups, rules, pick: null, ticked: null });
+    change({ groups, rules, pick: null });
     return;
   }
-  change({ groups, pick: null, ticked: null });
+  change({ groups, pick: null });
 }
 
 export function AiListsPage() {
