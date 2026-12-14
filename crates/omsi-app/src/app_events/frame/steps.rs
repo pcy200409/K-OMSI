@@ -618,6 +618,7 @@ pub(crate) fn throw_spray(
     wetness: f32,
     quality: u8,
     tyre_dust: bool,
+    flood: Option<&omsi_sim::flood::WaterAt>,
 ) {
     let mut vehicles: Vec<(u64, &omsi_sim::VehicleInstance)> = Vec::new();
     if let Some(p) = player.filter(|_| quality > 0) {
@@ -649,15 +650,20 @@ pub(crate) fn throw_spray(
     }
     spray.frame(dt, &vehicles, eye, wind, &|x, y, z| {
         if world.roofed_at(x, y, z) {
-            return puddles::Water {
-                // (a roofed tyre can shed dust in the rain only when dust is enabled)
-                dust: if tyre_dust {
-                    puddles::dry_dust_of(world.surface_under(DVec3::new(x, y, z)), 0.0)
-                } else {
-                    0.0
+            return crate::flood::with_flood(
+                puddles::Water {
+                    // (a roofed tyre can shed dust in the rain only when dust is enabled)
+                    dust: if tyre_dust {
+                        puddles::dry_dust_of(world.surface_under(DVec3::new(x, y, z)), 0.0)
+                    } else {
+                        0.0
+                    },
+                    ..Default::default()
                 },
-                ..Default::default()
-            };
+                flood,
+                x,
+                y,
+            );
         }
         let mut w = puddles::water_at(x, y, world.wet_road_at(x, y, wetness));
         // (only a dry surface can throw dust, so a wet frame needs no lookup, and a
@@ -665,7 +671,7 @@ pub(crate) fn throw_spray(
         if tyre_dust && wetness < 0.15 {
             w.dust = puddles::dry_dust_of(world.surface_under(DVec3::new(x, y, z)), wetness);
         }
-        w
+        crate::flood::with_flood(w, flood, x, y)
     });
 }
 

@@ -1319,6 +1319,7 @@ impl Offscreen<'_> {
                 spray_wet,
                 rain_quality,
                 dust,
+                None,
             );
         }
         // (the air and the sun dry the road as in the window; no snow cover kept here to melt)
