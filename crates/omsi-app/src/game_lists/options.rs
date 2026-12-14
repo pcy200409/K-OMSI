@@ -823,6 +823,7 @@ fn toggle_set_gameplay(
                 app.session.outage.tick(false, 0.0);
             }
             Some(("storm_outage", bit))
+        }
         "realistic_damage" => {
             app.settings.realistic_damage = on;
             omsi_sim::vehicle::set_realistic_damage(on);
