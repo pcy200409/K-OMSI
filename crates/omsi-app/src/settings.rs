@@ -1418,7 +1418,8 @@ impl Settings {
         if self.max_obj_dist >= 0.0 {
             self.max_obj_dist
         } else {
-            view_distance().map(|v| v as f32).unwrap_or(900.0)
+            // (K-OMSI: with the whole map loaded, not as far as the map reaches)
+            view_distance().map(|v| if v >= WHOLE_MAP_DISTANCE { WHOLE_MAP_OBJECT_DISTANCE } else { v as f32 }).unwrap_or(900.0)
         }
     }
 
@@ -1531,6 +1532,8 @@ mod values;
 pub use values::{
     cab_wheel_rotation, cloud_quality, gpu_texture_compression, graphics_mode, light_shadows,
     pad_type, rain_quality, street_light, view_distance,
+    // K-OMSI: view_distance=map
+    parse_view_distance, WHOLE_MAP_DISTANCE, WHOLE_MAP_OBJECT_DISTANCE,
 };
 
 #[cfg(test)]

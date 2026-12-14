@@ -1436,3 +1436,15 @@ fn the_mirror_panels_following_the_indicators_is_off_at_first_and_kept() {
     let text = omsi_launcher_lib::settings_to_text(&launcher, None);
     assert!(super::Settings::from_text(&text).mirror_hud_blinkers);
 }
+
+/// K-OMSI: `view_distance=map` keeps the whole map loaded; the objects are still drawn only
+/// as far as the farthest of the menu's distances.
+#[test]
+fn view_distance_map_is_the_whole_map() {
+    use super::{parse_view_distance, WHOLE_MAP_DISTANCE};
+    assert_eq!(parse_view_distance("map"), Some(WHOLE_MAP_DISTANCE));
+    assert_eq!(parse_view_distance("ALL"), Some(WHOLE_MAP_DISTANCE));
+    assert_eq!(parse_view_distance("1500"), Some(1500.0));
+    assert_eq!(parse_view_distance("auto"), None);
+    assert_eq!(parse_view_distance("-5"), None);
+}
