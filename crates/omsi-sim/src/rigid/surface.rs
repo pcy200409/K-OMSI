@@ -9,6 +9,8 @@ impl RigidBody {
     /// the body's own, which the coupled parts roll on), the surface's grip and roughness
     /// eased over a metre from the old surface's in the realistic one.
     pub(super) fn roll_over_surfaces(&mut self, ds: f64) {
+        // (K-OMSI: black ice takes the grip of either road model)
+        let ice = 1.0 - crate::road_ice::GRIP_LOSS * self.ice.clamp(0.0, 1.0);
         for w in self.wheels.iter_mut() {
             w.surface_mix = (w.surface_mix + ds.abs() as f32).min(1.0);
             if w.surface != w.surface_now {
@@ -27,11 +29,11 @@ impl RigidBody {
                         ) / self.friction
                     }
                     _ => 1.0,
-                };
+                } * ice;
                 w.rough = 0.0;
                 continue;
             }
-            w.mu_scale = realism::grip_scale(w.surface_now, self.wetness);
+            w.mu_scale = realism::grip_scale(w.surface_now, self.wetness) * ice;
             // the road under each tyre, eased from the old surface's over a metre
             let side = (w.attach.x > 0.0) as u8;
             let at = self.road_s + w.attach.y as f64;
