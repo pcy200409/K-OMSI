@@ -3286,10 +3286,26 @@
       "permission": "native"
     },
     {
+      "name": "obis.fetch_routes",
+      "group": "network",
+      "since": "0.2.22",
+      "doc": "Fetches from OBIS (`https://obis.kr/api/routes`) the routes of a line number the OBIS client's `data\\routes` lacks (an old or empty one), in the background, keeps them in `~/.openomsi/obis_routes` (fetched again after a week) and has `obis.routes` read again with them. `nil` while fetching, then how many routes were added (0: none to add, or OBIS did not answer). Once a session per line number; a request at most every 0.6 s.",
+      "params": [
+        {
+          "name": "line",
+          "type": "string",
+          "optional": false
+        }
+      ],
+      "returns": "number or nil",
+      "multi": false,
+      "permission": "network_remote"
+    },
+    {
       "name": "obis.map_names",
       "group": "network",
       "since": "0.2.22",
-      "doc": "A map's stop names as the OBIS client has them: the map's name of a stop -> the Korean one (its `maps\\<map>\\map.json`). `map` is a route's `map` of `obis.routes`. `nil` without the OBIS client or the map.",
+      "doc": "A map's stop names as OBIS shows them: the map's name of a stop -> the Korean one (the names its routes carry, `nameDisplay`; else an older OBIS client's `maps\\<map>\\map.json`). `map` is a route's `map` of `obis.routes`. `nil` without the OBIS client or the map; up to date with `obis.routes_rev`.",
       "params": [
         {
           "name": "map",
@@ -3315,7 +3331,7 @@
       "name": "obis.route_text",
       "group": "network",
       "since": "0.2.22",
-      "doc": "One route of the OBIS client (a `file` of `obis.routes`) as its JSON text.",
+      "doc": "One route (a `file` of `obis.routes`) as its JSON text: OBIS's pack, else the OBIS client's, else one fetched.",
       "params": [
         {
           "name": "file",
@@ -3331,9 +3347,19 @@
       "name": "obis.routes",
       "group": "network",
       "since": "0.2.22",
-      "doc": "The OBIS client's routes, to match the player's trip to one: `{default_map, routes = {[key] = {file, line, map, stops}}, trips = {[trip file] = {keys}}}` (`stops` the stop object ids in order; a trip file lower case, without `.ttp`). Read from the client's `data\\routes` on a worker the first time: `nil` until then, and without the OBIS client.",
+      "doc": "The OBIS client's routes, to match the player's trip to one: `{default_map, routes = {[key] = {file, line, map, stops}}, trips = {[trip file] = {keys}}}` (`stops` the stop object ids in order; a trip file lower case, without `.ttp`). Read on a worker the first time - OBIS's route pack first (fetched then with the OBIS client's token, only when OBIS has a newer one; kept in `~/.openomsi/obis_pack`), then the client's `data\\routes`: `nil` until then, and without the OBIS client. Read again when `obis.fetch_routes` added routes (`obis.routes_rev` goes up).",
       "params": [],
       "returns": "table or nil",
+      "multi": false,
+      "permission": "network_remote"
+    },
+    {
+      "name": "obis.routes_rev",
+      "group": "network",
+      "since": "0.2.22",
+      "doc": "Which reading of `obis.routes` is there: 0 none yet, one more each time the routes were read again (routes fetched). Cheap: ask it often and `obis.routes`/`obis.map_names` again when it changed.",
+      "params": [],
+      "returns": "number",
       "multi": false,
       "permission": "network_remote"
     },
@@ -3341,7 +3367,7 @@
       "name": "obis.send",
       "group": "network",
       "since": "0.2.22",
-      "doc": "Hands OBIS the state of the player's bus: the OBIS client's snapshot as JSON text, at most 256 kB. Only the newest is sent, at most twice a second; one not sent yet is replaced.",
+      "doc": "Hands OBIS the state of the player's bus: the OBIS client's snapshot as JSON text, at most 256 kB. Only the newest is sent, at most twice a second; one not sent yet is replaced. With none new for a second (the game paused or in photo mode: the plugins stand still) the last goes again every second with its `posTs` made now, for at most 30 minutes, so OBIS keeps the bus.",
       "params": [
         {
           "name": "snapshot",
