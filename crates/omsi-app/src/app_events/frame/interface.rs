@@ -637,7 +637,9 @@ impl App {
                     // (the MileZero card stands between the navigator and the notices)
                     if a[1] > h * 0.5 { a[1] -= mz_gap } else { a[3] += mz_gap }
                     a
-                }),
+                })
+                // (with the on-screen controls in the corners: the top middle, over nothing)
+                .filter(|_| !crate::platform::touch_controls()),
                 milezero: mz_view.as_ref(),
                 nav_rect: self.menus.navigator.as_ref().and_then(|n| n.screen_rect()),
             };
