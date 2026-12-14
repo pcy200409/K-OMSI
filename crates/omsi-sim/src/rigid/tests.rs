@@ -1999,6 +1999,7 @@ fn a_towed_part_rolling_free_through_a_bend_gains_no_speed() {
         radius: 0.47,
         driven_load: 0.0,
         brake: 0.0,
+        rolling: 0.0,
         load: 60000.0,
         joint_load: 6000.0,
     };

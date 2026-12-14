@@ -694,7 +694,7 @@ impl RigidBody {
                     base: body_fwd * (-9.81 * d.mass * body_fwd.z) - Vec3::Z * d.joint_load,
                     drive: drive * share,
                     brake: d.brake.max(0.0) * share,
-                    braked: d.brake > 0.0,
+                    braked: d.brake > d.rolling,
                     grip: d.load,
                     mu: self.friction,
                     v_long: (self.velocity + omega_world.cross(r_world)).dot(body_fwd),
