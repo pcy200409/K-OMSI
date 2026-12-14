@@ -185,7 +185,7 @@ const graphics = {
         { type: 'toggle', key: 'texture_vram_saver', label: 'Lower texture quality to save video memory', help: 'On: when the graphics card runs short of memory, textures are made blurrier to make room. Turning it on can avoid running out of video memory on small graphics cards, at the cost of blurry textures. Off: textures always keep their full quality.' },
         { type: 'toggle', key: 'texture_compression', label: 'Compress textures on loading' },
         // (off: block formats decoded on loading, for a driver that mishandles them)
-        { type: 'toggle', key: 'gpu_texture_compression', label: 'DXT/BC textures stay compressed on the GPU' },
+        { type: 'toggle', key: 'gpu_texture_compression', label: 'DXT/BC textures stay compressed on the GPU', help: 'Off takes four to eight times the video memory: only for a driver that draws them wrong. A card of 4 GB or less keeps them compressed.' },
         { type: 'section', title: 'Profiles' },
         { type: 'custom', id: 'profiles' },
       ],
