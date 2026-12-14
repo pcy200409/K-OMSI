@@ -522,6 +522,7 @@ fn a_stop_request_fires_the_trigger_on_the_timetable_bus_only() {
 
 /// OMSI 2's accident (manual 2.11).
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_car_the_player_hits_stands_with_its_hazards_on_until_the_police_come() {
     let f = Fixture::new();
     let lane = LaneBuilder::arc(DVec3::ZERO, 0.0, 1000.0, 0.0, 0.0, LaneKind::Street, 3.0);
@@ -629,6 +630,7 @@ fn contact(
 /// kilojoule or more, which at walking pace the touches never are - the car stood as a wall
 /// once it had slid to a stop, and the bus froze against it or was thrown back.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_knocked_car_is_pushed_on_by_a_bus_leaning_on_it() {
     let f = Fixture::new();
     let lane = LaneBuilder::arc(DVec3::ZERO, 0.0, 1000.0, 0.0, 0.0, LaneKind::Street, 3.0);
@@ -696,6 +698,7 @@ fn a_knocked_car_is_pushed_on_by_a_bus_leaning_on_it() {
 /// as standing, each later touch was a fresh blow at the bus's full speed, added to a car
 /// already sliding off, and it flew ahead and back like a tennis ball.
 #[test]
+#[ignore = "K-OMSI leaves openOMSI's OMSI 2 accidents out (KOMSI_ACCIDENTS)"]
 fn a_car_pushed_by_the_bus_never_gains_more_than_the_bus_gave() {
     let f = Fixture::new();
     let lane = LaneBuilder::arc(DVec3::ZERO, 0.0, 1000.0, 0.0, 0.0, LaneKind::Street, 3.0);
