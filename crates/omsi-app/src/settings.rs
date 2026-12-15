@@ -8,6 +8,10 @@ use std::path::PathBuf;
 #[cfg(test)]
 pub const SETTINGS_VERSION: u32 = 4;
 
+/// `wheel_lock` for "as the bus" (#4154): the player's wheel turns lock to lock as far as
+/// the cab's steering wheel of the bus being driven (`VehicleInstance::cab_wheel_lock_to_lock`).
+pub const WHEEL_LOCK_BUS: f32 = 1.0;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Settings {
     /// Samples per pixel: 1, 2, 4 or 8.
@@ -568,7 +572,7 @@ pub struct Settings {
     /// The steering wheel's own rotation, lock to lock (degrees; a G29 turns 900).
     pub wheel_range: f32,
     /// How far the wheel is turned, lock to lock, for the bus's full lock (degrees); 0 = the
-    /// whole of the wheel's rotation, as OMSI.
+    /// whole of the wheel's rotation, as OMSI; `WHEEL_LOCK_BUS` = as far as the cab's wheel.
     pub wheel_lock: f32,
     /// How far the steering wheel in the cab turns, lock to lock (degrees, 180..=1800; 0 = as
     /// the bus's model.cfg turns it - the SD200 1450 x its lock, about 2200°). Set to the
@@ -1639,7 +1643,15 @@ impl Settings {
                         .parse::<f32>()
                         .ok()
                         .filter(|x| x.is_finite())
-                        .map(|x| if x < 45.0 { 0.0 } else { x.min(2880.0) })
+                        .map(|x| {
+                            if x == WHEEL_LOCK_BUS {
+                                x
+                            } else if x < 45.0 {
+                                0.0
+                            } else {
+                                x.min(2880.0)
+                            }
+                        })
                         .unwrap_or(s.wheel_lock)
                 }
                 "camera_collision" => s.camera_collision = b(v),
