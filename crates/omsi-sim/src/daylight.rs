@@ -163,8 +163,8 @@ pub fn set_solar_location(coordinates: Option<(f64, f64)>) {
         .filter(|(lat, lon)| lat.abs() <= 90.0 && lon.abs() <= 180.0)
         .map(|(lat, lon)| {
             let mut p = (*place()).clone();
-            p.lat_deg = lat;
-            p.lon_deg = lon;
+            p.latitude = lat;
+            p.longitude = lon;
             std::sync::Arc::new(p)
         });
     *SOLAR_PLACE.write().unwrap_or_else(|e| e.into_inner()) = solar;
