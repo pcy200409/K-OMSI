@@ -3480,3 +3480,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "A vezetőnézetben megmutatja alattad a sofőr testét, csak a fej rejtett; a belső tükör ekkor fej nélkül mutatja"
 "Wave to other drivers": "Intés más sofőröknek"
 "Timetable buses ahead of time never wait on their way": "A menetrend szerinti buszok sietés esetén útközben sosem várnak"
+"Bus drivers differ in how long they queue for a stop": "A buszsofőrök különböző ideig várnak a megálló előtti sorban"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Minden sofőr addig vár a zsúfolt megálló előtti sorban, ameddig a türelme engedi, aztán ott nyit ajtót, ahol a busz áll; a késő busz kevesebbet vár"

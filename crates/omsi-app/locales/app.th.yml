@@ -3187,3 +3187,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "แสดงร่างกายคนขับใต้ตัวคุณในมุมมองคนขับ โดยซ่อนเฉพาะศีรษะ กระจกในห้องโดยสารจึงแสดงเขาแบบไม่มีศีรษะ"
 "Wave to other drivers": "โบกมือให้คนขับคนอื่น"
 "Timetable buses ahead of time never wait on their way": "รถเมล์ตามตารางที่มาก่อนเวลาจะไม่รอระหว่างทาง"
+"Bus drivers differ in how long they queue for a stop": "คนขับรถเมล์รอคิวเข้าป้ายนานไม่เท่ากัน"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "คนขับแต่ละคนรอคิวเข้าป้ายที่แออัดได้นานเท่าที่ความอดทนมี แล้วเปิดประตูตรงที่รถจอดอยู่ รถที่ล่าช้าจะรอน้อยกว่า"

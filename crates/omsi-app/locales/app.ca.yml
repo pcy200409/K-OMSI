@@ -4333,3 +4333,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Mostra el cos del conductor sota teu a la vista del conductor, només amb el cap amagat; el retrovisor interior el mostra llavors sense cap"
 "Wave to other drivers": "Saluda altres conductors"
 "Timetable buses ahead of time never wait on their way": "Els autobusos d'horari avançats no esperen mai pel camí"
+"Bus drivers differ in how long they queue for a stop": "Els conductors d'autobús esperen més o menys a la cua d'una parada"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Cada conductor espera a la cua d'una parada plena el que li duri la paciència i després obre les portes on és l'autobús; un autobús amb retard espera menys"

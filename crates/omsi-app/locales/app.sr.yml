@@ -4638,3 +4638,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Приказује тело возача испод вас у погледу возача, скривена је само глава; унутрашње огледало га тада приказује без главе"
 "Wave to other drivers": "Махни другим возачима"
 "Timetable buses ahead of time never wait on their way": "Аутобуси по реду вожње који иду пре времена никад не чекају успут"
+"Bus drivers differ in how long they queue for a stop": "Возачи аутобуса различито дуго чекају у реду за стајалиште"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Сваки возач чека у реду за препуно стајалиште колико му трпљење дозвољава, а онда отвара врата где аутобус стоји; аутобус који касни чека краће"

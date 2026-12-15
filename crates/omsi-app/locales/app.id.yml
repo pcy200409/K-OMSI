@@ -3187,3 +3187,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Menampilkan tubuh pengemudi di bawah Anda pada tampilan pengemudi, hanya kepala yang disembunyikan; cermin dalam lalu menampilkannya tanpa kepala"
 "Wave to other drivers": "Lambaikan tangan ke pengemudi lain"
 "Timetable buses ahead of time never wait on their way": "Bus jadwal yang terlalu cepat tidak pernah menunggu di jalan"
+"Bus drivers differ in how long they queue for a stop": "Sopir bus menunggu dalam antrean halte dengan lama yang berbeda"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Setiap sopir menunggu dalam antrean halte yang ramai selama kesabarannya, lalu membuka pintu di tempat bus berhenti; bus yang terlambat menunggu lebih singkat"

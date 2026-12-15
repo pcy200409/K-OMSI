@@ -3477,3 +3477,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Жүргізуші көрінісінде астыңызда жүргізушінің денесін көрсетеді, тек басы жасырылады; ішкі айна оны бассыз көрсетеді"
 "Wave to other drivers": "Басқа жүргізушілерге қол бұлғау"
 "Timetable buses ahead of time never wait on their way": "Кестеден озып кеткен автобустар жолда ешқашан күтпейді"
+"Bus drivers differ in how long they queue for a stop": "Автобус жүргізушілері аялдамаға кезекте әртүрлі күтеді"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Әр жүргізуші толы аялдамаға кезекте шыдамы жеткенше күтеді, содан кейін автобус тұрған жерде есікті ашады; кешігіп келе жатқан автобус азырақ күтеді"

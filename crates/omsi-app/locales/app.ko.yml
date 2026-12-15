@@ -4267,3 +4267,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "운전자 시점에서 아래에 운전자 몸을 보여 주고 머리만 숨깁니다. 이때 실내 거울에는 머리 없는 모습이 비칩니다"
 "Wave to other drivers": "다른 기사에게 손 흔들기"
 "Timetable buses ahead of time never wait on their way": "시간표보다 빠른 버스는 도중에 절대 기다리지 않음"
+"Bus drivers differ in how long they queue for a stop": "버스 기사마다 정류장 대기 줄에서 기다리는 시간이 다름"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "기사마다 붐비는 정류장 대기 줄에서 참을 수 있는 만큼 기다린 뒤 버스가 서 있는 곳에서 문을 엽니다. 늦은 버스는 덜 기다립니다"

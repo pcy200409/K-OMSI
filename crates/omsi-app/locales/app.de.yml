@@ -4660,3 +4660,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Zeigt in der Fahrersicht den Körper des Fahrers unter dir, nur der Kopf ist ausgeblendet; der Innenspiegel zeigt ihn dann ohne Kopf"
 "Wave to other drivers": "Andere Fahrer grüßen"
 "Timetable buses ahead of time never wait on their way": "Fahrplanbusse mit Vorsprung warten unterwegs nie"
+"Bus drivers differ in how long they queue for a stop": "Busfahrer warten unterschiedlich lange in der Haltestellenschlange"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Jeder Fahrer wartet in der Schlange vor einer vollen Haltestelle so lange, wie seine Geduld reicht, und öffnet dann die Türen, wo der Bus steht; ein verspäteter Bus wartet kürzer"

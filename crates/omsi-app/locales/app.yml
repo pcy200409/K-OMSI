@@ -9495,3 +9495,7 @@ _version: 2
   en: "Wave to other drivers"
 "Timetable buses ahead of time never wait on their way":
   en: "Timetable buses ahead of time never wait on their way"
+"Bus drivers differ in how long they queue for a stop":
+  en: "Bus drivers differ in how long they queue for a stop"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less":
+  en: "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less"

@@ -3871,3 +3871,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "在驾驶视角中显示你下方的司机身体，只隐藏头部；此时车内后视镜会看到没有头的司机"
 "Wave to other drivers": "向其他司机挥手"
 "Timetable buses ahead of time never wait on their way": "提前的时刻表公交沿途从不等候"
+"Bus drivers differ in how long they queue for a stop": "公交司机在站前排队时等待的时间各不相同"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "每位司机在拥挤的车站前排队，等到失去耐心为止，然后在车停的地方开门；晚点的车等得更短"

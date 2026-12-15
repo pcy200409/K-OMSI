@@ -4640,3 +4640,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Mostra o corpo do motorista por baixo de si na vista do motorista, só com a cabeça escondida; o espelho interior mostra-o então sem cabeça"
 "Wave to other drivers": "Acenar a outros motoristas"
 "Timetable buses ahead of time never wait on their way": "Autocarros do horário adiantados nunca esperam pelo caminho"
+"Bus drivers differ in how long they queue for a stop": "Os motoristas de autocarro esperam tempos diferentes na fila da paragem"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Cada motorista espera na fila de uma paragem cheia o que a paciência lhe permitir e depois abre as portas onde o autocarro está; um autocarro atrasado espera menos"

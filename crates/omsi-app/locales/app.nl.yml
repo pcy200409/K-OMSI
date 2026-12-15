@@ -3851,3 +3851,5 @@
 "Shows the driver's body below you in the driver's view, only the head hidden; the interior mirror then shows him without his head": "Toont in het bestuurderszicht het lichaam van de bestuurder onder je, alleen het hoofd verborgen; de binnenspiegel toont hem dan zonder hoofd"
 "Wave to other drivers": "Zwaai naar andere chauffeurs"
 "Timetable buses ahead of time never wait on their way": "Dienstregelingsbussen die te vroeg zijn wachten onderweg nooit"
+"Bus drivers differ in how long they queue for a stop": "Buschauffeurs wachten verschillend lang in de rij voor een halte"
+"Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Elke chauffeur wacht in de rij voor een drukke halte zo lang als zijn geduld toelaat en opent dan de deuren waar de bus staat; een vertraagde bus wacht korter"
