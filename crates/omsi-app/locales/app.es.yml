@@ -4630,3 +4630,5 @@
 "Enhanced Very High": "Mejorado: muy alto"
 "Validators reject a valid ticket": "Las validadoras rechazan un billete válido"
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "La probabilidad de que un pasajero tenga que volver a validar un billete válido; un segundo rechazo es más raro, y entonces se lo enseña al conductor"
+"Ticket inspectors boarded.": "Han subido revisores de billetes."
+"Ticket inspectors boarded. A passenger was asked to leave.": "Han subido revisores de billetes. Se ha pedido a un pasajero que baje."

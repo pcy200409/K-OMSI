@@ -3179,3 +3179,5 @@
 "Enhanced Very High": "ปรับปรุง: สูงมาก"
 "Validators reject a valid ticket": "เครื่องตรวจตั๋วปฏิเสธตั๋วที่ใช้ได้"
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "โอกาสที่ผู้โดยสารต้องสแกนตั๋วที่ใช้ได้อีกครั้ง การปฏิเสธครั้งที่สองเกิดน้อยกว่า แล้วเขาจะแสดงตั๋วให้คนขับดู"
+"Ticket inspectors boarded.": "เจ้าหน้าที่ตรวจตั๋วขึ้นรถแล้ว"
+"Ticket inspectors boarded. A passenger was asked to leave.": "เจ้าหน้าที่ตรวจตั๋วขึ้นรถแล้ว ผู้โดยสารคนหนึ่งถูกขอให้ลงจากรถ"

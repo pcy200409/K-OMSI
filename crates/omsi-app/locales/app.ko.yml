@@ -4259,3 +4259,5 @@
 "Enhanced Very High": "향상(초고사양)"
 "Validators reject a valid ticket": "단말기가 유효한 표를 거부함"
 "The chance that a passenger has to scan a valid ticket again; a second rejection is rarer, and then they show it to the driver": "승객이 유효한 표를 다시 찍어야 할 확률. 두 번째 거부는 더 드물며, 그때는 운전자에게 보여 줍니다"
+"Ticket inspectors boarded.": "검표원이 탑승했습니다."
+"Ticket inspectors boarded. A passenger was asked to leave.": "검표원이 탑승했습니다. 승객 한 명이 하차를 요청받았습니다."
