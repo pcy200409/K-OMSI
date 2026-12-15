@@ -215,6 +215,7 @@ const driving = {
         { type: 'slider', key: 'pedal_brake', label: 'Brake pedal strength', min: 0.5, max: 2, step: 0.05, def: 1, format: pedal, store: r2 },
         { type: 'toggle', key: 'momentary_gears', label: 'H-pattern shifter: return to neutral when the gear is released' },
         { type: 'toggle', key: 'arrows_switch_cams', label: 'Arrow keys switch the cameras with a wheel too (no glance)' },
+        { type: 'toggle', key: 'arrow_look_stays', label: 'The arrows\' view stays', help: 'With a wheel and the arrows turning the head (Arrows switch the cameras off): the view stays where they leave it, as with the mouse, instead of coming back to the road', when: (s) => !s.arrows_switch_cams },
         { type: 'toggle', key: 'ctrl_background', label: 'Keep driving in the background' },
         { type: 'section', title: 'Gamepad' },
         { type: 'select', key: 'pad_type', label: 'Gamepad type', options: [['auto', 'Automatic'], ['xbox', 'Xbox'], ['ps4', 'PlayStation 4'], ['ps5', 'PlayStation 5']] },
@@ -401,6 +402,7 @@ const gameplay = {
         { type: 'section', title: 'Traffic' },
         { type: 'select', key: 'ai_unsched_factor', label: 'Random traffic', options: [['25', '25%'], ['50', '50%'], ['75', '75%'], ['100', '100%'], ['150', '150%'], ['200', '200%']] },
         { type: 'slider', key: 'ai_reaction', label: 'AI reaction time', min: 25, max: 200, step: 5, def: 100, format: offPct100, store: snap(5) },
+        { type: 'slider', key: 'ai_honk_factor', label: 'AI horn patience', min: 25, max: 400, step: 5, def: 100, format: offPct100, store: snap(5), help: 'How long AI drivers wait before honking at a vehicle that just stands in front of them, and between later honks; 100% is the original timing' },
         { type: 'select', key: 'ai_max_scheduled', label: 'Timetable vehicles', options: [['0', 'All'], ['10', 'At most 10'], ['25', 'At most 25'], ['50', 'At most 50']] },
         { type: 'select', key: 'ai_max_parked', label: 'Parked cars', options: [['-1', 'None'], ['0', 'Every space'], ['35', 'At most 35'], ['100', 'At most 100'], ['250', 'At most 250']] },
         // (OMSI's AIMaxHumans, #2087)

@@ -4052,6 +4052,7 @@ dependencies = [
  "omsi-weather",
  "serde",
  "serde_json",
+ "sha2",
  "url",
 ]
 

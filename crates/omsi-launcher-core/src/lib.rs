@@ -247,6 +247,12 @@ pub fn omsi_options(root: &Path) -> Option<OmsiOptions> {
     if let Some(d) = o.str("sound_doppler") {
         v["doppler"] = json!(!d.trim().eq_ignore_ascii_case("off"));
     }
+    // (Omsi.exe sets 100 before it reads the file, 0x82f4b4, and `StrToInt`s the line)
+    v["sound_maxcount"] = json!(
+        o.str("sound_maxcount")
+            .and_then(|x| x.trim().parse::<i64>().ok())
+            .unwrap_or(100)
+    );
     if let Some(l) = o.str("language").filter(|l| !l.trim().is_empty()) {
         v["language"] = json!(language_code(l));
     }
@@ -3581,11 +3587,13 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
         ("maintenance", json!(0)),
         ("ai_unsched_factor", json!(100)),
         ("ai_reaction", json!(100)),
+        ("ai_honk_factor", json!(100)),
         ("standing_chance", json!(5)),
         ("ai_max_scheduled", json!(0)),
         ("ai_max_parked", json!(0)),
         ("ai_max_humans", json!(200)),
         ("parked_buses_drawn", json!(-1)),
+        ("sound_maxcount", json!(200)),
         ("use_real_time", json!(false)),
         ("use_real_date", json!(false)),
         ("use_real_year", json!(false)),
@@ -3618,6 +3626,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
         ("time_speed", json!("1")),
         ("time_sync", json!(false)),
         ("metar_sync", json!(false)),
+        ("metar_sun_sync", json!(false)),
         ("metar_station", json!("")),
         ("machine_translation", json!(false)),
         ("shadow_casters", json!("all")),
@@ -3705,6 +3714,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     v["pad_deadzone"] = json!(0.08);
     v["pad_type"] = json!("auto");
     v["pad_buttons"] = json!(true);
+    v["arrow_look_stays"] = json!(false);
     v["arrows_switch_cams"] = json!(true);
     v["steer_look_response"] = json!(0.25);
     v["head_idle"] = json!(0.0);
@@ -3893,6 +3903,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
                 ))
             }
             "max_fps" => v[&k] = json!(val.parse::<f64>().map(|x| x as i64).unwrap_or(0)),
+            "sound_maxcount" => v[&k] = json!(val.trim().parse::<i64>().unwrap_or(200)),
             "max_obj_dist" => {
                 v[&k] = if val.eq_ignore_ascii_case("auto") {
                     json!("auto")
@@ -3941,8 +3952,8 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             | "driver_like_omsi"
             | "alt_view"
             | "precision_zoom" => v[&k] = json!(b(val)),
-            "maintenance" | "ai_unsched_factor" | "ai_reaction" | "ai_max_scheduled"
-            | "standing_chance" => {
+            "maintenance" | "ai_unsched_factor" | "ai_reaction" | "ai_honk_factor"
+            | "ai_max_scheduled" | "standing_chance" => {
                 v[&k] = json!(
                     val.trim_end_matches('%')
                         .parse::<f64>()
@@ -4184,6 +4195,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             | "pad_steer_linear"
             | "pad_buttons"
             | "arrows_switch_cams"
+            | "arrow_look_stays"
             | "steer_look"
             | "head_tracking"
             | "head_tracking_invert_yaw"
@@ -4393,6 +4405,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             | "get_up"
             | "time_sync"
             | "metar_sync"
+            | "metar_sun_sync"
             | "ui_scale_window"
             | "notes"
             | "notes_driving"
@@ -4762,10 +4775,11 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
     // OMSI's own options (options.cfg): maintenance ([wear_lifespan]), the AI counts and
     // the share of random traffic, the real clock and calendar, collisions, head movement
     let text = format!(
-        "{text}maintenance={}\nai_unsched_factor={}\nai_reaction={}\nai_max_scheduled={}\nai_max_parked={}\nai_max_humans={}\nparked_buses_drawn={}\nuse_real_time={}\nuse_real_date={}\nuse_real_year={}\ncollision_vehicles={}\ncollision_objects={}\ncollision_pedestrians={}\nrealistic_road_physics={}\nhead_movement={}\ndriverview_smooth={}\nhands_in_cab={}\ndriver_like_omsi={}\nalt_view={}\nprecision_zoom={}\n",
+        "{text}maintenance={}\nai_unsched_factor={}\nai_reaction={}\nai_honk_factor={}\nai_max_scheduled={}\nai_max_parked={}\nai_max_humans={}\nparked_buses_drawn={}\nuse_real_time={}\nuse_real_date={}\nuse_real_year={}\ncollision_vehicles={}\ncollision_objects={}\ncollision_pedestrians={}\nrealistic_road_physics={}\nhead_movement={}\ndriverview_smooth={}\nhands_in_cab={}\ndriver_like_omsi={}\nalt_view={}\nprecision_zoom={}\n",
         n("maintenance", 0).clamp(0, 4),
         n("ai_unsched_factor", 100).clamp(0, 300),
         n("ai_reaction", 100).clamp(25, 200),
+        n("ai_honk_factor", 100).clamp(25, 400),
         n("ai_max_scheduled", 0).max(0),
         n("ai_max_parked", 0).max(-1),
         n("ai_max_humans", 200).max(1),
@@ -5006,6 +5020,10 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         "arrows_switch_cams={}\n",
         b("arrows_switch_cams", true)
     ));
+    text.push_str(&format!(
+        "arrow_look_stays={}\n",
+        b("arrow_look_stays", false)
+    ));
     text.push_str(&format!("disable_plugins={}\n", b("disable_plugins", true)));
     // voice chat (the game clamps again when it reads them)
     {
@@ -5216,6 +5234,8 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         b("mirror_particles", false)
     ));
     text.push_str(&format!("mirror_hud={}\n", n("mirror_hud", 0).clamp(0, 7)));
+    // OMSI's [sound_maxcount] (options.cfg; 200 in the one it comes with)
+    text.push_str(&format!("sound_maxcount={}\n", n("sound_maxcount", 200)));
     text.push_str(&format!(
         "standing_chance={}\n",
         n("standing_chance", 5).clamp(0, 100)

@@ -405,12 +405,7 @@ impl RigidWheel {
 /// The static load on each wheel of each axle (N): the weight shared so that the axle loads
 /// balance the centre of gravity (a least-squares split when there are more than two axles).
 pub fn wheel_rest_loads(def: &Vehicle) -> Vec<f32> {
-    let mass = if def.mass < 100.0 {
-        def.mass * 1000.0
-    } else {
-        def.mass
-    }
-    .max(500.0);
+    let mass = def.mass_kg().max(500.0);
     let cog_y = def.cog.map(|c| c[1]).unwrap_or(0.0);
     let g = 9.81;
     let n = (def.axles.len() * 2).max(1) as f32;
@@ -509,6 +504,28 @@ pub struct CoupledPart {
     pub joint_load: f32,
 }
 
+/// Optional per-vehicle rear tag-axle steering override. None keeps the OMSI behavior.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TagAxleSteering {
+    /// Zero-based axle index (0 is the front axle).
+    pub axle: usize,
+    /// Multiplier of the normal geometric steering curvature.
+    pub multiplier: f32,
+    /// Fade begins at this absolute vehicle speed (km/h).
+    pub fade_start_kmh: f32,
+    /// Tag steering reaches zero at this speed (km/h).
+    pub fade_end_kmh: f32,
+}
+
+impl TagAxleSteering {
+    pub fn multiplier_at(self, speed_kmh: f32) -> f32 {
+        let start = self.fade_start_kmh.max(0.0);
+        let end = self.fade_end_kmh.max(start + 1.0);
+        let fade = ((end - speed_kmh.abs()) / (end - start)).clamp(0.0, 1.0);
+        self.multiplier.clamp(0.0, 2.0) * fade
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct RigidBody {
     pub mass: f32,
@@ -525,6 +542,8 @@ pub struct RigidBody {
     pub wheels: Vec<RigidWheel>,
     /// Axle index of each wheel (two per axle, left then right).
     pub wheel_axle: Vec<usize>,
+    /// Runtime steering override for one axle; absent by default.
+    pub tag_axle_steering: Option<TagAxleSteering>,
     pub steer_deg: f32,
     /// The curvature the steering asks for this step (1/m, positive to the right).
     pub kappa: f32,
@@ -576,7 +595,8 @@ pub struct RigidBody {
     pub road_s: f64,
     /// The road model of the "Realistic road physics" setting: slip-angle tyres, grip and
     /// roughness by surface, wind. Off, the body is OMSI 2's (follows its wheels until the grip
-    /// is passed, one grip, no unevenness, its old air drag).
+    /// is passed, one grip, no unevenness, no air drag of its own: the vehicle scripts add it to
+    /// their brake force, as in Omsi.exe).
     pub realistic: bool,
 }
 

@@ -1617,48 +1617,7 @@ fn the_weather_changes_the_drag_the_scripts_give() {
     );
 }
 
-/// The OMSI 2 model (the setting off) is as it was: a bus follows its wheels at any speed
-/// short of the grip, asphalt is smooth, and the old drag (the mass-guessed area) acts.
-#[test]
-fn without_the_setting_the_body_is_omsi_s() {
-    let mut rb = RigidBody::from_definition(&bus(), &[]);
-    assert!(!rb.realistic, "off by default");
-    rb.place(DVec3::ZERO, 0.0);
-    for w in rb.wheels.iter_mut() {
-        w.surface = 2;
-    }
-    let g = road(1e9, 0.0);
-    run(&mut rb, 2.0, 0.0, 0.0, &g);
-    assert!(
-        rb.wheels
-            .iter()
-            .all(|w| w.rough == 0.0 && w.mu_scale == 1.0),
-        "no road unevenness or surface grip"
-    );
-    rb.wind = Vec3::new(-25.0, 0.0, 0.0);
-    let before = rb.velocity;
-    run(&mut rb, 1.0, 0.0, 0.0, &g);
-    assert!((rb.velocity - before).length() < 0.05, "no wind");
-    // a bend follows the wheels at 50 km/h, instantly
-    let mut rb = RigidBody::from_definition(&bus(), &[]);
-    rb.place(DVec3::ZERO, 0.0);
-    run(&mut rb, 2.0, 0.0, 0.0, &g);
-    rb.velocity = rb.orientation.mul_vec3(Vec3::Y) * 13.9;
-    for w in rb.wheels.iter_mut() {
-        w.spin = 13.9 / w.radius;
-    }
-    let radius = rb.wheels.iter().find(|w| w.driven).unwrap().radius;
-    let mut yaw = 0.0;
-    for i in 0..480 {
-        let torque = ((13.9 - rb.forward_speed()) * rb.mass * 2.0 + rb.rolling_resistance) * radius;
-        rb.step(1.0 / 60.0, torque, &[0.0; 4], 0.15, &g);
-        if i >= 420 {
-            yaw += rb.omega.z.abs() / 60.0;
-        }
-    }
-    let ratio = yaw / (rb.forward_speed() * 0.15 * rb.inv_min_turn_radius);
-    assert!((ratio - 1.0).abs() < 0.03, "{ratio}");
-}
+mod resistance;
 
 mod anchor;
 mod standing;
@@ -2024,4 +1983,41 @@ fn a_towed_part_rolling_free_through_a_bend_gains_no_speed() {
             rb.velocity.length()
         );
     }
+}
+
+#[test]
+fn tag_axle_override_changes_only_selected_axle() {
+    let mut def = bus();
+    let mut tag = def.axles[1].clone();
+    tag.long = -4.22;
+    tag.driven = false;
+    def.axles.push(tag);
+    let mut rb = RigidBody::from_definition(&def, &[]);
+    rb.set_tag_axle_steering(Some(TagAxleSteering {
+        axle: 2, multiplier: 1.5, fade_start_kmh: 15.0, fade_end_kmh: 40.0,
+    }));
+    rb.steer_axles(0.5);
+    let (front, middle, rear) = (rb.wheels[0].steer, rb.wheels[2].steer, rb.wheels[4].steer);
+    assert!(front > 0.0);
+    assert!(middle.abs() < 0.01);
+    assert!(rear < 0.0);
+    let expected_rear = ((def.axles[2].long - rb.rot_pnt_long) * rb.kappa * 1.5
+        / (1.0 - rb.wheels[4].attach.x * rb.kappa * 1.5)).atan();
+    assert!((rear - expected_rear).abs() < 0.001);
+    rb.velocity = Vec3::Y * (45.0 / 3.6);
+    rb.steer_axles(0.5);
+    assert!(rb.wheels[4].steer.abs() < 1e-5);
+    assert!((rb.wheels[0].steer - front).abs() < 1e-5);
+    rb.set_tag_axle_steering(None);
+    rb.steer_axles(0.5);
+    assert!(rb.wheels[4].steer < -0.001);
+}
+
+#[test]
+fn tag_steering_profile_fades_at_speed() {
+    let p = TagAxleSteering { axle: 2, multiplier: 1.5, fade_start_kmh: 15.0, fade_end_kmh: 40.0 };
+    assert_eq!(p.multiplier_at(0.0), 1.5);
+    assert_eq!(p.multiplier_at(15.0), 1.5);
+    assert!((p.multiplier_at(27.5) - 0.75).abs() < 1e-5);
+    assert_eq!(p.multiplier_at(-40.0), 0.0);
 }

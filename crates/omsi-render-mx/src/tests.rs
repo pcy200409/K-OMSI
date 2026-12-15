@@ -2138,6 +2138,7 @@ mod long_road;
 mod more;
 mod night_coverage;
 mod prepass_reach;
+mod rebuild;
 mod snow_track_field;
 mod transparency;
 mod vanilla_lighting;

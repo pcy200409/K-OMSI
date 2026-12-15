@@ -129,9 +129,9 @@ pub struct VehicleHost {
     pub hof: Option<Arc<Hof>>,
     /// The map's ticket pack for `GetTicketName/Value`.
     pub tickets: Option<Arc<omsi_content::tickets::TicketPack>>,
-    /// Coins the driver handed out with `GiveChangeCoin` (currency coin index, the value the
-    /// cash desk's key names for it or 0), taken by the passenger system.
-    pub change_coins: Vec<(usize, f32)>,
+    /// Coins the driver handed out with `GiveChangeCoin` (the money system's coin index, as
+    /// the script gives it), taken by the passenger system.
+    pub change_coins: Vec<usize>,
     /// The script's `number` string variable (the fleet number): `NrSpecRandom` is
     /// specific to it.
     pub number_var: Option<u32>,
@@ -586,8 +586,10 @@ impl Host for VehicleHost {
 
     fn sound_trigger_file(&mut self, name: &str, file: &str) {
         // `" " (T.F.ev_nbs_on)` is how the MB_C2 gearbox script says "no sound" (every
-        // frame in neutral, 80 times a minute per bus at Ahlheim): nothing to play
-        if self.remote_sound_triggers || file.trim().is_empty() {
+        // frame in neutral, 80 times a minute per bus at Ahlheim): nothing to play. An empty
+        // name is not that: Omsi.exe (0x74f2e8) plays the entry's sound again with the file
+        // it has, see `SoundSet::play_file_trigger`.
+        if self.remote_sound_triggers || (!file.is_empty() && file.trim().is_empty()) {
             return;
         }
         self.record_network_sound(name, Some(file));
@@ -714,6 +716,18 @@ mod tests {
         h.sound_trigger_file("announcement", "stop.wav");
         assert!(h.fired_triggers.is_empty()); assert!(h.fired_file_triggers.is_empty());
         assert!(h.fired_trigger_vars.is_empty()); assert!(h.network_sound_triggers.is_empty());
+    }
+
+    /// `"" (T.F.x)` fires the entry again with the file it has (0x74f2e8); `" " (T.F.x)`
+    /// is no sound.
+    #[test]
+    fn an_empty_file_trigger_is_passed_on_and_a_blank_one_is_not() {
+        let mut h = VehicleHost::default();
+        h.sound_trigger_file("ann", "");
+        h.sound_trigger_file("ann", " ");
+        h.sound_trigger_file("ann", "  ");
+        assert_eq!(h.fired_file_triggers, vec![("ann".into(), String::new())]);
+        assert_eq!(h.file_triggers_fired, 1);
     }
 
     #[test]

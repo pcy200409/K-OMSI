@@ -193,17 +193,34 @@ pub(crate) fn world_lamps(
     }
 }
 
-/// How many people the map wants about at this time of day (`time`, seconds), with the
-/// passengers setting (OMSI's `AIPassFactor`, in per cent), and how late the player's duty
-/// runs (the passengers waiting at its stops grow impatient).
+/// Today for the traffic (#2206): a public holiday (it drives as on a Sunday, day 8 of
+/// `extended_trafficdens.txt`) and school holidays, from the map's `Holidays.txt`.
+pub(crate) fn traffic_day(t: &mut traffic::Traffic, world: &World, clock: &omsi_sim::SimClock) {
+    let k = world.day_kind(clock);
+    t.holidays = (k.holiday, k.school_holiday);
+}
+
+/// How many people the map wants about at this time of day, with the passengers setting
+/// (OMSI's `AIPassFactor`, in per cent), and how late the player's duty runs (the
+/// passengers waiting at its stops grow impatient). A map's `extended_trafficdens.txt`
+/// (#2206) may give the passengers a curve by day of the week and holidays.
 pub(crate) fn humans_by_hour(
     h: &mut humans::Humans,
     world: &World,
-    time: f64,
+    clock: &omsi_sim::SimClock,
     pax_density: f32,
     duty: Option<&schedule::PlayerDuty>,
 ) {
-    h.density = world.global.passenger_density((time / 3600.0) as f32) * pax_density;
+    let time = clock.time;
+    let hour = (time / 3600.0) as f32;
+    let extended = world.extended_density().and_then(|e| {
+        let pax = e.passenger.as_ref()?;
+        let k = world.day_kind(clock);
+        let day = omsi_map::extended_dens::day_number(clock.weekday(), k.holiday);
+        pax.density(day, k.school_holiday, hour)
+    });
+    let by_hour = extended.unwrap_or_else(|| world.global.passenger_density(hour));
+    h.density = by_hour * pax_density;
     h.time_of_day = time;
     h.delay = duty.map(|d| d.delay(time)).unwrap_or(0.0);
 }
@@ -440,7 +457,7 @@ pub(crate) fn duty_step(
     learn_loaded: bool,
     plugin_events: Option<&mut Vec<omsi_plugin::GameEvent>>,
     announce: bool,
-) {
+) -> Option<String> {
     if let Some(stop) = p.html_next_stop.take() {
         if d.skip_to(stop) {
             let (trip, k) = d.trip_for_ibis();
@@ -454,11 +471,30 @@ pub(crate) fn duty_step(
     let served = d.update(&mut p.vehicle, time);
     // (the depot file's second recording of each stop, for the maps that keep two: a stock
     // IBIS steps on by itself only when a stop is left - see `auto_announce`)
+    let mut note = None;
     if announce {
         // (seconds of play, not the time of day: a night line runs past midnight, and a
         // clock that wraps would hold every press back until the same time the next day)
         let run = game_clock.unwrap_or(&p.vehicle.host.clock).run_time;
         p.announce.step(d, &mut p.vehicle, run);
+        // (#3281) where the game cannot announce, it says so once a trip rather than leaving the
+        // player to guess
+        if let Some(reason) = p.announce.take_note() {
+            use omsi_sim::timetable_run::announce::QuietReason;
+            let text = match reason {
+                QuietReason::SingleRecordingHof => {
+                    "Automatic announcements: this route's HOF keeps one recording per stop, so there is nothing to press for."
+                }
+                QuietReason::NoIbisKey => {
+                    "Automatic announcements: this bus has no IBIS \"next stop\" key, so its announcements stay its own."
+                }
+                QuietReason::NoBusstopCounter => {
+                    "Automatic announcements: this bus has no IBIS stop counter, so its announcements stay its own."
+                }
+                QuietReason::Off => "Automatic announcements are off.",
+            };
+            note = Some(omsi_ui::tr(text).into_owned());
+        }
     }
     // (also one ended between frames: the last stop skipped from the menu; a trip reopened
     // by a page counts from its start again, and its next end is told too)
@@ -531,6 +567,7 @@ pub(crate) fn duty_step(
     if let Err(e) = crate::schedule_paper::update_vehicle(&mut p.vehicle, d, &mut fonts) {
         log::warn!("driver timetable paper: {e:#}");
     }
+    note
 }
 
 /// The tyres' spray (see `puddles`): what every vehicle's tyres throw up from the water on

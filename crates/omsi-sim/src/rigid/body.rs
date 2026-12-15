@@ -11,12 +11,7 @@ impl RigidBody {
     /// `hub_heights[a]`: unloaded hub height of axle `a` above the model origin; the tyre
     /// radius when the model does not say (see `VehicleType::wheel_geometry`).
     pub fn from_definition(def: &Vehicle, hub_heights: &[Option<f32>]) -> RigidBody {
-        let mass = if def.mass < 100.0 {
-            def.mass * 1000.0
-        } else {
-            def.mass
-        }
-        .max(500.0);
+        let mass = def.mass_kg().max(500.0);
         let moi = def.moment_of_inertia;
         let scale = if moi[0] < 5000.0 { 1000.0 } else { 1.0 };
         // `[momentofintertia]` goes to ODE as I11, I22, I33 of Omsi.exe's y-up body frame
@@ -152,6 +147,7 @@ impl RigidBody {
             omega: Vec3::ZERO,
             wheels,
             wheel_axle,
+            tag_axle_steering: None,
             steer_deg: 0.0,
             kappa: 0.0,
             max_steer_deg,
@@ -159,11 +155,11 @@ impl RigidBody {
             inv_min_turn_radius,
             body_freq,
             holding: true,
-            rolling_resistance: if def.rolling_resistance > 0.0 {
-                def.rolling_resistance
-            } else {
-                0.008 * mass * 9.81
-            },
+            // `[rollwiderstand]` as the file gives it, nothing without one: Omsi.exe's
+            // LoadFromFile (0x7cb3f4) leaves it at 0 unless the file sets it, and its
+            // physics (0x7e2574) shares just that over the wheels with the brake force (the
+            // simple model and the coupled parts here read it the same way)
+            rolling_resistance: def.rolling_resistance.max(0.0),
             accel_body: Vec3::ZERO,
             friction: 0.85,
             wheel_impacts: Vec::new(),
@@ -238,9 +234,28 @@ impl RigidBody {
         let Some(w) = self.wheels.get(i) else {
             return 0.0;
         };
-        ((w.attach.y - self.rot_pnt_long) * self.kappa)
+        let curvature = self.kappa * self.tag_steering_multiplier(i);
+        ((w.attach.y - self.rot_pnt_long) * curvature)
             .atan()
             .clamp(-1.05, 1.05)
+    }
+
+    /// The selected axle uses independently scaled curvature; all other axles are unchanged.
+    fn tag_steering_multiplier(&self, wheel: usize) -> f32 {
+        let Some(profile) = self.tag_axle_steering else {
+            return 1.0;
+        };
+        if self.wheel_axle.get(wheel).copied() == Some(profile.axle) {
+            profile.multiplier_at(self.forward_speed() * 3.6)
+        } else {
+            1.0
+        }
+    }
+
+    /// Install a validated runtime override. This affects this vehicle only.
+    pub fn set_tag_axle_steering(&mut self, profile: Option<TagAxleSteering>) {
+        let axles = self.wheel_axle.iter().copied().max().map_or(0, |n| n + 1);
+        self.tag_axle_steering = profile.filter(|p| p.axle > 0 && p.axle < axles);
     }
 
     /// Forward speed (m/s) in the body frame.
@@ -814,8 +829,8 @@ impl RigidBody {
     }
 
     /// What the air does to the body this substep (world force, body-frame torque) and where the
-    /// tyres stand on the road's unevenness and its surfaces (see `realism`). Without it a bus
-    /// rolling downhill without its brakes ran on to any speed, and no gale ever moved one.
+    /// tyres stand on the road's unevenness and its surfaces (see `realism`). The air acts only
+    /// in the realistic model; OMSI 2's leaves it to the vehicle's scripts.
     fn air_and_road(&mut self, rot: Quat, h: f32) -> (Vec3, Vec3) {
         let inv = rot.inverse();
         let (mut force, torque) = if self.realistic {
@@ -830,9 +845,12 @@ impl RigidBody {
             );
             (rot.mul_vec3(f), t)
         } else {
-            let v = self.velocity;
-            let area = (self.mass / 2200.0).clamp(2.0, 8.5);
-            (-v * v.length() * (0.5 * 1.2 * 0.6 * area), Vec3::ZERO)
+            // OMSI 2's own body has no air drag at all: the force Omsi.exe sums into the
+            // body's speed (0x7e2574: gravity from 0x7af69c, then the tyres, the drive and the
+            // brakes, speed += frame x force / mass) holds no term in the speed's square. The
+            // drag is the scripts' (bremse.osc above); a second one here slowed every bus by
+            // about 40 % more air than OMSI's.
+            (Vec3::ZERO, Vec3::ZERO)
         };
         // K-OMSI: standing flood water - the body pushes it aside, a bow wave's drag on the
         // front under the water (at most what stops the body within this substep)
@@ -887,7 +905,7 @@ impl RigidBody {
     }
 
     /// Point every axle at the centre of the turn the steering asks for.
-    fn steer_axles(&mut self, steer: f32) {
+    pub(super) fn steer_axles(&mut self, steer: f32) {
         // The steering sets the curvature the bus turns on (`steer` 1 = the full lock of
         // `[inv_min_turnradius]`) and every axle points at the centre of that turn on the
         // `[rot_pnt_long]` line, as OMSI does it. How fast the curvature may change is the
@@ -900,14 +918,19 @@ impl RigidBody {
             .iter()
             .map(|w| w.attach.y)
             .fold(f32::MIN, f32::max);
-        for w in self.wheels.iter_mut() {
+        let tag_multipliers: Vec<f32> = (0..self.wheels.len())
+            .map(|i| self.tag_steering_multiplier(i))
+            .collect();
+        for (i, w) in self.wheels.iter_mut().enumerate() {
             // each tyre square to the line from the centre of the turn to itself - the inner
             // one turned further than the outer (Ackermann). With both at the axle's angle the
             // tyres of an axle pulled against each other through the side constraint: the
             // scrub ate the drive, 60 % steering left a twentieth of the push and full lock
             // none ("the engine revs but the bus gets slower the more I steer")
-            let across = (1.0 - w.attach.x * kappa).max(0.2);
-            w.steer = ((w.attach.y - self.rot_pnt_long) * kappa / across)
+            // The explicitly selected axle can countersteer independently.
+            let wheel_kappa = kappa * tag_multipliers[i];
+            let across = (1.0 - w.attach.x * wheel_kappa).max(0.2);
+            w.steer = ((w.attach.y - self.rot_pnt_long) * wheel_kappa / across)
                 .atan()
                 .clamp(-1.05, 1.05);
             w.steered = w.steer != 0.0;
