@@ -17,6 +17,7 @@ pub mod fixed_step;
 pub mod horn;
 pub mod density;
 pub mod dormant;
+pub mod double_park;
 pub mod emergency;
 pub mod junctions;
 pub mod lateral;
@@ -300,9 +301,15 @@ pub struct TrafficSim {
     pub player_signalling: f32,
     pub player_beam_on: f32,
     pub player_waved: f32,
+    /// How often cars stop in the road with their hazards on (0 never, 1 the most;
+    /// `double_park`).
+    pub double_parking: f32,
     /// The horns of the buses people drive, one stream for whoever answers them (the people
-    /// waiting at stops, the double-parked cars; fed by the app each step).
+    /// waiting at stops, the double-parked cars; fed by the app each step), the last press
+    /// the cars have heard, and the presses this step's cars hear (`fixed_step`).
     pub horns: crate::horn_events::HornEvents,
+    pub horn_heard: u64,
+    pub honks_now: Vec<crate::horn_events::HornPress>,
     /// The player's vehicle and the LAN players' as the junctions see them (`way_user_on`),
     /// as of this tick.
     pub way_users: Vec<WayUser>,

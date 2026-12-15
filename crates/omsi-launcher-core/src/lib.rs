@@ -3660,6 +3660,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     // nor at those: an early bus waits only at its layover and its last stop (#4557)
     v["ai_never_wait_early"] = json!(false);
     v["ai_queue_styles"] = json!(false); // drivers' own patience at a full stop (#4680)
+    v["ai_double_parking"] = json!(0.0); // cars stopping with their hazards on (#2372)
     v["ibis_auto_stop"] = json!(false);
     v["pax_bad_driving"] = json!(true);
     v["pax_late_tolerance_min"] = json!(5.0);
@@ -4592,6 +4593,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
                     .unwrap_or(def);
                 v[&k] = json!(x.clamp(0.0, max))
             }
+            "ai_double_parking" => v[&k] = json!(finite_in(val, 0.0, 100.0)),
             "head_tracking_source" => v[&k] = json!(head_tracking_source(val)),
             "tobii_edges" => v[&k] = json!(b(val)),
             "head_tracking_smoothing" | "head_tracking_dead_zone" => {
@@ -5393,9 +5395,10 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
     text.push_str(&format!("ibis_auto_stop={}\n", b("ibis_auto_stop", false)));
     text.push_str(&format!("pax_bad_driving={}\n", b("pax_bad_driving", true)));
     text.push_str(&format!(
-        "pax_late_tolerance_min={}\npax_stamp_reject_percent={}\n",
+        "pax_late_tolerance_min={}\npax_stamp_reject_percent={}\nai_double_parking={}\n",
         f("pax_late_tolerance_min", 5.0).clamp(0.0, 120.0),
-        f("pax_stamp_reject_percent", 0.0).clamp(0.0, 10.0)
+        f("pax_stamp_reject_percent", 0.0).clamp(0.0, 10.0),
+        f("ai_double_parking", 0.0).clamp(0.0, 100.0)
     ));
     text.push_str(&format!(
         "pax_free_drive={}\n",

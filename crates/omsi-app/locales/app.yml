@@ -9499,3 +9499,7 @@ _version: 2
   en: "Bus drivers differ in how long they queue for a stop"
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less":
   en: "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less"
+"Cars double-parked with their hazards on":
+  en: "Cars double-parked with their hazards on"
+"Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little":
+  en: "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little"
