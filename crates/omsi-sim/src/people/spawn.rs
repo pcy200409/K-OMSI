@@ -160,6 +160,7 @@ impl PeopleSim {
             stop_target_objects: None,
             dialog: None,
             duty: None,
+            ticket_inspection: Default::default(),
             stamped: Vec::new(),
             paper: Default::default(),
             pedestrians: 14,
