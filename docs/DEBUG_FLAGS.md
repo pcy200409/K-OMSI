@@ -384,6 +384,7 @@ effect. On Android, `openOMSI/env.txt` holds `NAME=value` lines that are set bef
 | `OMSI_TRACKIR_NATIVE` | text | on | use | input | 0 turns the native TrackIR interface off. |
 | `OMSI_TRAFFIC_ALL_GROUPS` | bool | off | use | app, app-mx | Let restricted AI groups (aircraft, depot fleets) drive everywhere. |
 | `OMSI_TYRE_SUSPENSION` | bool | off | once | sim | The old suspension with wheel mass, tyre and bump stops (A/B). |
+| `OMSI_VARIABLE_SEASONS` | bool | off | use | app, app-mx, weather | Let each plant change its seasonal texture on its own date in the 15 days before or after the map's [addseason] date, by date (the date's look still prevails). A season chosen with --season is unchanged. |
 
 ## Tuning
 
