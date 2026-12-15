@@ -296,6 +296,9 @@ pub struct TrafficSim {
     pub player_signalling: f32,
     pub player_beam_on: f32,
     pub player_waved: f32,
+    /// The horns of the buses people drive, one stream for whoever answers them (the people
+    /// waiting at stops, the double-parked cars; fed by the app each step).
+    pub horns: crate::horn_events::HornEvents,
     /// The player's vehicle and the LAN players' as the junctions see them (`way_user_on`),
     /// as of this tick.
     pub way_users: Vec<WayUser>,

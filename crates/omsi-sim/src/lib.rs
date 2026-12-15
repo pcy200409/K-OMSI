@@ -10,6 +10,7 @@ pub mod daylight;
 pub mod door_keys;
 pub mod flood;
 pub mod handover;
+pub mod horn_events;
 pub mod host;
 pub mod htmltex;
 pub mod ibis;
