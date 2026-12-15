@@ -24,11 +24,14 @@ use crate::collision::Obb;
 use glam::{DVec2, DVec3, Quat, Vec2, Vec3};
 use omsi_vehicle::Vehicle;
 
+mod anchor;
 mod body;
 pub mod realism;
-mod tyre;
+mod settle;
+mod stand;
 #[cfg(test)]
 mod tests;
+mod tyre;
 
 use tyre::{track_walls, tread_step, tyre_line};
 
@@ -235,6 +238,9 @@ pub struct RigidWheel {
     /// How far the contact patch lags behind the wheel across (m, positive to the right): the
     /// tyre's lateral deflection, which the slip-angle model turns into a side force.
     pub lat_defl: f32,
+    /// The point of the road a braked standing tyre's patch sticks to (world), if it does,
+    /// and the body's point that stood on it then (body frame, from the centre of gravity).
+    pub anchor: Option<(DVec3, Vec3)>,
 }
 
 fn sign(x: f32) -> f32 {
@@ -263,14 +269,26 @@ pub struct Strut {
 
 impl Default for Strut {
     fn default() -> Strut {
-        Strut { kind: omsi_vehicle::vehicle::SuspensionKind::Coil, friction: 0.0, progression: 0.0, level_time: 4.0, preload: 0.0 }
+        Strut {
+            kind: omsi_vehicle::vehicle::SuspensionKind::Coil,
+            friction: 0.0,
+            progression: 0.0,
+            level_time: 4.0,
+            preload: 0.0,
+        }
     }
 }
 
 impl Strut {
     pub fn from_block(s: Option<omsi_vehicle::vehicle::Suspension>) -> Strut {
         match s {
-            Some(s) => Strut { kind: s.kind, friction: s.friction, progression: s.progression, level_time: s.level_time, preload: 0.0 },
+            Some(s) => Strut {
+                kind: s.kind,
+                friction: s.friction,
+                progression: s.progression,
+                level_time: s.level_time,
+                preload: 0.0,
+            },
             None => Strut::default(),
         }
     }
@@ -327,7 +345,11 @@ impl RigidWheel {
             self.locked = false;
         }
         if !self.slipping {
-            let wanted = if c.v_long.abs() > STANDING { c.drive - c.brake * c.v_long.signum() } else { f_long_wanted };
+            let wanted = if c.v_long.abs() > STANDING {
+                c.drive - c.brake * c.v_long.signum()
+            } else {
+                f_long_wanted
+            };
             if wanted.abs() > mu_n * 1.02 && mu_n > 0.0 && !no_slip {
                 self.slipping = true;
                 self.locked = false;
@@ -348,7 +370,9 @@ impl RigidWheel {
             }
             if !self.locked {
                 let before = self.spin;
-                self.spin += h * self.inertia_inv * (c.drive - sign(self.spin) * c.brake - sign(slide_before) * mu_n);
+                self.spin += h
+                    * self.inertia_inv
+                    * (c.drive - sign(self.spin) * c.brake - sign(slide_before) * mu_n);
                 if before != 0.0 && sign(before) != sign(self.spin) && c.brake > 0.0 {
                     self.spin = 0.0;
                     self.locked = true;
@@ -357,7 +381,11 @@ impl RigidWheel {
             let slide_after = self.spin * r - c.v_long;
             // gripping again: the wheel's speed crossed the ground's (or both stand)
             // (a slide that only now begins - zero before - has crossed nothing)
-            if sign(slide_after) * sign(slide_before) < 0.0 || (c.v_long.abs() < STANDING && self.spin.abs() * r < STANDING && c.drive.abs() <= c.brake.max(mu_n)) {
+            if sign(slide_after) * sign(slide_before) < 0.0
+                || (c.v_long.abs() < STANDING
+                    && self.spin.abs() * r < STANDING
+                    && c.drive.abs() <= c.brake.max(mu_n))
+            {
                 self.slipping = false;
                 self.locked = false;
                 self.spin = ground;
@@ -377,7 +405,12 @@ impl RigidWheel {
 /// The static load on each wheel of each axle (N): the weight shared so that the axle loads
 /// balance the centre of gravity (a least-squares split when there are more than two axles).
 pub fn wheel_rest_loads(def: &Vehicle) -> Vec<f32> {
-    let mass = if def.mass < 100.0 { def.mass * 1000.0 } else { def.mass }.max(500.0);
+    let mass = if def.mass < 100.0 {
+        def.mass * 1000.0
+    } else {
+        def.mass
+    }
+    .max(500.0);
     let cog_y = def.cog.map(|c| c[1]).unwrap_or(0.0);
     let g = 9.81;
     let n = (def.axles.len() * 2).max(1) as f32;
@@ -391,7 +424,10 @@ pub fn wheel_rest_loads(def: &Vehicle) -> Vec<f32> {
     } else {
         (mass * g / n, 0.0)
     };
-    def.axles.iter().map(|x| (a + b * x.long).max(mass * g / n * 0.2)).collect()
+    def.axles
+        .iter()
+        .map(|x| (a + b * x.long).max(mass * g / n * 0.2))
+        .collect()
 }
 
 /// A wheel on the ground in one substep, before its tyre forces are settled.
@@ -405,6 +441,9 @@ struct Contact {
     drive: f32,
     /// What the brake (and the rolling resistance) can hold.
     brake: f32,
+    /// The brake is on (not only the rolling resistance): a standing tyre sticks to the road
+    /// (`anchor`), a standing body is held (`stand`).
+    braked: bool,
     grip: f32,
     /// Friction coefficient of this tyre on this road.
     mu: f32,
@@ -461,9 +500,10 @@ pub struct CoupledPart {
     pub driven_wheels: usize,
     pub radius: f32,
     pub driven_load: f32,
-    /// What its brakes and its rolling resistance hold (N), and the static load on all its
-    /// wheels (N).
+    /// What its brakes and its rolling resistance hold (N), of that its rolling resistance
+    /// alone (N), and the static load on all its wheels (N).
     pub brake: f32,
+    pub rolling: f32,
     pub load: f32,
     /// The weight it hangs on the coupling (N), pressing the body down there.
     pub joint_load: f32,
@@ -548,5 +588,6 @@ pub fn set_realistic_default(on: bool) {
 }
 
 pub fn realistic_default() -> bool {
-    REALISTIC.load(std::sync::atomic::Ordering::Relaxed) || omsi_cfg::flags::OMSI_REALISTIC_ROAD.is_set()
+    REALISTIC.load(std::sync::atomic::Ordering::Relaxed)
+        || omsi_cfg::flags::OMSI_REALISTIC_ROAD.is_set()
 }

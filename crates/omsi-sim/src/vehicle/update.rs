@@ -407,7 +407,8 @@ impl VehicleInstance {
         };
         // `steer_deg` is the front wheel angle of a bicycle model turning about the
         // `[rot_pnt_long]` line: every axle ahead of that line points at the common turning
-        // centre, and every wheel rolls as far as its own track through the bend is long
+        // centre. The wheels turn as the speed over their own axle's size, both sides alike
+        // and whatever the bend (Omsi.exe 0x7debb0, see `ai_wheel_rpm`)
         let (rot, wheelbase) = crate::ai_motion::rotation_point(&self.ty.def);
         let k = ai.steer_deg.to_radians().tan() / wheelbase;
         for ai_idx in 0..self.v_wheels.len() {
@@ -417,7 +418,6 @@ impl VehicleInstance {
                     continue;
                 };
                 let arm = ws.long - rot;
-                let across = 1.0 - ws.lat * k;
                 // (the axle's angle, the same for both sides, as Omsi.exe hands it to the
                 // scripts: see `RigidBody::axle_steer`)
                 let steer = if arm > 0.5 {
@@ -425,12 +425,10 @@ impl VehicleInstance {
                 } else {
                     0.0
                 };
-                let travel = (across * across + (arm * k) * (arm * k)).sqrt();
                 let r = ws.radius.max(0.05);
-                ws.rotation_deg =
-                    (ws.rotation_deg + (ds * travel / r).to_degrees()).rem_euclid(360.0);
-                ws.turned += ds * travel / r;
-                ws.rpm = ai.speed * travel / (std::f32::consts::TAU * r) * 60.0;
+                ws.rotation_deg = (ws.rotation_deg + (ds / r).to_degrees()).rem_euclid(360.0);
+                ws.turned += ds / r;
+                ws.rpm = ai_wheel_rpm(ai.speed, 2.0 * r);
                 let (rpm, suspension) = (ws.rpm, ws.suspension);
                 self.put_turn(w[0], ai_idx, si);
                 self.put(w[1], rpm);
@@ -440,15 +438,8 @@ impl VehicleInstance {
                 self.put(w[3], suspension);
             }
         }
-        let n_wheel = self
-            .physics
-            .wheels
-            .iter()
-            .find(|w| w[0].driven)
-            .or(self.physics.wheels.first())
-            .map(|w| w[0].rpm)
-            .unwrap_or(0.0);
-        self.put(self.v_n_wheel, n_wheel);
+        let first_diameter = self.ty.def.axles.first().map(|a| a.wheel_diameter);
+        self.put(self.v_n_wheel, ai_n_wheel(ai.speed, first_diameter));
         let a = self.physics.accel;
         self.physics.a_trans = a;
         self.put(self.v_accel[0], a.x);
@@ -778,6 +769,31 @@ impl OmsiFrames {
 /// The body-frame acceleration the scripts see as `A_Trans_*` (Omsi.exe 0x7d5124: the
 /// velocity's change over the frame, rotated into the body): `accel_body`, the specific force
 /// an accelerometer would read, less gravity's share in the body frame.
+/// `n_Wheel` (rpm) of a vehicle the AI moves along its path: Omsi.exe (0x7debb0) takes it
+/// straight from the speed, 60·v / (π·d) with `d` the first axle's wheel size, the rpm a
+/// wheel of that size turns at rolling straight ahead - whichever axle drives and however
+/// the vehicle steers; 0 for a vehicle without axles. (Omsi.exe turns it round for a car
+/// turned round in its train, +0x4e0, as its speed there is the head car's; `speed` here is
+/// already the vehicle's own, backwards negative.)
+pub(super) fn ai_n_wheel(speed: f32, first_diameter: Option<f32>) -> f32 {
+    match first_diameter {
+        Some(d) if d > 0.0 => ai_wheel_rpm(speed, d),
+        _ => 0.0,
+    }
+}
+
+/// A wheel's rpm (`Wheel_RotationSpeed_*`) on a vehicle the AI moves, or on a coupled part
+/// that follows one: Omsi.exe (0x7debb0) gives both wheels of every axle 2·v/d rad/s, `d`
+/// that axle's wheel size and `v` the vehicle's speed, and shows it as 60·ω/2π - the same
+/// on the inner and the outer wheel of a bend.
+pub(super) fn ai_wheel_rpm(speed: f32, diameter: f32) -> f32 {
+    if diameter > 0.0 {
+        60.0 * speed / (std::f32::consts::PI * diameter)
+    } else {
+        0.0
+    }
+}
+
 pub(super) fn scripts_acceleration(accel_body: Vec3, orientation: Quat) -> Vec3 {
     accel_body - orientation.inverse().mul_vec3(Vec3::new(0.0, 0.0, 9.81))
 }

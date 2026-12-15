@@ -32,6 +32,7 @@ pub mod storage;
 pub use graphics_profile_transfer::{export_graphics_profile, import_graphics_profile};
 pub use graphics_profiles::*;
 mod situations;
+mod whole_file;
 pub use situations::{
     SavedSituation, delete_situation, last_situation, rename_situation, saved_situations,
 };
@@ -301,7 +302,7 @@ pub fn omsi_options(root: &Path) -> Option<OmsiOptions> {
 }
 
 pub fn save_config(c: &Config) -> Result<()> {
-    std::fs::write(config_path(), serde_json::to_vec_pretty(c)?)?;
+    whole_file::write_whole(&config_path(), &serde_json::to_vec_pretty(c)?)?;
     // the folder is looked for again: a folder that was not a complete OMSI 2 when it was
     // first chosen (still being copied, a part missing) and is now stayed "not found" until
     // the launcher was restarted, however often it was chosen and saved again
@@ -783,6 +784,7 @@ fn inbox_entries(content: &Path) -> Vec<PathBuf> {
                 || name.eq_ignore_ascii_case(install::PLUGINS_HELD)
                 || name.eq_ignore_ascii_case(install::UNINSTALLED)
                 || name.eq_ignore_ascii_case(mods::DISABLED)
+                || name.eq_ignore_ascii_case(mods::replaced::REPLACED)
                 || name.eq_ignore_ascii_case("README.txt"))
                 && (p.is_dir()
                     || p.extension()
@@ -1139,17 +1141,6 @@ pub fn fit_date_to_years(date: &str, span: Option<(i32, i32)>) -> String {
         day
     };
     format!("{year:04}-{month:02}-{day:02}")
-}
-
-/// The `--date` of a duty: the date the player chose as it stands. Only a date taken from
-/// the machine's calendar (`use_real_date`) is fitted to the map's `[years]` - an old saved
-/// duty or a manually picked year must not be moved behind the player's back.
-fn date_for_game(date: &str, real_date: bool, span: Option<(i32, i32)>) -> String {
-    if real_date {
-        fit_date_to_years(date, span)
-    } else {
-        date.to_string()
-    }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -3602,6 +3593,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
         ("collision_objects", json!(true)),
         ("collision_pedestrians", json!(true)),
         ("realistic_road_physics", json!(false)),
+        ("realistic_damage", json!(true)),
         ("head_movement", json!(true)),
         ("driverview_smooth", json!(true)),
         ("hands_in_cab", json!(false)),
@@ -3690,6 +3682,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
         ("key_pedal_speed", json!(1.0)),
         ("blinker_cancel", json!(true)),
         ("ff_road_vib", json!(1.0)),
+        ("ff_impact_vib", json!(1.0)),
         ("ff_engine_vib", json!(1.0)),
         ("ff_fade", json!(0.28)),
     ] {
@@ -3703,6 +3696,8 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     v["flashlight_cursor"] = json!(false);
     // (#3154: OMSI 2's own rounding of a stop's passenger numbers until the player asks)
     v["pax_stop_numbers_exact"] = json!(false);
+    // (#1247: the game draws the cursor itself, so the system's is never moved)
+    v["software_cursor"] = json!(false);
     v["pad_steer_smooth"] = json!(120.0);
     v["pad_steer_linear"] = json!(false);
     v["ctrl_background"] = json!(false);
@@ -3939,9 +3934,11 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             | "collision_objects"
             | "collision_pedestrians"
             | "realistic_road_physics"
+            | "realistic_damage"
             | "head_movement"
             | "driverview_smooth"
             | "hands_in_cab"
+            | "driver_like_omsi"
             | "alt_view"
             | "precision_zoom" => v[&k] = json!(b(val)),
             "maintenance" | "ai_unsched_factor" | "ai_reaction" | "ai_max_scheduled"
@@ -4292,7 +4289,9 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
                 )
             }
             "zoom_hold_latch" => v[&k] = json!(b(val)),
-            "flashlight_cursor" | "pax_stop_numbers_exact" => v[&k] = json!(b(val)),
+            "flashlight_cursor"
+            | "pax_stop_numbers_exact"
+            | "software_cursor" => v[&k] = json!(b(val)),
             "pad_steer_smooth" => {
                 v[&k] = json!(
                     val.parse::<f64>()
@@ -4345,7 +4344,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
                         .unwrap_or(1.0)
                 )
             }
-            "ff_road_vib" | "ff_engine_vib" => {
+            "ff_road_vib" | "ff_impact_vib" | "ff_engine_vib" => {
                 v[&k] = json!(val.parse::<f64>().map(|x| x.clamp(0.0, 4.0)).unwrap_or(1.0))
             }
             "ff_fade" => {
@@ -4638,7 +4637,7 @@ pub fn option_presets() -> Vec<(String, Value)> {
 pub fn save_settings(v: &Value) -> Result<()> {
     let p = data_dir().join("settings.cfg");
     let old = std::fs::read_to_string(&p).ok();
-    std::fs::write(p, settings_to_text(v, old.as_deref()))?;
+    whole_file::write_whole(&p, settings_to_text(v, old.as_deref()).as_bytes())?;
     Ok(())
 }
 
@@ -4786,7 +4785,7 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         b("precision_zoom", false),
     );
     let text = format!(
-        "{text}nav_dynamic_arrows={dynamic_arrows}\nnav_map_arrows={map_arrows}\npax_voices={}\nnav_ai={}\nnav_ai_cars={}\nnav_surface={}\nnav_3d={}\nnav_classic_2d={}\nnav_widget={}\nnav_size={}\nget_up={}\ntime_speed={}\nmachine_translation={}\nshadow_casters={}\nshadow_blobs={}\nlamp_shadows={}\nctrl_deadzone={}\nupdate_check={}\nupdate_auto={}\nupdate_notify={}\npresence={}\nhardware_id={}\nreflections={}\nmouse_sens={}\nmouse_pedal_strength={}\ngraphics_api={}\nctrl_off={}\nsteering_linear={}\nold_steering={}\nred_steer_spd={}\nff_invert={}\nwheel_range={}\nwheel_lock={}\ncab_wheel_rotation={}\nfov={}\ncamera_collision={}\npedal_throttle={}\npedal_brake={}\nseat_x={}\nseat_y={}\nseat_z={}\nseat_pitch_deg={}\nsteer_look={}\nhead_tracking={}\nhead_tracking_yaw_sens={}\nhead_tracking_pitch_sens={}\nhead_tracking_roll_sens={}\nhead_tracking_x_sens={}\nhead_tracking_y_sens={}\nhead_tracking_z_sens={}\nhead_tracking_invert_yaw={}\nhead_tracking_invert_pitch={}\nhead_tracking_invert_roll={}\nhead_tracking_invert_x={}\nhead_tracking_invert_y={}\nhead_tracking_invert_z={}\nff_enabled={}\nbrake_hold={}\nauto_clutch={}\nmomentary_gears={}\nauto_shift={}\nled_glow={}\nled_mips={}\nnight_brightness={}\nui_scale={}\nui_scale_window={}\nchat_size={}\nnotes={}\nnotes_driving={}\nnotes_script={}\nnotes_trip={}\nnotes_tickets={}\nmouse_steering={}\nmouse_right_off={}\nmouse_smooth={}\nmouse_hold={}\nblinker_cancel={}\nff_road_vib={}\nff_engine_vib={}\nff_fade={}\n",
+        "{text}nav_dynamic_arrows={dynamic_arrows}\nnav_map_arrows={map_arrows}\npax_voices={}\nnav_ai={}\nnav_ai_cars={}\nnav_surface={}\nnav_3d={}\nnav_classic_2d={}\nnav_widget={}\nnav_size={}\nget_up={}\ntime_speed={}\nmachine_translation={}\nshadow_casters={}\nshadow_blobs={}\nlamp_shadows={}\nctrl_deadzone={}\nupdate_check={}\nupdate_auto={}\nupdate_notify={}\npresence={}\nhardware_id={}\nreflections={}\nmouse_sens={}\nmouse_pedal_strength={}\ngraphics_api={}\nctrl_off={}\nsteering_linear={}\nold_steering={}\nred_steer_spd={}\nff_invert={}\nwheel_range={}\nwheel_lock={}\ncab_wheel_rotation={}\nfov={}\ncamera_collision={}\npedal_throttle={}\npedal_brake={}\nseat_x={}\nseat_y={}\nseat_z={}\nseat_pitch_deg={}\nsteer_look={}\nhead_tracking={}\nhead_tracking_yaw_sens={}\nhead_tracking_pitch_sens={}\nhead_tracking_roll_sens={}\nhead_tracking_x_sens={}\nhead_tracking_y_sens={}\nhead_tracking_z_sens={}\nhead_tracking_invert_yaw={}\nhead_tracking_invert_pitch={}\nhead_tracking_invert_roll={}\nhead_tracking_invert_x={}\nhead_tracking_invert_y={}\nhead_tracking_invert_z={}\nff_enabled={}\nbrake_hold={}\nauto_clutch={}\nmomentary_gears={}\nauto_shift={}\nled_glow={}\nled_mips={}\nnight_brightness={}\nui_scale={}\nui_scale_window={}\nchat_size={}\nnotes={}\nnotes_driving={}\nnotes_script={}\nnotes_trip={}\nnotes_tickets={}\nmouse_steering={}\nmouse_right_off={}\nmouse_smooth={}\nmouse_hold={}\nblinker_cancel={}\nff_road_vib={}\nff_impact_vib={}\nff_engine_vib={}\nff_fade={}\n",
         match v
             .get("pax_voices")
             .and_then(|x| x.as_str())
@@ -4905,6 +4904,7 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         b("mouse_hold", true),
         b("blinker_cancel", true),
         f("ff_road_vib", 1.0).clamp(0.0, 4.0),
+        f("ff_impact_vib", 1.0).clamp(0.0, 4.0),
         f("ff_engine_vib", 1.0).clamp(0.0, 4.0),
         f("ff_fade", 0.28).clamp(0.0, 1.5),
     );
@@ -5147,8 +5147,9 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         b("zoom_hold_latch", false)
     ));
     text.push_str(&format!(
-        "flashlight_cursor={}\n",
-        b("flashlight_cursor", false)
+        "flashlight_cursor={}\nsoftware_cursor={}\n",
+        b("flashlight_cursor", false),
+        b("software_cursor", false)
     ));
     text.push_str(&format!(
         "pax_stop_numbers_exact={}\n",
@@ -5199,6 +5200,10 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
     text.push_str(&format!("rain_lights={}\n", b("rain_lights", true)));
     text.push_str(&format!("detailed_trees={}\n", b("detailed_trees", true)));
     text.push_str(&format!("road_snow={}\n", b("road_snow", false)));
+    text.push_str(&format!(
+        "realistic_damage={}\n",
+        b("realistic_damage", true)
+    ));
     text.push_str(&format!("sim_thread={}\n", b("sim_thread", false)));
     text.push_str(&format!("mx_graphics={}\n", b("mx_graphics", false)));
     text.push_str(&format!(
@@ -5620,21 +5625,11 @@ fn duty_args_with_settings(d: &Duty, root: &Path, st: &Value) -> Result<Vec<Stri
     if let Some(dt) = date {
         // (only the machine's calendar is fitted to the map's [years], so that its AI lists,
         // chrono and timetables fit; the date the player chose in the launcher stays)
-        let real_date = on("use_real_date") && !on("use_real_year");
-        let span = if real_date {
-            let file = root.join(&d.map);
-            let file = if file.is_file() {
-                file
-            } else {
-                resolve_content(&d.map).unwrap_or(file)
-            };
-            omsi_map::GlobalCfg::load(&file)
-                .ok()
-                .and_then(|g| year_span_of(&g))
-        } else {
-            None
-        };
-        a.extend(["--date".into(), date_for_game(&dt, real_date, span)]);
+        // (the year stays the duty's: Omsi.exe's [useActDate] takes the day alone from the
+        // computer's calendar and leaves the year as it is, 0x708780; a map's [years] only
+        // pick the year of a random start, 0x678518. Fitted to them, a chrono scenario of
+        // 2021 on a map whose [years] end in 2018 was never reached, #3283)
+        a.extend(["--date".into(), dt]);
     }
     if let Some(w) = d.weather.as_deref().filter(|x| !x.trim().is_empty()) {
         a.extend(["--weather".into(), w.trim().to_string()]);

@@ -12,12 +12,24 @@ pub(super) fn script_speed(speed_kmh: f32) -> f32 {
     }
 }
 
+/// `Velocity` (m/s) from the driven wheels' speed (`driven_wheels_speed`, `None` without
+/// driven wheels): Omsi.exe (0x7e2574) works `Velocity` out of `n_Wheel`, the driven axles'
+/// turning, which is 0 when the vehicle has no driven axle (the count at +0x71c, 0x7cffb8) -
+/// so such a vehicle's `Velocity` stays 0 however it rolls. Only a vehicle without any axle
+/// shows the body's speed there (`body`).
+pub(super) fn speedometer_speed(driven: Option<f32>, has_axles: bool, body: f32) -> f32 {
+    match driven {
+        Some(v) => v,
+        None if has_axles => 0.0,
+        None => body,
+    }
+}
+
 /// The speed the driven wheels' turning gives (m/s): the mean of their rims' speed, each
 /// wheel's spin (rad/s) times its radius - Omsi.exe's `Velocity` (0x7e2574 sums each driven
 /// axle's two wheel speeds times its size, averages them over the driven wheels and turns
 /// that into km/h), while its `Velocity_Ground` is the body's speed. They part when a wheel
-/// spins or locks. `None` for a vehicle without driven wheels: then OMSI's `Velocity` is the
-/// body's speed too.
+/// spins or locks. `None` for a vehicle without driven wheels (see `speedometer_speed`).
 pub(super) fn driven_wheels_speed(wheels: impl Iterator<Item = (f32, f32, bool)>) -> Option<f32> {
     let (sum, n) = wheels
         .filter(|w| w.2)
@@ -25,6 +37,25 @@ pub(super) fn driven_wheels_speed(wheels: impl Iterator<Item = (f32, f32, bool)>
             (sum + spin * radius, n + 1)
         });
     (n > 0).then(|| sum / n as f32)
+}
+
+/// `n_Wheel` (rpm) as Omsi.exe works it out (0x7e2574, before it sets `Velocity`): each
+/// driven axle's two wheels' rpm times that axle's diameter, summed and divided by twice the
+/// driven axles times the diameter of the first axle - the mean turning of all driven
+/// wheels, as the first axle's wheel would turn at their speed. Each item is a wheel's
+/// (rpm, radius, driven); `first_radius` is the first axle's. `None` without driven wheels.
+/// (The first driven wheel's own rpm, read before, swung with the side of the bend it was on
+/// and with that one wheel spinning.)
+pub(super) fn driven_wheels_rpm(
+    wheels: impl Iterator<Item = (f32, f32, bool)>,
+    first_radius: f32,
+) -> Option<f32> {
+    let (sum, n) = wheels
+        .filter(|w| w.2)
+        .fold((0.0f32, 0u32), |(sum, n), (rpm, radius, _)| {
+            (sum + rpm * radius, n + 1)
+        });
+    (n > 0 && first_radius > 0.0).then(|| sum / (n as f32 * first_radius))
 }
 
 /// How far either side of the track's middle a rail vehicle meets scenery under its body
@@ -211,6 +242,12 @@ impl VehicleInstance {
         self.put(self.v_brake, c.brake);
         self.put(self.v_clutch, c.clutch);
         let m_wheel = self.trolley_torque(self.get(self.v_m_wheel));
+        // (a damaged engine gives less of its drive; braking with it is left as it is)
+        let m_wheel = if m_wheel > 0.0 {
+            m_wheel * self.engine_torque_factor()
+        } else {
+            m_wheel
+        };
         // each wheel: its own brake force, and its share of the vehicle's (the rolling
         // resistance's share is the physics' own)
         let n = (self.v_wheels.len() * 2).max(1) as f32;
@@ -333,7 +370,15 @@ impl VehicleInstance {
                     self.crashes += 1;
                     self.last_impact = e;
                     self.collided = true;
-                    self.break_glass_for_impact(Vec3::from_array(coll_pos), speed, e);
+                    // into the body: the way the obstacle pushed it out, turned into its frame
+                    let n = contact.normal;
+                    let into = Vec3::new(
+                        (n.x * ch - n.y * sh) as f32,
+                        (n.x * sh + n.y * ch) as f32,
+                        0.0,
+                    );
+                    let slide = Vec3::new(0.0, self.physics.speed, 0.0);
+                    self.take_hit(Vec3::from_array(coll_pos), into, speed, e, slide);
                     if hit.mass > 0.0 && hit.id <= -2 && e >= 1000.0 {
                         self.dynamic_impacts.push(DynamicImpact {
                             obstacle_id: hit.id,
@@ -431,14 +476,16 @@ impl VehicleInstance {
         let v = script_speed(self.physics.velocity_kmh());
         self.put(self.v_velocity, v);
         self.put(self.v_velocity_ground, v);
-        let n_wheel = self
-            .physics
-            .wheels
-            .iter()
-            .find(|w| w[0].driven)
-            .or(self.physics.wheels.first())
-            .map(|w| w[0].rpm)
-            .unwrap_or(0.0);
+        let n_wheel = driven_wheels_rpm(
+            self.physics
+                .wheels
+                .iter()
+                .flatten()
+                .map(|w| (w.rpm, w.radius, w.driven)),
+            self.physics.wheels.first().map_or(0.0, |a| a[0].radius),
+        )
+        .or_else(|| self.physics.wheels.first().map(|w| w[0].rpm))
+        .unwrap_or(0.0);
         self.put(self.v_n_wheel, n_wheel);
         let a = self.physics.accel;
         self.physics.a_trans = a;
@@ -526,6 +573,7 @@ impl VehicleInstance {
                         .map(|&id| self.get(id).max(0.0))
                         .sum::<f32>()
                         + def.rolling_resistance.max(0.0),
+                    rolling: def.rolling_resistance.max(0.0),
                     load: (0..def.axles.len()).map(wheel_load).sum(),
                     joint_load: t.joint_load,
                 }
@@ -667,13 +715,20 @@ impl VehicleInstance {
                         hit.speed * 3.6
                     );
                 }
+                // into the body (against the way the obstacle was pushed) and how the body
+                // slid past it, in the body's frame: for its dents and scratches
+                let to_body = rb.orientation.inverse();
+                let into = to_body.mul_vec3(-hit.push).normalize_or_zero();
+                let past = o.velocity.as_vec2().extend(0.0);
+                let slide = to_body.mul_vec3(rb.velocity - past);
                 if hit.speed < crate::rigid::CRASH_SPEED
                     || (hit.energy < 1000.0 && !hit.broke)
                     || (o.mass > 0.0 && self.touching.contains(&o.id))
                 {
+                    self.scrape(hit.point, into, slide);
                     continue;
                 }
-                self.break_glass_for_impact(hit.point, hit.speed, hit.energy);
+                self.take_hit(hit.point, into, hit.speed, hit.energy, slide);
                 if o.mass > 0.0 && o.id <= -2 {
                     let point =
                         rb.position + rb.orientation.mul_vec3(hit.point - rb.cog).as_dvec3();
@@ -714,7 +769,6 @@ impl VehicleInstance {
             self.last_impact = energy;
             self.crashes += 1;
             self.collided = true;
-            self.break_glass_for_impact(hit.point, hit.speed, hit.energy);
         }
         self.position = rb.origin();
         let (heading, pitch, bank) = rb.heading_pitch_bank();
@@ -733,7 +787,15 @@ impl VehicleInstance {
         // (a bus standing on its brakes: the wheels' rocking of a few hundredths of a metre a
         // second is no speed, scripts test `!Velocity` for a bus at rest)
         let ground = script_speed(speed * 3.6);
-        let wheels = driven_wheels_speed(wheels).unwrap_or(speed) * 3.6;
+        // a `[scriptshare]` rear section's driven axles are counted with this vehicle's
+        // (0x7cffb8 shares the count, 0x7e2574 adds their wheels' turning to `n_Wheel`):
+        // its wheels do not spin of their own here, the body's speed stands for them
+        let rear_drives = self
+            .trailers
+            .first()
+            .is_some_and(|t| t.ty.def.script_share && t.ty.def.axles.iter().any(|a| a.driven));
+        let driven = driven_wheels_speed(wheels).or(rear_drives.then_some(speed));
+        let wheels = speedometer_speed(driven, !rb.wheels.is_empty(), speed) * 3.6;
         let v = if ground == 0.0 && wheels.abs() < 0.5 {
             0.0
         } else {
@@ -741,13 +803,12 @@ impl VehicleInstance {
         };
         self.put(self.v_velocity, v);
         self.put(self.v_velocity_ground, ground);
-        let n_wheel = rb
-            .wheels
-            .iter()
-            .find(|w| w.driven)
-            .or(rb.wheels.first())
-            .map(|w| w.rpm)
-            .unwrap_or(0.0);
+        let n_wheel = driven_wheels_rpm(
+            rb.wheels.iter().map(|w| (w.rpm, w.radius, w.driven)),
+            rb.wheels.first().map_or(0.0, |w| w.radius),
+        )
+        .or_else(|| rb.wheels.first().map(|w| w.rpm))
+        .unwrap_or(0.0);
         self.put(self.v_n_wheel, n_wheel);
         // `A_Trans_*` as Omsi.exe has them (0x7d5124): the change of the body's velocity
         // over the frame, turned into the body frame - its acceleration, not what an

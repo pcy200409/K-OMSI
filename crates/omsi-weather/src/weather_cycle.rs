@@ -87,6 +87,11 @@ pub fn lerp(a: &Weather, b: &Weather, k: f32) -> Weather {
         ground_wet: [m(a.ground_wet[0], b.ground_wet[0]), m(a.ground_wet[1], b.ground_wet[1]), m(a.ground_wet[2], b.ground_wet[2])],
         snow: if late { b.snow } else { a.snow },
         snow_on_road: if late { b.snow_on_road } else { a.snow_on_road },
+        decorative_clouds: if late {
+            b.decorative_clouds
+        } else {
+            a.decorative_clouds
+        },
     }
 }
 

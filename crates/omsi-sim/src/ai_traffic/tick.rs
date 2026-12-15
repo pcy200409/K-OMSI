@@ -6,6 +6,29 @@ use super::*;
 /// Seconds a random car stands before it gives up and leaves out of sight (Omsi.exe: 200).
 pub const GIVE_UP_STOOD: f32 = 200.0;
 
+/// Seconds a timetable bus stands in the road before it gives up the same way (#4035: a bus
+/// stuck across its lane at an odd angle stood there for good and the traffic behind it with
+/// it). Its waits at stops, termini, lights and in a queue do not count (`gives_up`), so a
+/// minute and a half in the road is stuck; the timetable sends the bus again for its tour.
+pub const GIVE_UP_STOOD_BUS: f32 = 90.0;
+
+/// Whether a car that has stood `stood` s gives up and is taken off once out of sight. Never
+/// while a light holds it. A random car after `GIVE_UP_STOOD`. A timetable bus after
+/// `GIVE_UP_STOOD_BUS`, but not at the end of its trip (it waits for the timetable there) and
+/// not in line behind another vehicle or the player's (`in_line`: a queue at a stop, a
+/// terminus or in a jam), so that the one holding the queue goes, not the queue. (Its time
+/// at a stop does not count: see `drive_car`.)
+pub fn gives_up(stood: f32, bus: bool, trip_done: bool, in_line: bool, light_hold: bool) -> bool {
+    if light_hold {
+        return false;
+    }
+    if bus {
+        stood > GIVE_UP_STOOD_BUS && !trip_done && !in_line
+    } else {
+        stood > GIVE_UP_STOOD
+    }
+}
+
 /// Seconds a timetable bus waits where the route it has ends for the rest of its route
 /// (tiles bring it as they load) before it gives the trip up (see `Traffic::tick`).
 pub const ROUTE_WAIT_MAX: f32 = 40.0;
@@ -310,10 +333,8 @@ impl TrafficSim {
             .flat_map(|c| c.approach.iter().flatten().copied())
             .fold(160.0f32, f32::max)
             .min(1200.0);
-        // (how far ahead a rail vehicle looks for lights: a level crossing asks no distance
-        // and is asked from far off)
-        let rail_reach = reach.max(crate::traffic::RAIL_ASK_DISTANCE);
         let mut indicating: Vec<(PlayerBox, u8)> = Vec::new();
+        let mut tails: Vec<(Vec<super::lights::TailPart>, LaneKind)> = Vec::new();
         for c in &self.cars {
             // (a car indicating stands on the paths marked with its turn: the rear sections
             // of an articulated bus too)
@@ -327,16 +348,46 @@ impl TrafficSim {
                     }
                 }
             }
-            let rail = c.is_train();
-            let way = if rail { self.train_way(&c.state, rail_reach) } else { self.way_lanes(&c.state, reach) };
+            // (as far as its path search runs, by its `[type]`: the lights on the rails
+            // within it are asked whatever their distance, the others within theirs)
+            let range = super::model::ai_search_range(&c.vehicle.ty.def);
+            let train = c.is_train();
+            let on_rails = train
+                || self
+                    .net
+                    .lanes
+                    .get(c.state.lane)
+                    .is_some_and(|l| l.kind == LaneKind::Rail);
+            let way = if on_rails {
+                self.train_way(&c.state, range)
+            } else {
+                self.way_lanes(&c.state, reach.min(range))
+            };
+            // (its sections behind the lane its front is on, #3248)
+            if !c.vehicle.trailers.is_empty() || c.state.s < c.state.rear {
+                let kind = if on_rails {
+                    LaneKind::Rail
+                } else {
+                    LaneKind::Street
+                };
+                tails.push((super::lights::tail_parts(&c.vehicle, c.state.rear), kind));
+            }
             for (k, &(l, d)) in way.iter().enumerate() {
-                let light = if rail || k == 0 { self.net.lanes[l].traffic_light } else { super::lights::entry_light(&self.net, &way, k) };
+                let rail = self.net.lanes[l].kind == LaneKind::Rail;
+                let light = if on_rails || k == 0 {
+                    self.net.lanes[l].traffic_light
+                } else {
+                    super::lights::entry_light(&self.net, &way, k)
+                };
                 if let Some((ci, li)) = light {
                     if let Some(ctl) = self.lights.get_mut(ci) {
                         let gap = d - c.state.front;
                         // (asked until its rear has left the lane, not its middle; a car
                         // standing at the line asks whatever the light's distance)
-                        if ctl.is_asked_by(li, gap, c.state.speed, rail) && d + self.net.lanes[l].length() + c.state.rear >= 0.0 {
+                        if gap < range
+                            && ctl.is_asked_by(li, gap, c.state.speed, rail)
+                            && d + self.net.lanes[l].length() + c.state.rear >= 0.0
+                        {
                             if let Some(r) = ctl.request.get_mut(li) {
                                 *r = true;
                             }
@@ -344,6 +395,16 @@ impl TrafficSim {
                     }
                 }
             }
+        }
+        let player_tail = std::mem::take(&mut self.player_tail);
+        let kind = if self.player_rail.is_some() {
+            LaneKind::Rail
+        } else {
+            LaneKind::Street
+        };
+        tails.push((player_tail, kind));
+        for (parts, kind) in &tails {
+            self.request_tail(parts, *kind);
         }
         // the player's tram or train asks the lights on the track ahead as an AI one does (a
         // train a level crossing from far off), on every branch of a fork: the points
@@ -353,16 +414,23 @@ impl TrafficSim {
             // (only driving the lanes' way: their lights are for that direction)
             let forward = if speed.abs() < 0.3 { r.along } else { r.along == (speed > 0.0) };
             if forward && r.lane < self.net.lanes.len() {
-                let ahead = self.track_after(r.lane, -r.s, if r.train { rail_reach } else { reach });
-                let lit: Vec<(usize, usize, f32, f32)> = std::iter::once((r.lane, -r.s))
+                let range = crate::traffic::PLAYER_SEARCH_RANGE;
+                let ahead = self.track_after(r.lane, -r.s, range);
+                let lit: Vec<(usize, usize, f32, f32, bool)> = std::iter::once((r.lane, -r.s))
                     .chain(ahead)
-                    .filter_map(|(lane, d)| self.net.lanes[lane].traffic_light.map(|(ci, li)| (ci, li, d, self.net.lanes[lane].length())))
+                    .filter_map(|(lane, d)| {
+                        let lane = &self.net.lanes[lane];
+                        lane.traffic_light
+                            .map(|(ci, li)| (ci, li, d, lane.length(), lane.kind == LaneKind::Rail))
+                    })
                     .collect();
-                for (ci, li, d, lane_len) in lit {
+                for (ci, li, d, lane_len, rail) in lit {
                     // (while some of the player's vehicle is still on the light's lane)
                     let still_on = d + lane_len + half_len >= 0.0;
-                    let Some(ctl) = self.lights.get_mut(ci) else { continue };
-                    if still_on && ctl.is_asked_by(li, d - half_len, speed, r.train) {
+                    let Some(ctl) = self.lights.get_mut(ci) else {
+                        continue;
+                    };
+                    if still_on && d < range && ctl.is_asked_by(li, d - half_len, speed, rail) {
                         if let Some(q) = ctl.request.get_mut(li) {
                             *q = true;
                         }
@@ -415,7 +483,9 @@ impl TrafficSim {
         let blinkers: Vec<u8> = player.iter().map(|_| self.player_blinker).chain(self.others.iter().map(|(id, _)| self.other_blinkers.get(id).copied().unwrap_or(0))).collect();
         for ((pos, heading, half_len, _, speed), blinker) in askers.into_iter().zip(blinkers) {
             let mut near: Vec<(usize, usize, i32, f32)> = Vec::new();
-            for (l, d) in self.lanes_ahead_of(pos, heading, reach) {
+            for (l, d) in
+                self.lanes_ahead_of(pos, heading, reach.min(crate::traffic::PLAYER_SEARCH_RANGE))
+            {
                 if let Some((ci, li)) = self.net.lanes[l].traffic_light {
                     // (`d` from the vehicle's middle; standing at the line it asks)
                     if self.lights.get(ci).is_some_and(|ctl| d <= ctl.approach_dist(li) || ctl.is_asked_by(li, d - half_len, speed, false)) {
@@ -1166,6 +1236,11 @@ impl TrafficSim {
             .filter(|&j| j < self.cars.len())
             .map(|j| self.cars[j].id);
         let priority_warning = self.priority_warning(i, lead.map(|l| l.0));
+        // (behind the player's bus, a LAN player's or another vehicle of the traffic: in
+        // line, see `gives_up`; a parked car ahead is no queue)
+        let in_line = lead
+            .and_then(|l| l.1)
+            .is_some_and(|j| j == usize::MAX || j < self.cars.len());
         let car = &mut self.cars[i];
         car.lead_car = lead_id;
         if car.state.speed.abs() < 0.1 && !car.at_stop() {
@@ -1189,13 +1264,27 @@ impl TrafficSim {
         // inst+0x870 > 200); taken off after a minute, the cars waiting at a side road's
         // line for a gap in a busy main road were taken away one after the other (their
         // giving way flickers off for a step as the gap is weighed again), Grundorf.
-        if stood > GIVE_UP_STOOD && !car.is_bus() && !car.light_hold && !car.gone
+        // (a train waits at a loop or a signal as long as it must: never taken off)
+        let bus = car.is_bus();
+        if !car.gone
+            && !car.is_rail()
+            && gives_up(stood, bus, car.trip_done(), in_line, car.light_hold)
         {
             car.gone = true;
             if let Some(s) = self.stats.as_mut() {
                 s.window.gave_up += 1;
             }
-            if debug {
+            if bus {
+                log::info!(
+                    "t={:.1}: timetable bus {} stood for {:.0} s at ({:.0}, {:.0}) ({}): taken off once out of sight",
+                    self.time,
+                    car.id,
+                    stood,
+                    car.vehicle.position.x,
+                    car.vehicle.position.y,
+                    car.why.0
+                );
+            } else if debug {
                 log::info!(
                     "t={:.1}: car {} stood for {:.0} s: taken off once out of sight",
                     self.time,

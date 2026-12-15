@@ -39,6 +39,7 @@ impl App {
         ctl.ff_invert = self.settings.ff_invert;
         ctl.ff_enabled = self.settings.ff_enabled;
         ctl.ff_road = self.settings.ff_road_vib;
+        ctl.ff_impact = self.settings.ff_impact_vib;
         ctl.ff_engine = self.settings.ff_engine_vib;
         ctl.ff_fade = self.settings.ff_fade;
         ctl.steer_gain = if self.settings.wheel_lock >= 45.0 {
@@ -86,8 +87,10 @@ impl App {
             || !matches!(self.view.as_str(), "driver" | "outside" | "pax");
         let used = moved || actions.iter().any(|a| a.1) || analog.look != [0.0, 0.0];
         self.input.cursor_stale |= used;
-        let hide = (moved || actions.iter().any(|a| a.1))
-            && !needs_mouse
+        // (#1247: with the software cursor there is nothing for Windows to move, so the
+        // system's cursor stays hidden even over the menus)
+        let hide = (self.settings.software_cursor
+            || ((moved || actions.iter().any(|a| a.1)) && !needs_mouse))
             && !vr_on
             && self.input.window_focused;
         if self.xr.vr_nav_edit.is_none()

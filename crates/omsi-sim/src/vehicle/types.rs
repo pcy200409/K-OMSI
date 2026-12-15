@@ -151,6 +151,10 @@ pub struct VehicleMesh {
     pub data: MeshData,
     /// The `.o3d` file the mesh came from.
     pub file: PathBuf,
+    /// What that file was when the mesh was read (see [`source_stamp`]): a mesh rebuilt on
+    /// disk is a different mesh, so "Reload this vehicle" uploads it again instead of handing
+    /// the bus the copy the GPU already has (#2618). 0 when the file could not be read.
+    pub stamp: u64,
     pub materials: Vec<omsi_o3d::Material>,
     pub overrides: Vec<MaterialDef>,
     pub pivot: Mat4,
@@ -300,6 +304,36 @@ pub(super) fn winding_pack(p: &Path) -> String {
     }
 }
 
+/// What a file was when it was read: its size and the time it was last written, or a hash of
+/// its bytes when VFS serves it from an archive with no filesystem timestamp.
+/// A mesh rebuilt by a modder has another stamp, which is how the world tells the mesh it
+/// already has on the GPU from the new one - the vehicle reads its files again on "Reload
+/// this vehicle", but the GPU kept what it uploaded the first time (#2618). 0 for a file of a
+/// pack that is not installed (nothing reads it, nothing uploads it).
+pub fn source_stamp(path: &Path) -> u64 {
+    let size = omsi_cfg::vfs::file_size(path).unwrap_or(0);
+    let written = std::fs::metadata(path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_nanos() as u64);
+    if let Some(written) = written {
+        return written.wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(17) ^ size;
+    }
+    // An archived (or in-memory) file has no filesystem timestamp: hash what VFS reads, so a
+    // replacement mesh of the very same size still gets another stamp.
+    match omsi_cfg::vfs::read(path) {
+        Ok(bytes) => {
+            let mut hash = 0xcbf2_9ce4_8422_2325u64;
+            for byte in bytes {
+                hash = (hash ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3);
+            }
+            hash ^ size
+        }
+        Err(_) => 0,
+    }
+}
+
 /// Where a `[mesh]` file of a model lives: next to the model file as OMSI reads it, else -
 /// for add-ons laid out for another folder (Studio Polygon's `Configuration Files` sit
 /// beside `model`, and packs that borrow parts name them from the vehicle folder or the
@@ -417,10 +451,26 @@ impl VehicleType {
         Self::load_with(root, bus_file, false)
     }
 
-    pub(super) fn load_with(root: &Path, bus_file: &Path, keep_meshes: bool) -> Result<VehicleType> {
-        let def =
+    pub(super) fn load_with(
+        root: &Path,
+        bus_file: &Path,
+        keep_meshes: bool,
+    ) -> Result<VehicleType> {
+        let mut def =
             Vehicle::load(bus_file).with_context(|| format!("loading {}", bus_file.display()))?;
         let dir = def.dir().to_path_buf();
+        // where the engine is, for the realistic damage: from its placed running sounds
+        // (the AI's own set when the vehicle has no other), unless the file says it
+        if def.damage.engine == omsi_vehicle::EnginePlace::Auto {
+            def.damage.engine_found = def
+                .sound
+                .as_ref()
+                .or(def.sound_ai.as_ref())
+                .and_then(|rel| {
+                    omsi_vehicle::SoundCfg::load(&omsi_cfg::resolve_path(&dir, rel)).ok()
+                })
+                .and_then(|cfg| omsi_vehicle::damage_spec::engine_from_sounds(&cfg));
+        }
         let model_rel = def.model.clone().context("vehicle has no [model]")?;
         let model_path = omsi_cfg::resolve_path(&dir, &model_rel);
         let mut model = Model::load(&model_path)
@@ -510,6 +560,7 @@ impl VehicleType {
                         meshes.push(VehicleMesh {
                             def_index: start + i,
                             data: mesh_from_o3d(&m),
+                            stamp: source_stamp(&p),
                             file: p,
                             materials: m.materials.clone(),
                             overrides: md.materials.clone(),
@@ -548,6 +599,7 @@ impl VehicleType {
                 lod_meshes.push(VehicleMesh {
                     def_index: first + i,
                     data: mesh_from_o3d(&m),
+                    stamp: source_stamp(&p),
                     file: p,
                     materials: m.materials.clone(),
                     overrides: md.materials.clone(),
@@ -1355,6 +1407,7 @@ mod legacy_trolley_tests {
             def_index,
             data: Default::default(),
             file: PathBuf::new(),
+            stamp: 0,
             materials: Vec::new(),
             overrides: Vec::new(),
             pivot: Mat4::IDENTITY,

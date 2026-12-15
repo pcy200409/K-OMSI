@@ -448,7 +448,13 @@ pub(crate) fn carry_out(app: &mut App, from: u32, command: Command) {
         // (a game hosting by code sent a notice: the player's game showed it)
         Command::NotifySeen(id) => log::info!("LAN: player {from} saw notice {id}"),
         // (the session's own: `lan_command`)
-        Command::Trigger(_) | Command::SpeedLimitAsked | Command::SpeedLimit(_) | Command::VoiceAsked | Command::Voice(_) | Command::VoiceMuted(_) => {}
+        Command::Trigger(_)
+        | Command::Crew(_)
+        | Command::SpeedLimitAsked
+        | Command::SpeedLimit(_)
+        | Command::VoiceAsked
+        | Command::Voice(_)
+        | Command::VoiceMuted(_) => {}
     }
 }
 

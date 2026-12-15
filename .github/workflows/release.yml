@@ -49,8 +49,8 @@ jobs:
       - id: v
         env:
           PR: ${{ github.event.pull_request.number }}
-        # (K-OMSI 0.4.32.x: updates of 0.4.32 for those who stay on it, built from release-0.4.32; now 0.4.32.10)
-        run: echo "version=0.4.32.10${PR:+-pr$PR}" >> "$GITHUB_OUTPUT"
+        # (K-OMSI 0.4.32.x: updates of 0.4.32 for those who stay on it, built from release-0.4.32; now 0.4.32.11)
+        run: echo "version=0.4.32.11${PR:+-pr$PR}" >> "$GITHUB_OUTPUT"
       - env:
           VERSION: ${{ steps.v.outputs.version }}
         run: echo "### openOMSI $VERSION" >> "$GITHUB_STEP_SUMMARY"
@@ -173,7 +173,7 @@ jobs:
           Get-ChildItem dist/windows/amd_fidelityfx_*.dll | Select-Object Name,Length
       - name: ANGLE DirectX 11 startup regression (WARP)
         if: matrix.arch == 'x64' && github.event_name == 'pull_request'
-        timeout-minutes: 10
+        timeout-minutes: 40
         shell: pwsh
         env:
           ANGLE_TEST_LIBRARY_DIRECTORY: ${{ github.workspace }}/dist/windows

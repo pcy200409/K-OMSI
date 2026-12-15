@@ -602,11 +602,27 @@ fn show_looks(renderer: &Renderer, scene: &mut Scene, snap: &FrameSnapshot, part
     let meshes = snap.meshes(body);
     let local = |m: usize| meshes.get(m).map_or(glam::Mat4::IDENTITY, |f| f.local);
     crate::view_sync::vehicle_damage::place_cracks(renderer, scene, render, body.position, local);
-    for (mesh, impact, energy, local) in &looks.cracks {
-        crate::view_sync::vehicle_damage::add_crack(renderer, scene, render, &looks.ty, body.position, *mesh, *impact, *energy, *local);
+    for (glass, local) in &looks.cracks {
+        crate::view_sync::vehicle_damage::add_crack(
+            renderer,
+            scene,
+            render,
+            &looks.ty,
+            body.position,
+            glass,
+            *local,
+        );
     }
-    for dent in &looks.dents {
-        crate::view_sync::vehicle_damage::add_dent(renderer, scene, render, &looks.ty, dent);
+    for mark in &looks.marks {
+        crate::view_sync::vehicle_damage::add_mark(
+            renderer,
+            scene,
+            render,
+            &looks.ty,
+            body.position,
+            mark,
+            local,
+        );
     }
     // a coupled part runs no scripts of its own: its plates, its displays and its
     // switched materials follow the leading vehicle's, as the player's own rear

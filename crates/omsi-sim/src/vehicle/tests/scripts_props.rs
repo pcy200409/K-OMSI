@@ -276,12 +276,21 @@ fn synthetic_material_plan_preserves_lightmap_thresholds_and_alpha_slots() {
     ty.model = Model::parse(&omsi_cfg::CfgFile::from_str("synthetic.cfg",
         include_str!("../../../../omsi-model/tests/fixtures/material-compatibility.cfg")));
     ty.meshes.push(VehicleMesh {
-        def_index: 0, data: MeshData::default(), file: PathBuf::new(),
-        materials: (0..2).map(|_| omsi_o3d::Material {
-            texture: "display.dds".into(), ..Default::default()
-        }).collect(),
-        overrides: Vec::new(), pivot: Mat4::IDENTITY, viewpoint: 0,
-        skin: Vec::new(), keep_winding: false,
+        def_index: 0,
+        data: MeshData::default(),
+        file: PathBuf::new(),
+        stamp: 0,
+        materials: (0..2)
+            .map(|_| omsi_o3d::Material {
+                texture: "display.dds".into(),
+                ..Default::default()
+            })
+            .collect(),
+        overrides: Vec::new(),
+        pivot: Mat4::IDENTITY,
+        viewpoint: 0,
+        skin: Vec::new(),
+        keep_winding: false,
     });
     let mut index: HashMap<String, omsi_script::VarId> = ["display_alpha", "bright", "dim", "display_mode"]
         .into_iter().enumerate().map(|(i, n)| (n.into(), i as omsi_script::VarId)).collect();
@@ -325,6 +334,7 @@ fn a_number_in_alphascale_is_the_scale_itself() {
         def_index: 0,
         data: MeshData::default(),
         file: PathBuf::new(),
+        stamp: 0,
         materials: ["film.png", "frost.tga", "pane.tga", "tint.tga"]
             .into_iter()
             .map(|texture| omsi_o3d::Material {

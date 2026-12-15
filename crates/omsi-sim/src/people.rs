@@ -98,6 +98,7 @@ pub mod pax_task;
 pub mod pax_driver;
 #[rustfmt::skip]
 pub mod runners;
+pub mod door_complaints;
 #[rustfmt::skip]
 pub mod ticket_hook;
 pub mod paper_ticket;
@@ -148,6 +149,10 @@ mod free_drive_tests;
 #[cfg(test)]
 #[rustfmt::skip]
 mod board_when_stopped_tests;
+#[cfg(test)]
+mod runner_thanks_tests;
+#[cfg(test)]
+mod door_complaints_tests;
 
 use avatar::*;
 use cabin::*;
