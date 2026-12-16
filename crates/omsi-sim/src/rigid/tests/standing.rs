@@ -246,6 +246,31 @@ pub(super) fn ng272() -> Vehicle {
     }
 }
 
+/// The NG272's rear section as the front section feels it at its coupling, from its file
+/// values (`MAN_GN92_trail.bus`: 7.2 t, its one axle driven, 0.387 m behind its centre of
+/// gravity and 4.556 m behind the joint) as the game hangs it on: its weight on the joint
+/// is the share of it ahead of its axle (`trailer::joint_load`: 6.0 kN), the rest on its axle.
+/// `brake`: what its axle's brake holds (N), on top of its rolling resistance.
+pub(super) fn ng272_rear(brake: f32) -> CoupledPart {
+    let weight = 7200.0 * 9.81;
+    let joint = weight * 0.387 / 4.556;
+    CoupledPart {
+        point: Vec3::new(0.0, -4.331, 0.315),
+        dir: Vec3::Y,
+        mass: 7200.0,
+        driven_wheels: 2,
+        radius: 0.47,
+        driven_load: weight - joint,
+        brake: brake + 500.0,
+        rolling: 500.0,
+        load: weight - joint,
+        joint_load: joint,
+        spin: 0.0,
+        slipping: false,
+        inertia_inv: DEFAULT_INERTIA_INV,
+    }
+}
+
 /// A braked bus at a stop that sways, after a jolt about its length or across it, comes to
 /// rest: the sway dies out as it does on a free bus, and nothing keeps it going at some small
 /// rate (a gate on the sway's rate kept the SD200's body pitching at 0.00016 rad/s after a
@@ -327,10 +352,13 @@ fn setts(seed: u64) -> impl Fn(f64, f64, f64) -> GroundProbe {
 #[test]
 fn a_braked_bus_kneeling_on_setts_comes_to_rest() {
     for realistic in [false, true] {
-        for (name, def) in [("test bus", bus())] {
+        for (name, def, rear) in [("test bus", bus(), false), ("NG272", ng272(), true)] {
             for seed in [1, 2, 3] {
                 let mut rb = RigidBody::from_definition(&def, &[]);
                 rb.realistic = realistic;
+                if rear {
+                    rb.coupled = vec![ng272_rear(20_000.0)];
+                }
                 rb.place(DVec3::ZERO, 0.0);
                 let g = setts(seed);
                 let brakes = vec![20_000.0; rb.wheels.len()];
