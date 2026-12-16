@@ -3423,6 +3423,22 @@ pub fn route_arrows_from_text(text: &str) -> (bool, bool) {
 }
 
 /// The page's view of a `settings.cfg` text (None: no file yet, the game's defaults).
+/// #3124: the door set the passengers board through, as the settings file spells it.
+fn entry_doors_setting(door: Option<&str>) -> &'static str {
+    match door
+        .map(|s| s.trim().to_ascii_lowercase().replace([' ', '-', '/'], "_"))
+        .as_deref()
+    {
+        Some("first") | Some("front") | Some("front_door") | Some("first_door") => "first",
+        Some("first_two") | Some("first2") | Some("front_two") | Some("front2") | Some("both") => {
+            "first_two"
+        }
+        Some("last") | Some("rear") | Some("back") | Some("rear_door") | Some("last_door")
+        | Some("back_door") => "last",
+        _ => "as_bus",
+    }
+}
+
 pub fn settings_from_text(text: Option<&str>) -> Value {
     settings_from_text_on(text, cfg!(any(target_os = "android", target_os = "ios")))
 }
@@ -3476,9 +3492,9 @@ fn graphics_and_interface_defaults(v: &mut Value) {
 }
 
 // (one setting a line, as the settings file has them: rustfmt would triple it)
-#[rustfmt::skip]
 pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     let mut v = json!({ "msaa": 4, "anisotropy": 8, "ssao": true, "shadows": true, "shadow_size": 2048, "navigator": true, "ui_opacity": 0.85, "navigator_corner": "bottom-left", "boarding": "auto", "detail_textures": true, "exact_fare": true, "enhanced": false, "graphics": "vanilla_plus", "fullscreen": false, "vsync": true, "volume": 0.6, "drive_keys": "simple", "render_scale": "auto", "view_distance": "auto", "language": "ENG", "video_memory": 0, "texture_compression": true, "gpu_texture_compression": true, "chat": true, "tooltips": true, "name_tags": true, "show_fps": false, "clouds": true, "cloud_quality": "high", "rain_quality": "high", "pax_density": 1.0, "vol_ai": 1.0, "vol_scenery": 1.0, "ambient": true, "vol_ambient": 0.8, "mirror_size": 256, "doppler": true, "driver": true, "max_fps": 0, "min_obj_size": 0.013, "max_obj_dist": "auto" });
+    v["rear_door_boarding"] = json!(false);
     graphics_and_interface_defaults(&mut v);
     if phone {
         for (k, d) in [
@@ -3556,6 +3572,8 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     }
     // Human posing; the original OMSI behavior remains the default.
     v["passenger_animation"] = json!("original");
+    // Which doors the passengers get in through (#3124): as the vehicle says
+    v["pax_entry_doors"] = json!("as_bus");
     // A fare paid without a ticket (#2742); off, as OMSI has always sold tickets
     v["pax_no_ticket"] = json!(false);
     v["photo_mode"] = json!("simple");
@@ -3564,10 +3582,12 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     v["units"] = json!("metric");
     // the trees' foliage bends and sways in the weather's wind
     v["windy_trees"] = json!(true);
+    v["stars_twinkle"] = json!(true);
     v["detailed_trees"] = json!(true);
     v["road_snow"] = json!(false); // opt-in; off preserves the weather's classic snow on roads
     v["sim_thread"] = json!(false); // (switched in the game's Display menu, saved through this writer)
     v["mx_graphics"] = json!(false);
+    v["mirror_hud_blinkers"] = json!(false);
     v["mirror_hud_every_frame"] = json!(false);
     v["mirror_shadows"] = json!(false);
     v["mirror_particles"] = json!(false);
@@ -3575,9 +3595,11 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     // an early timetable bus waits only at the stops the timetable times (off: at every
     // stop, as in OMSI; #1773)
     v["ai_wait_timed_stops_only"] = json!(false);
+    v["ibis_auto_stop"] = json!(false);
     v["pax_bad_driving"] = json!(true);
     v["pax_late_tolerance_min"] = json!(5.0);
     v["pax_free_drive"] = json!("auto");
+    v["pax_board_at_standstill"] = json!(false);
     v["pax_board_when_stopped"] = json!(false);
     passenger_defaults(&mut v);
     // the arrival half of the stops of a depot file that keeps two recordings per stop
@@ -3705,6 +3727,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     v["flashlight_cursor"] = json!(false);
     // (#3154: OMSI 2's own rounding of a stop's passenger numbers until the player asks)
     v["pax_stop_numbers_exact"] = json!(false);
+    v["others_detail"] = json!(false);
     // (#1247: the game draws the cursor itself, so the system's is never moved)
     v["software_cursor"] = json!(false);
     v["pad_steer_smooth"] = json!(120.0);
@@ -4011,6 +4034,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
                     "original"
                 })
             }
+            "pax_entry_doors" => v[&k] = json!(entry_doors_setting(Some(val))),
             "pax_free_drive" => {
                 v[&k] = json!(match val.trim().to_ascii_lowercase().as_str() {
                     "on" | "1" | "yes" | "true" | "always" => "on",
@@ -4302,6 +4326,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             }
             "zoom_hold_latch" => v[&k] = json!(b(val)),
             "flashlight_cursor"
+            | "others_detail"
             | "pax_stop_numbers_exact"
             | "software_cursor" => v[&k] = json!(b(val)),
             "pad_steer_smooth" => {
@@ -4450,22 +4475,27 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             "mx_graphics" => v[&k] = json!(b(val)),
             "mirror_hud" => v[&k] = json!(val.trim().parse::<u8>().map(|x| x.min(7)).unwrap_or(0)),
             "windy_trees"
+            | "stars_twinkle"
             | "rain_lights"
             | "detailed_trees"
             | "road_snow"
             | "mirror_hud_every_frame"
+            | "mirror_hud_blinkers"
             | "mirror_shadows"
             | "mirror_particles"
             | "ai_wait_timed_stops_only"
+            | "ibis_auto_stop"
             | "pax_bad_driving"
             | "pax_bad_driving"
             | "pax_no_ticket"
             | "pax_board_when_stopped"
+            | "pax_board_at_standstill"
             | "passenger_connections"
             | "passenger_hailing"
             | "passenger_full_bus_reaction"
             | "pax_short_rides_stand"
             | "auto_announce"
+            | "rear_door_boarding"
             | "ambient" => v[&k] = json!(b(val)),
             "pax_late_tolerance_min" => {
                 v[&k] = json!(
@@ -4666,7 +4696,6 @@ fn units_setting(v: &str) -> &'static str {
 }
 
 // (one setting a line, as the settings file has them: rustfmt would triple it)
-#[rustfmt::skip]
 pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
     let b = |k: &str, d: bool| v.get(k).and_then(|x| x.as_bool()).unwrap_or(d) as u8;
     // a number, also as the string a select gives
@@ -5173,6 +5202,7 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         "pax_stop_numbers_exact={}\n",
         b("pax_stop_numbers_exact", false)
     ));
+    text.push_str(&format!("others_detail={}\n", b("others_detail", false)));
     text.push_str(&format!("look_sens={}\nlook_smoothing_ms={}\nsteer_look_angle={}\nsteer_look_response={}\nhead_idle={}\nhead_idle_pace={}\ntime_sync={}\nmetar_sync={}\nmetar_station={}\n", f("look_sens", 1.0).clamp(0.1, 2.0), f("look_smoothing_ms", 0.0).clamp(0.0, 200.0), f("steer_look_angle", 30.0).clamp(0.0, 60.0), f("steer_look_response", 0.25).clamp(0.05, 1.0), f("head_idle", 0.0).clamp(0.0, 1.0), f("head_idle_pace", 1.0).clamp(0.5, 2.0), b("time_sync", false), b("metar_sync", false), v.get("metar_station").and_then(|x| x.as_str()).unwrap_or("").chars().filter(|c| c.is_ascii_alphabetic()).take(4).collect::<String>().to_ascii_uppercase()));
     text.push_str(&format!(
         "pad_steer_smooth={}\n",
@@ -5215,6 +5245,7 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         f("perf_size", 1.0).clamp(0.6, 2.0)
     ));
     text.push_str(&format!("windy_trees={}\n", b("windy_trees", true)));
+    text.push_str(&format!("stars_twinkle={}\n", b("stars_twinkle", true)));
     text.push_str(&format!("rain_lights={}\n", b("rain_lights", true)));
     text.push_str(&format!("detailed_trees={}\n", b("detailed_trees", true)));
     text.push_str(&format!("road_snow={}\n", b("road_snow", false)));
@@ -5225,8 +5256,16 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
     text.push_str(&format!("sim_thread={}\n", b("sim_thread", false)));
     text.push_str(&format!("mx_graphics={}\n", b("mx_graphics", false)));
     text.push_str(&format!(
+        "rear_door_boarding={}\n",
+        b("rear_door_boarding", false)
+    ));
+    text.push_str(&format!(
         "mirror_hud_every_frame={}\n",
         b("mirror_hud_every_frame", false)
+    ));
+    text.push_str(&format!(
+        "mirror_hud_blinkers={}\n",
+        b("mirror_hud_blinkers", false)
     ));
     text.push_str(&format!(
         "mirror_shadows={}\nmirror_particles={}\n",
@@ -5260,6 +5299,7 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         b("trip_summary", true),
         b("full_tank", true)
     ));
+    text.push_str(&format!("ibis_auto_stop={}\n", b("ibis_auto_stop", false)));
     text.push_str(&format!("pax_bad_driving={}\n", b("pax_bad_driving", true)));
     text.push_str(&format!(
         "pax_late_tolerance_min={}\n",
@@ -5285,6 +5325,10 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         b("pax_board_when_stopped", false)
     ));
     text.push_str(&format!(
+        "pax_board_at_standstill={}\n",
+        b("pax_board_at_standstill", false)
+    ));
+    text.push_str(&format!(
         "passenger_connections={}\npassenger_transfer_percent={}\n",
         b("passenger_connections", false),
         f("passenger_transfer_percent", 20.0).clamp(0.0, 100.0)
@@ -5301,8 +5345,12 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         "pax_short_rides_stand={}\n",
         b("pax_short_rides_stand", false)
     ));
-    text.push_str(&format!("auto_announce={}\n", b("auto_announce", false)));
-    text.push_str(&format!("pax_no_ticket={}\n", b("pax_no_ticket", false)));
+    let ed = entry_doors_setting(v.get("pax_entry_doors").and_then(|x| x.as_str()));
+    text.push_str(&format!(
+        "auto_announce={}\npax_no_ticket={}\npax_entry_doors={ed}\n",
+        b("auto_announce", false),
+        b("pax_no_ticket", false)
+    ));
     text.push_str(&format!(
         "triple_left_angle_deg={}\ntriple_right_angle_deg={}\ntriple_eye_height_mm={}\n",
         f("triple_left_angle_deg", 45.0).clamp(0.0, 90.0),

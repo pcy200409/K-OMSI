@@ -471,6 +471,9 @@ pub struct PeopleSim {
     /// Optional visual-only response to an approaching full bus.
     pub visual_full_bus_reaction: bool,
     pub bad_driving: bool,
+    /// Which doors the passengers may get in through (#3124): as the vehicle says, the
+    /// front one only, the first two, or the rear one. Set by the app from the settings.
+    pub entry_doors: crate::people::entry_doors::EntryDoors,
     /// The fare is paid without a ticket (#2742): the passenger pays, gets the change and
     /// goes to their place instead of waiting at the desk for a ticket - and no ticket
     /// sound or ticket hand-over is made. Set by the app from the settings.
@@ -479,6 +482,10 @@ pub struct PeopleSim {
     /// ticket by themselves after a moment; `pay` - wait at the desk for the driver to
     /// sell it (and show a pass after `PAY_PATIENCE`); `walk` - no cash desk at all.
     pub boarding: String,
+    /// Rear door boarding (`rear_door_boarding` in the settings, #4055): the passengers may
+    /// get in at any door of the bus on their side of it, not only the front one - each walks
+    /// to the nearest and asks for it there.
+    pub rear_door_boarding: bool,
     /// The chance a boarding passenger takes a standing place although a seat is free
     /// (`standing_chance` in the settings).
     pub stand_chance: f32,
@@ -486,6 +493,9 @@ pub struct PeopleSim {
     /// Nobody walks to a bus that is still rolling in, nor to its shut doors: they wait at
     /// the stop until it stands still with a door open (#2757). Off as OMSI had it.
     pub board_when_stopped: bool,
+    /// With [`Self::board_when_stopped`]: the bus standing still is enough, its doors may
+    /// still be shut - they walk up while the driver opens them (#4331).
+    pub board_at_standstill: bool,
     /// The driver pressed the ticket key (`ticket_give`): sell the requested ticket.
     pub give_ticket: bool,
     /// The key that sells a ticket, as the HUD names it.

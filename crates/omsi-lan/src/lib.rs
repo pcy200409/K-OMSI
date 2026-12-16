@@ -22,6 +22,7 @@ mod join;
 pub mod mirror;
 pub mod map_pack;
 pub mod mods;
+pub mod others;
 pub mod parked;
 pub mod passenger;
 pub mod public_list;

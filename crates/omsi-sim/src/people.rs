@@ -107,6 +107,8 @@ pub mod pax_orders;
 #[rustfmt::skip]
 pub mod bodies;
 #[rustfmt::skip]
+pub mod entry_doors;
+#[rustfmt::skip]
 pub mod pose_facts;
 pub mod tag_points;
 #[rustfmt::skip]
@@ -135,6 +137,9 @@ mod paper_ticket_tests;
 #[cfg(test)]
 #[rustfmt::skip]
 mod destination_tests;
+#[cfg(test)]
+#[rustfmt::skip]
+mod entry_doors_tests;
 #[cfg(test)]
 #[rustfmt::skip]
 mod no_ticket_tests;

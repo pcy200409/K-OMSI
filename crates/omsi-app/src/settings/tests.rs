@@ -427,6 +427,18 @@ fn old_files_board_automatically() {
 }
 
 #[test]
+fn rear_door_boarding_reads_and_writes_back() {
+    // off, as OMSI 2, on a file that says nothing about it
+    assert!(!Settings::from_text("version=4\n").rear_door_boarding);
+    assert!(Settings::from_text("version=4\nrear_door_boarding=1\n").rear_door_boarding);
+    let s = Settings {
+        rear_door_boarding: true,
+        ..Default::default()
+    };
+    assert_eq!(Settings::from_text(&s.to_text()), s);
+}
+
+#[test]
 fn standing_chance_is_a_percentage() {
     assert_eq!(
         Settings::from_text("standing_chance=25\n").standing_chance,
@@ -1160,4 +1172,19 @@ fn the_arrows_view_staying_is_off_at_first_and_kept() {
     launcher["arrow_look_stays"] = serde_json::json!(true);
     let text = omsi_launcher_lib::settings_to_text(&launcher, None);
     assert!(super::Settings::from_text(&text).arrow_look_stays);
+}
+
+/// The mirror panels following the indicators (#3292) are off at first and kept through the
+/// game's and the launcher's files.
+#[test]
+fn the_mirror_panels_following_the_indicators_is_off_at_first_and_kept() {
+    assert!(!super::Settings::default().mirror_hud_blinkers);
+    let s = super::Settings::from_text("mirror_hud_blinkers=1\n");
+    assert!(s.mirror_hud_blinkers);
+    assert!(super::Settings::from_text(&s.to_text()).mirror_hud_blinkers);
+    let mut launcher = omsi_launcher_lib::settings_from_text(None);
+    assert_eq!(launcher["mirror_hud_blinkers"], false);
+    launcher["mirror_hud_blinkers"] = serde_json::json!(true);
+    let text = omsi_launcher_lib::settings_to_text(&launcher, None);
+    assert!(super::Settings::from_text(&text).mirror_hud_blinkers);
 }

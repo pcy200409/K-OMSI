@@ -237,6 +237,86 @@ fn a_braked_bus_slides_where_its_brakes_do_not_hold_and_stands_where_it_stops() 
     }
 }
 
+/// An articulated bus's rear section holds through its joint, which never sticks to the road:
+/// a bus braked on its own wheels with a heavy rear section hung on it does not creep with its
+/// wheels turned; its own tyres stick (in the realistic model; OMSI 2's holds the body as a
+/// whole), the joint holds what the rear section's brakes bear.
+#[test]
+fn a_coupled_part_holds_through_its_joint() {
+    for realistic in [false, true] {
+        let mut rb = RigidBody::from_definition(&bus(), &[]);
+        rb.realistic = realistic;
+        rb.coupled = vec![CoupledPart {
+            point: Vec3::new(0.0, -4.456, 0.503),
+            dir: Vec3::Y,
+            mass: 8000.0,
+            driven_wheels: 0,
+            radius: 0.47,
+            driven_load: 0.0,
+            brake: 20_000.0,
+            rolling: 0.0,
+            load: 78_000.0,
+            joint_load: 0.0,
+            spin: 0.0,
+            slipping: false,
+            inertia_inv: DEFAULT_INERTIA_INV,
+        }];
+        let g = plane(0.06, 0.0);
+        rb.place(DVec3::new(0.0, 50.0, 4.0), 0.0);
+        steps(&mut rb, 70.0, 20_000.0, 1.0, &g);
+        assert!(
+            rb.wheels.iter().all(|w| w.anchor.is_some() == realistic),
+            "realistic {realistic}: the body's own braked tyres stick {:?}",
+            rb.wheels
+                .iter()
+                .map(|w| w.anchor.is_some())
+                .collect::<Vec<_>>()
+        );
+        let (at, heading) = (rb.position, rb.heading_pitch_bank().0);
+        steps(&mut rb, 60.0, 20_000.0, 1.0, &g);
+        let (crept, turned) = moved(&rb, at, heading);
+        assert!(
+            crept < 1e-6 && turned < 1e-5,
+            "realistic {realistic}: crept {crept} m, turned {turned}° in a minute"
+        );
+    }
+}
+
+/// An articulated bus held by its rear section's brakes alone (a pusher's parking brake on its
+/// driven rear axle), its front wheels turned and free: in OMSI 2's model it stands still as a
+/// whole, as Omsi.exe holds it, and the push of the rear section's weight down the grade counts
+/// against those brakes. It crept down a 6 % grade when the rear section's brake did not count
+/// as one.
+#[test]
+fn a_bus_held_by_its_rear_sections_brakes_stands_still() {
+    let mut rb = RigidBody::from_definition(&bus(), &[]);
+    rb.coupled = vec![CoupledPart {
+        point: Vec3::new(0.0, -4.456, 0.503),
+        dir: Vec3::Y,
+        mass: 8000.0,
+        driven_wheels: 2,
+        radius: 0.47,
+        driven_load: 78_000.0,
+        brake: 40_000.0,
+        rolling: 500.0,
+        load: 78_000.0,
+        joint_load: 0.0,
+        spin: 0.0,
+        slipping: false,
+        inertia_inv: DEFAULT_INERTIA_INV,
+    }];
+    let g = plane(0.06, 0.0);
+    rb.place(DVec3::new(0.0, 50.0, 4.0), 0.0);
+    steps(&mut rb, 70.0, 0.0, 1.0, &g);
+    let (at, heading) = (rb.position, rb.heading_pitch_bank().0);
+    steps(&mut rb, 60.0, 0.0, 1.0, &g);
+    let (crept, turned) = moved(&rb, at, heading);
+    assert!(
+        crept < 1e-5 && turned < 1e-5,
+        "crept {crept} m, turned {turned}° in a minute"
+    );
+}
+
 /// A braked bus slides where the road's grip does not hold it, its wheels straight or turned
 /// (the realistic model's tyres hold no more than the grip along and across together, OMSI 2's
 /// holds the body no further than its tyres grip): on ice (a grip of 0.06) down an 8 % grade,

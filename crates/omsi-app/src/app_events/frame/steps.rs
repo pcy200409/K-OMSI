@@ -130,6 +130,7 @@ pub(crate) fn set_ai_environment(
         host.abs_humidity = w.temp.1;
         host.wind = crate::rain::weather_wind(w);
         host.street_cond = crate::weather_setup::street_condition(w, wetness);
+        host.snow_on_road = crate::weather_setup::snow_on_road(w);
     }
     t.set_script_environment(host.system_values(), host.wind, host.street_cond);
 }
@@ -559,10 +560,7 @@ pub(crate) fn duty_step(
         }
     }
     career.trip_driven(d.trip_run());
-    if d.take_trip_change() && p.duty_typed {
-        let (trip, stop) = d.trip_for_ibis();
-        p.set_duty_destination(trip, stop);
-    }
+    p.update_duty_ibis(d);
     let mut fonts = world.fonts.lock();
     if let Err(e) = crate::schedule_paper::update_vehicle(&mut p.vehicle, d, &mut fonts) {
         log::warn!("driver timetable paper: {e:#}");
@@ -754,6 +752,7 @@ pub(crate) fn dress_lighting(
         .collect();
     lighting.detail = settings.detail_textures;
     lighting.windy_trees = settings.windy_trees();
+    lighting.stars_twinkle = settings.stars_twinkle;
     if !settings.rain_lights {
         lighting.rain_lights = 0.0;
     }
@@ -788,10 +787,13 @@ pub(crate) fn mirror_hud_sync(
     world: &World,
     p: &Player,
     mode: u8,
+    blinkers: bool,
 ) {
     hud.set_aspects(&world.mirror_aspect.lock());
     hud.set_glass(&world.mirror_glass.lock());
     hud.sync(p, mode);
+    // (with `mirror_hud_blinkers` only the panels of the side flashing, #3292)
+    hud.follow_blinkers(blinkers.then(|| omsi_lan::game::indicator(&p.vehicle)));
 }
 
 /// The mirror panels over the picture, in the interface's `viewport` (see
