@@ -473,6 +473,7 @@ fn a_pushers_driven_rear_axle_spins_on_ice() {
         radius: 0.47,
         driven_load: 70_000.0,
         brake: 0.0,
+        rolling: 0.0,
         load: 70_000.0,
         joint_load: 0.0,
         spin: 0.0,
