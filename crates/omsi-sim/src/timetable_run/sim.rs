@@ -19,14 +19,14 @@ pub mod transit;
 pub use tours::{TourPlan, TourPlanTrip};
 
 use super::*;
-use crate::ai_traffic::TrafficSim;
 use crate::VehicleType;
+use crate::ai_traffic::TrafficSim;
 use omsi_timetable::TimetableData;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 pub use choice::{depot_file, pool_depot};
-pub use dispatch::{tour_entry, TOUR_ENTRY_LANES};
+pub use dispatch::{TOUR_ENTRY_LANES, tour_entry};
 pub use place::Placing;
 pub use take_on::{TourWay, tour_way};
 
@@ -238,7 +238,11 @@ pub struct Choice {
 pub type TrainCars = Vec<(Arc<VehicleType>, bool)>;
 
 /// A depot's vehicle: its type, its fleet from the ailists, its depot file.
-pub type DepotVehicle = (Arc<VehicleType>, Vec<omsi_map::DepotEntry>, Option<Arc<omsi_vehicle::Hof>>);
+pub type DepotVehicle = (
+    Arc<VehicleType>,
+    Vec<omsi_map::DepotEntry>,
+    Option<Arc<omsi_vehicle::Hof>>,
+);
 
 pub struct ScheduleSim {
     pub data: TimetableData,
@@ -293,6 +297,9 @@ pub struct ScheduleSim {
     player_twins: HashSet<usize>,
     /// A player tour was just taken over: its buses already on the road go at the next tick.
     purge_player_tour: bool,
+    /// LAN play (host): how far the other players' buses have got on their tours
+    /// ([`ScheduleSim::lan_bus_left`]).
+    lan_progress: TourBuses,
     /// LAN play (host): the tours the other players drive (line, tour; lower case), left to
     /// them like our own.
     lan_tours: HashSet<(String, String)>,

@@ -1563,6 +1563,9 @@
 "Bokeh": "Боке"
 "Shutter": "Затвор"
 "Motion blur (rolling shot)": "Смаз движения (съёмка в движении)"
+"Driving motion blur": "Размытие движения при вождении"
+"Driving motion blur strength": "Сила размытия движения при вождении"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Все режимы графики: изображение вытягивается от центра, когда автобус игрока набирает скорость; HUD остаётся резким"
 "Shutter speed": "Выдержка"
 "The bus stands still: nothing to blur.": "Автобус стоит: смазывать нечего."
 "Quality": "Качество"
@@ -3382,6 +3385,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Стандартный Catmull-Rom или экспериментальный FSR 1; изменения видны сразу"
 "FSR quality": "Качество FSR"
 "FSR sharpness": "Резкость FSR"
+"DLSS sharpness": "Резкость DLSS"
+"How much the picture is sharpened after DLSS; 25 % as before": "Насколько повышается резкость картинки после DLSS; 25 % — как было раньше"
 "RCAS sharpening strength": "Сила повышения резкости RCAS"
 "Ultra Quality (77%)": "Ультракачество (77%)"
 "Quality (67%)": "Качество (67%)"
@@ -4430,6 +4435,11 @@
 "Lights on in a downpour": "Свет в окнах в ливень"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Днём в сильный дождь в части окон домов горит свет - становится достаточно темно, чтобы его включить"
 
+"Buses of this session": "Автобусы этой сессии"
+"every bus": "любой автобус"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Автобусы для игроков, разделенные через ; : папки (MAN_SD200) или файлы bus. Игрок на другом автобусе будет отключен. Пусто: любой автобус."
+"only these buses can be driven here ({list})": "здесь можно водить только эти автобусы ({list})"
+
 "Read the map's passenger numbers exactly": "Точное чтение числа пассажиров с карты"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Пассажиры: остановка с 0,7 сохраняет 0,7 человека вместо округления до 1 перед умножением на плотность; выкл: округление OMSI 2"
 "Load a situation...": "Загрузить ситуацию..."
@@ -4633,3 +4643,11 @@
 "IBIS: line {line}, route {route}": "IBIS: линия {line}, маршрут {route}"
 "Mirror panels with the indicators": "Панели зеркал с поворотниками"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Панели зеркал в кабине (Ctrl+M) появляются только при мигающем поворотнике: левый показывает левое зеркало, правый — правое, аварийка — все"
+"Missing font replacement": "Замена отсутствующих шрифтов"
+
+"Traction": "Тяга"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Насколько громок двигатель автобуса, за рулём которого вы находитесь (также для трамваев и троллейбусов)"
+
+"Time format": "Формат времени"
+"24-hour": "24 часа"
+"12-hour (AM/PM)": "12 часов (AM/PM)"

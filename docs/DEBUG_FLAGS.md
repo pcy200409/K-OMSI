@@ -67,7 +67,7 @@ effect. On Android, `openOMSI/env.txt` holds `NAME=value` lines that are set bef
 | `OMSI_DEBUG_POPULATION` | bool | off | use | sim | Log where cars appear and vanish relative to the view. |
 | `OMSI_DEBUG_PROPS` | bool | off | use | app, app-mx | Log the destination-display (matrix) variables. |
 | `OMSI_DEBUG_PUDDLES` | num | 0 | use | render, render-mx | Puddle debug view (a number selects it). |
-| `OMSI_DEBUG_RAIN` | bool | off | use | scene, scene-mx | Log the tyres' spray and puddles. |
+| `OMSI_DEBUG_RAIN` | bool | off | use | app, scene, scene-mx | Log the tyres' spray and puddles. |
 | `OMSI_DEBUG_RASTER` | text | - | use | scene, scene-mx | x,y: log the ground raster at that point. |
 | `OMSI_DEBUG_REPEATERS` | bool | off | use | world | Log repeater objects whose spline chain disagrees with the map. |
 | `OMSI_DEBUG_REST` | bool | off | use | app, app-mx | Log where the bus came to rest on the ground after spawning. |
@@ -431,7 +431,7 @@ effect. On Android, `openOMSI/env.txt` holds `NAME=value` lines that are set bef
 | `OMSI_AVATARS_DIR` | text | - | use | platform | The folder of the passenger avatars (its pack.json), instead of `avatars` beside the program or in ~/.openomsi. |
 | `OMSI_BACKEND` | text | settings | use | app, app-mx | vulkan, dx12, metal, gl or angle (dx11, d3d11; Windows): the graphics API tried first (overrides the settings). Set at runtime by the launcher and on Android. |
 | `OMSI_CLOUDFLARED` | text | - | use | net | Path of the cloudflared binary for the LAN tunnel (searched after the game's folder, before the PATH). |
-| `OMSI_CONTENT` | text | beside the game | use | app, app-mx, cfg, launcher-core, sim | The content folder (mods, archives, screenshots). Set at runtime on Android and iOS. |
+| `OMSI_CONTENT` | text | beside the game | use | app, app-mx, cfg, sim | The content folder (mods, archives, screenshots). Set at runtime on Android and iOS. |
 | `OMSI_CONTENT_ZIP` | text | - | use | cfg | Extra content archives, separated like PATH (as --content-zip). |
 | `OMSI_GUARD_STATE` | text | - | use | guard, launcher-api | Set by the start guard for the process it notes: <pid>:<its state file> (what the watcher reads). |
 | `OMSI_HEALTH_URL` | text | built-in | use | platform | Another list of broken releases (URL or file:///...json) for the start guard instead of release/health.json on GitHub. |
@@ -452,6 +452,7 @@ effect. On Android, `openOMSI/env.txt` holds `NAME=value` lines that are set bef
 | `OMSI_TOMORROW_KEY_FILE` | text | settings/tomorrow-api-key.txt | use | app, app-mx, platform | Private text file containing the player's Tomorrow.io API key. |
 | `OMSI_TROLLEY_FILE` | text | - | use | app, app-mx | The overhead wire description (trolley.txt) to use instead of the map's own. |
 | `OMSI_UPDATE_URL` | text | built-in | use | app, app-mx, platform | Another release description (URL or file:///...json) for the update check. |
+| `OMSI_USER_DIR` | text | ~/.openomsi | use | cfg | The settings folder (settings, logs, caches), instead of ~/.openomsi or the one openomsi-folders.cfg names. |
 | `OMSI_WINE` | text | PATH | use | plugin | The Wine binary for Windows plugins. |
 
 ## Build

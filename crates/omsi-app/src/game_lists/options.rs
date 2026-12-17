@@ -71,6 +71,7 @@ pub(super) fn option_now(app: &App, verb: &str, arg: &str) -> Option<f32> {
         "night_brightness" => s.night_brightness,
         "auto_exposure" => s.auto_exposure,
         "fsr_sharpness" => s.fsr_sharpness,
+        "dlss_sharpness" => s.dlss_sharpness,
         "reflections" => s.reflections,
         "road_glare" => s.road_glare,
         "traffic_headlights" => s.traffic_headlights,
@@ -146,7 +147,7 @@ pub(super) fn option_now(app: &App, verb: &str, arg: &str) -> Option<f32> {
         "temp" => app.session.weather.as_ref()?.temp.0,
         "wind_speed" => app.session.weather.as_ref()?.wind.1,
         "wind_dir" => app.session.weather.as_ref()?.wind.0.rem_euclid(360.0),
-        _ => return None,
+        _ => return option_now_more(app, verb),
     })
 }
 
@@ -254,6 +255,10 @@ pub(super) fn option_set(
         "fsr_sharpness" => {
             app.settings.fsr_sharpness = v.clamp(0.0, 1.0);
             Some(("fsr_sharpness", app.settings.fsr_sharpness.to_string()))
+        }
+        "dlss_sharpness" => {
+            app.settings.dlss_sharpness = v.clamp(0.0, 1.0);
+            Some(("dlss_sharpness", app.settings.dlss_sharpness.to_string()))
         }
         "reflections" => {
             app.settings.reflections = v.clamp(0.0, 1.0);
@@ -588,8 +593,44 @@ fn option_set_environment(
             app.edit_weather(|w| w.wind.0 = v);
             None
         }
+        "driving_motion_blur_intensity" => {
+            app.settings.driving_motion_blur_intensity = v.clamp(0.0, 1.0);
+            Some((
+                "driving_motion_blur_intensity",
+                app.settings.driving_motion_blur_intensity.to_string(),
+            ))
+        }
         _ => set_graphics_brightness(app, verb, v),
     }
+}
+
+/// The driving motion blur's switch (#3743), read from `toggle_now`'s last arm.
+fn toggle_now_more(app: &App, id: &str) -> Option<bool> {
+    let s = &app.settings;
+    Some(match id {
+        "driving_motion_blur" => s.driving_motion_blur,
+        _ => return None,
+    })
+}
+
+/// The driving motion blur's switch (#3743), set from `toggle_set`'s last step.
+fn toggle_set_more(app: &mut App, id: &str, on: bool, bit: String) -> Option<(&'static str, String)> {
+    match id {
+        "driving_motion_blur" => {
+            app.settings.driving_motion_blur = on;
+            Some(("driving_motion_blur", bit))
+        }
+        _ => None,
+    }
+}
+
+/// The driving motion blur's strength (#3743), read from `option_now`'s last arm.
+fn option_now_more(app: &App, verb: &str) -> Option<f32> {
+    let s = &app.settings;
+    Some(match verb {
+        "driving_motion_blur_intensity" => s.driving_motion_blur_intensity,
+        _ => return None,
+    })
 }
 
 /// The two new graphics sliders, kept separate to avoid growing the already-long
@@ -777,7 +818,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "voice_enabled" => s.voice_enabled,
         "voice_all_off" => s.voice_all_off,
         "voice_talker_list" => s.voice_talker_list,
-        _ => return None,
+        _ => return toggle_now_more(app, id),
     })
 }
 
@@ -1437,7 +1478,7 @@ fn toggle_set_graphics_and_controls(
             app.settings.voice_talker_list = on;
             Some(("voice_talker_list", bit))
         }
-        _ => None,
+        _ => toggle_set_more(app, id, on, bit),
     }
 }
 

@@ -1049,6 +1049,9 @@
 "Bokeh": "Бокэ"
 "Shutter": "Затвор"
 "Motion blur (rolling shot)": "Размыццё руху (здымка ў руху)"
+"Driving motion blur": "Руховае размыццё падчас кіравання"
+"Driving motion blur strength": "Сіла руховага размыцця падчас кіравання"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Усе графічныя рэжымы: выява расцягваецца ад цэнтра, калі аўтобус гульца набірае хуткасць, а HUD застаецца рэзкім"
 "Shutter speed": "Вытрымка"
 "The bus stands still: nothing to blur.": "Аўтобус стаіць: няма чаго размываць."
 "Quality": "Якасць"
@@ -2225,6 +2228,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Стандартны Catmull-Rom або эксперыментальны FSR 1; змены відаць адразу"
 "FSR quality": "Якасць FSR"
 "FSR sharpness": "Рэзкасць FSR"
+"DLSS sharpness": "Рэзкасць DLSS"
+"How much the picture is sharpened after DLSS; 25 % as before": "Наколькі павышаецца рэзкасць выявы пасля DLSS; 25 % — як раней"
 "RCAS sharpening strength": "Сіла павышэння рэзкасці RCAS"
 "Ultra Quality (77%)": "Ультраякасць (77%)"
 "Quality (67%)": "Якасць (67%)"
@@ -3271,6 +3276,11 @@
 "Lights on in a downpour": "Святло ў залеву"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Удзень у моцны дождж у частцы вокнаў дамоў гарыць святло - становіцца досыць цёмна, каб яго ўключыць"
 
+"Buses of this session": "Аўтобусы гэтай сесіі"
+"every bus": "любы аўтобус"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Аўтобусы для гульцоў, падзеленыя праз ;. Пуста: любы аўтобус."
+"only these buses can be driven here ({list})": "тут можна кіраваць толькі гэтымі аўтобусамі ({list})"
+
 "Read the map's passenger numbers exactly": "Дакладнае чытанне колькасці пасажыраў з карты"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Пасажыры: прыпынак з 0,7 захоўвае 0,7 чалавека замест акруглення да 1 перад шчыльнасцю; выкл: акругленне OMSI 2"
 "Load a situation...": "Загрузіць сітуацыю..."
@@ -3442,3 +3452,11 @@
 "IBIS: line {line}, route {route}": "IBIS: лінія {line}, маршрут {route}"
 "Mirror panels with the indicators": "Панэлі люстэркаў з паказальнікамі павароту"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Панэлі люстэркаў у кабіне (Ctrl+M) з'яўляюцца толькі пры міганні паказальніка: левы паказвае левае люстэрка, правы — правае, аварыйная сігналізацыя — усе"
+"Missing font replacement": "Замена адсутных шрыфтоў"
+
+"Traction": "Цяга"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Як гучны рухавік аўтобуса, якім вы кіруеце (таксама трамваі і тралейбусы)"
+
+"Time format": "Фармат часу"
+"24-hour": "24 гадзіны"
+"12-hour (AM/PM)": "12 гадзін (AM/PM)"

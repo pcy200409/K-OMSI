@@ -1050,6 +1050,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Zár"
 "Motion blur (rolling shot)": "Bemozdulás (követő fotó)"
+"Driving motion blur": "Mozgáséléklet vezetés közben"
+"Driving motion blur strength": "Mozgáséléklet erőssége vezetés közben"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Minden grafikus módban: a kép a középpontból nyúlik ki, amikor a játékos busza gyorsul, a HUD éles marad"
 "Shutter speed": "Záridő"
 "The bus stands still: nothing to blur.": "A busz áll: nincs mit elmosni."
 "Quality": "Minőség"
@@ -2226,6 +2229,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Normál Catmull-Rom vagy kísérleti FSR 1; a változás azonnal látszik"
 "FSR quality": "FSR minőség"
 "FSR sharpness": "FSR élesség"
+"DLSS sharpness": "DLSS élesség"
+"How much the picture is sharpened after DLSS; 25 % as before": "Mennyire élesedjen a kép a DLSS után; 25 % a korábbi érték"
 "RCAS sharpening strength": "RCAS élesítés erőssége"
 "Ultra Quality (77%)": "Ultra minőség (77%)"
 "Quality (67%)": "Minőség (67%)"
@@ -3272,6 +3277,11 @@
 "Lights on in a downpour": "Világítás felhőszakadáskor"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Nappal, erős esőben néhány ház ablakában ég a villany, mert elég sötét lesz ahhoz, hogy felkapcsolják"
 
+"Buses of this session": "Ezen munkamenet buszai"
+"every bus": "minden busz"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "A játékosok által vezethető buszok, ; jellel elválasztva. Üres: minden busz."
+"only these buses can be driven here ({list})": "itt csak ezek a buszok vezethetők ({list})"
+
 "Read the map's passenger numbers exactly": "A térkép utasszámainak pontos beolvasása"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Utasok: a 0,7 értékű megálló 0,7 embert tart meg a kerekítés helyett a sűrűség előtt; kikapcsolva: OMSI 2 kerekítés"
 "Load a situation...": "Helyzet betöltése..."
@@ -3444,3 +3454,11 @@
 "IBIS: line {line}, route {route}": "IBIS: {line}. vonal, {route}. útvonal"
 "Mirror panels with the indicators": "Tükörpanelek az irányjelzővel"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "A fülke tükörpaneljei (Ctrl+M) csak villogó irányjelzőnél jelennek meg: a bal a bal tükröt mutatja, a jobb a jobbat, a vészvillogó mindet"
+"Missing font replacement": "Hiányzó betűtípusok helyettesítése"
+
+"Traction": "Hajtás"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Mennyire hangos a vezetett busz motorja (villamosok és trolibuszok esetén is)"
+
+"Time format": "Időformátum"
+"24-hour": "24 órás"
+"12-hour (AM/PM)": "12 órás (AM/PM)"

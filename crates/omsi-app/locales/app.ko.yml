@@ -757,6 +757,9 @@
 "Bokeh": "보케"
 "Shutter": "셔터"
 "Motion blur (rolling shot)": "모션 블러 (패닝)"
+"Driving motion blur": "주행 모션 블러"
+"Driving motion blur strength": "주행 모션 블러 강도"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "모든 그래픽 모드: 플레이어 버스가 가속할 때 화면이 중심에서 바깥으로 늘어나며, HUD는 선명하게 유지됩니다"
 "Shutter speed": "셔터 속도"
 "The bus stands still: nothing to blur.": "버스가 정지해 있어 흐릴 것이 없습니다."
 "Quality": "품질"
@@ -1984,6 +1987,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "표준 Catmull-Rom 또는 실험적 FSR 1. 변경 사항이 바로 적용됩니다"
 "FSR quality": "FSR 품질"
 "FSR sharpness": "FSR 선명도"
+"DLSS sharpness": "DLSS 선명도"
+"How much the picture is sharpened after DLSS; 25 % as before": "DLSS 이후 화면을 얼마나 선명하게 할지 정합니다. 25 %는 이전과 같습니다"
 "RCAS sharpening strength": "RCAS 샤프닝 강도"
 "Ultra Quality (77%)": "울트라 품질 (77%)"
 "Quality (67%)": "품질 (67%)"
@@ -3076,6 +3081,11 @@
 "to the right": "오른쪽으로"
 "Lights on in a downpour": "폭우 시 창문 불빛"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "낮에 폭우가 내리면 불을 켤 만큼 어두워져 일부 집 창문에 불이 켜집니다"
+
+"Buses of this session": "이 세션의 버스"
+"every bus": "모든 버스"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "플레이어가 운전할 수 있는 버스 목록(;로 구분). 빈칸: 모든 버스."
+"only these buses can be driven here ({list})": "여기서는 이 버스들만 운전할 수 있습니다 ({list})"
 
 "Read the map's passenger numbers exactly": "지도의 승객 수 정확히 읽기"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "승객: 0.7로 지정된 정류장은 밀도 곱하기 전에 1로 반올림되지 않고 0.7명을 유지합니다. 꺼짐: OMSI 2 기본 반올림"
@@ -4231,3 +4241,11 @@
 "IBIS: line {line}, route {route}": "IBIS: 노선 {line}, 경로 {route}"
 "Mirror panels with the indicators": "방향지시등과 연동되는 미러 패널"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "운전석 미러 패널(Ctrl+M)은 방향지시등이 깜빡일 때만 나타납니다: 왼쪽은 왼쪽 미러, 오른쪽은 오른쪽 미러, 비상등은 모두"
+"Missing font replacement": "누락된 글꼴 대체"
+
+"Traction": "견인"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "운전 중인 버스 모터의 소리 크기(전차와 트롤리버스도 포함)"
+
+"Time format": "시간 형식"
+"24-hour": "24시간제"
+"12-hour (AM/PM)": "12시간제 (AM/PM)"

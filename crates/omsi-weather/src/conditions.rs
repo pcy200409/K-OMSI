@@ -43,13 +43,33 @@ pub fn cloud_drift_step(d: &mut [f64; 4], w: &Weather, secs: f64) {
     d[3] = (d[3] + omsi_dir.cos() * speed * secs).rem_euclid(period);
 }
 
-/// How wet the roads are: rain soaks them in a few minutes, sunshine dries them in about
-/// twenty. `secs` is how long this weather has been running.
+/// The air's velocity (m/s, world: x east, y north, z up) in this weather, as Omsi.exe
+/// works it out every frame (`TWeather.Calculate`, 0x753428, its `ActualWindVec`):
+/// `-speed * (sin, cos)` of the direction times pi/200. The wind blows *from* the
+/// direction given, as the METAR reader at 0x63ce40 stores it (degrees), but Omsi.exe
+/// turns it with pi/200 - as if it were in gradians - so a 90 deg wind comes from 81 deg,
+/// and 360 deg from 324. The smoke (0x5a238c), the rain and snow (`precipVec`, the fall
+/// plus this, 0x755798) and the classic clouds (see `cloud_drift_step`) all move with it,
+/// so everything here that the air carries takes this one vector.
+pub fn wind_vector(w: &Weather) -> glam::Vec3 {
+    let (dir, speed) = w.wind;
+    let a = dir * std::f32::consts::PI / 200.0;
+    -speed * glam::Vec3::new(a.sin(), a.cos(), 0.0)
+}
+
+/// How long a soaked road takes to dry once nothing falls (game seconds).
+pub const DRYING_SECS: f32 = 1200.0;
+
+/// How wet the roads are after `secs` more of this weather (game seconds: still while
+/// paused, faster with the time sped up), from `start`: rain soaks them in a few minutes,
+/// and once it stops they dry in twenty minutes whatever the temperature - as openOMSI did
+/// before #4677, which kept them wet below 0 degC for good (permanent black ice, see
+/// `omsi_sim::vehicle::road_grip`) and wetted them with melting snow, neither from OMSI 2.
 pub fn road_wetness(rate: f32, secs: f64, start: f32) -> f32 {
     if rate > 0.0 {
         (start + secs as f32 * rate / 180.0).clamp(0.0, 1.0)
     } else {
-        (start - secs as f32 / 1200.0).clamp(0.0, 1.0)
+        (start - secs as f32 / DRYING_SECS).clamp(0.0, 1.0)
     }
 }
 
@@ -160,6 +180,58 @@ pub fn overcast(kind: &str) -> Option<bool> {
         .map(|t| t.overcast);
     known.push((kind.to_string(), o));
     o
+}
+
+/// The weather's precipitation strength (0..1, of its 255) whatever falls, or nothing: the
+/// scripts' `PrecipRate` system variable, which Omsi.exe sets every frame to the
+/// strength / 255 alone (0x6ff020) - a `#CAVOK` weather's `0` / `32` reads 0.125 there,
+/// where `precip_of` says nothing falls.
+pub fn precip_strength(w: &Weather) -> f32 {
+    (w.precip.get(1).copied().unwrap_or(0.0) / 255.0).clamp(0.0, 1.0)
+}
+
+#[cfg(test)]
+mod drying_tests {
+    use super::*;
+
+    /// Rain soaks a road in a few minutes; once it stops the road dries in twenty minutes of
+    /// game time.
+    #[test]
+    fn rain_soaks_and_a_road_dries_in_twenty_minutes() {
+        assert!((road_wetness(1.0, 90.0, 0.0) - 0.5).abs() < 1e-6);
+        assert_eq!(road_wetness(1.0, 600.0, 0.0), 1.0);
+        assert!((road_wetness(0.0, 600.0, 1.0) - 0.5).abs() < 1e-6);
+        assert_eq!(road_wetness(0.0, 1200.0, 1.0), 0.0);
+    }
+
+    /// A frost no longer keeps the water on the road for good: the drying does not depend
+    /// on the weather, so a wet road in a frost (black ice while it lasts) dries as any.
+    /// Before, a session that began with a wet road below 0 degC kept grip 0.12 for ever.
+    #[test]
+    fn a_wet_road_in_a_frost_dries_as_any() {
+        let left = road_wetness(0.0, 3600.0, 0.7);
+        assert_eq!(left, 0.0);
+    }
+}
+
+#[cfg(test)]
+mod strength_tests {
+    use super::*;
+
+    #[test]
+    fn the_strength_reads_whatever_falls() {
+        let w = |precip: Vec<f32>| Weather {
+            precip,
+            ..Weather::default()
+        };
+        // #CAVOK's "0 / 32": nothing falls, yet the scripts read 32 / 255
+        let cavok = w(vec![0.0, 32.0]);
+        assert_eq!(precip_of(&cavok), (0, 0.0));
+        assert_eq!(precip_strength(&cavok), 32.0 / 255.0);
+        assert_eq!(precip_strength(&w(vec![1.0, 255.0])), 1.0);
+        assert_eq!(precip_strength(&w(vec![2.0])), 0.0);
+        assert_eq!(precip_strength(&w(vec![])), 0.0);
+    }
 }
 
 /// The road under the wheels as the scripts and the sound configurations read it

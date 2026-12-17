@@ -900,7 +900,19 @@ impl App {
                                 t.set_lan_seed(lan::population_seed(lan));
                             }
                             if self.args.traffic > 0 {
-                                t.precache_random(&w, &renderer, &mut scene);
+                                let centers: Vec<glam::DVec3> = self
+                                    .player
+                                    .as_ref()
+                                    .map(|p| p.vehicle.position)
+                                    .into_iter()
+                                    .collect();
+                                t.precache_random(
+                                    &w,
+                                    &renderer,
+                                    &mut scene,
+                                    &centers,
+                                    &mut self.perf.texture_cut_at,
+                                );
                             }
                             t.day_time = parse_time(&self.args.time);
                             self.gfx.sim_view.traffic = Default::default();
@@ -917,12 +929,16 @@ impl App {
                                 lan::population_seed(lan) ^ 0x746f_7572_5f62_7573,
                             );
                         }
+                        let centers: Vec<glam::DVec3> =
+                            self.player.as_ref().map(|p| p.vehicle.position).into_iter().collect();
                         sch.precache(
                             &w,
                             &renderer,
                             &mut scene,
                             self.session.traffic.as_mut(),
                             parse_time(&self.args.time),
+                            &centers,
+                            &mut self.perf.texture_cut_at,
                         );
                         if let (Some(line), Some(p)) = (&self.args.line, self.player.as_mut()) {
                             self.session.duty = match sch.player_duty(
@@ -1439,7 +1455,10 @@ impl CamCarry {
 #[rustfmt::skip]
 crate::app::stage_ctx!(
     /// The streaming stage's part of the game.
-    StreamingCx { reads: [view, net, sound, weather, world], writes: [gfx, player, traffic, menus] }
+    StreamingCx {
+        reads: [view, net, sound, weather, world],
+        writes: [gfx, player, traffic, menus]
+    }
 );
 
 /// Stream the tiles around the camera and the player's bus (whose ground must stay when

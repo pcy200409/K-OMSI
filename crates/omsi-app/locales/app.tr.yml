@@ -1051,6 +1051,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Deklanşör"
 "Motion blur (rolling shot)": "Hareket bulanıklığı (takip çekimi)"
+"Driving motion blur": "Sürüş hareket bulanıklığı"
+"Driving motion blur strength": "Sürüş hareket bulanıklığı gücü"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Tüm grafik modlarında: oyuncunun otobüsü hızlandıkça görüntü merkezden dışa doğru çizilir, HUD net kalır"
 "Shutter speed": "Enstantane"
 "The bus stands still: nothing to blur.": "Otobüs duruyor: bulanıklaştıracak bir şey yok."
 "Quality": "Kalite"
@@ -2236,6 +2239,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Standart Catmull-Rom ya da deneysel FSR 1; değişiklikler hemen görünür"
 "FSR quality": "FSR kalitesi"
 "FSR sharpness": "FSR keskinliği"
+"DLSS sharpness": "DLSS keskinliği"
+"How much the picture is sharpened after DLSS; 25 % as before": "DLSS'ten sonra görüntünün ne kadar keskinleştirileceği; 25 % eskisi gibi"
 "RCAS sharpening strength": "RCAS keskinleştirme gücü"
 "Ultra Quality (77%)": "Ultra kalite (%77)"
 "Quality (67%)": "Kalite (%67)"
@@ -3284,6 +3289,11 @@
 "Lights on in a downpour": "Sağanakta yanan ışıklar"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Gündüz şiddetli yağmurda bazı evlerin pencerelerinde ışık yanar, çünkü ışığı açacak kadar karanlık olur"
 
+"Buses of this session": "Bu oturumun otobüsleri"
+"every bus": "her otobüs"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Oyuncuların sürebileceği otobüsler, ; ile ayrılmış. Boş: her otobüs."
+"only these buses can be driven here ({list})": "burada yalnızca bu otobüsler sürülebilir ({list})"
+
 "Read the map's passenger numbers exactly": "Haritanın yolcu sayılarını tam olarak oku"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Yolcular: 0,7 olan durak yoğunluktan önce 1'e yuvarlanmak yerine 0,7 kalır; kapalı: OMSI 2 yuvarlaması"
 "Load a situation...": "Durum yükle..."
@@ -3456,3 +3466,11 @@
 "IBIS: line {line}, route {route}": "IBIS: hat {line}, güzergâh {route}"
 "Mirror panels with the indicators": "Sinyallerle ayna panelleri"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Kabindeki ayna panelleri (Ctrl+M) yalnızca bir sinyal yanıp sönerken görünür: sol sinyal sol aynayı, sağ sinyal sağ aynayı, dörtlüler hepsini gösterir"
+"Missing font replacement": "Eksik yazı tipini değiştir"
+
+"Traction": "Çekiş"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Sürdüğünüz otobüsün motorunun ne kadar sesli olduğu (tramvay ve troleybüsler de dahil)"
+
+"Time format": "Saat biçimi"
+"24-hour": "24 saat"
+"12-hour (AM/PM)": "12 saat (AM/PM)"

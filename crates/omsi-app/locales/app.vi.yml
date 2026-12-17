@@ -757,6 +757,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Màn trập"
 "Motion blur (rolling shot)": "Nhòe chuyển động (lia máy)"
+"Driving motion blur": "Làm mờ chuyển động khi lái"
+"Driving motion blur strength": "Cường độ làm mờ chuyển động khi lái"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Tất cả chế độ đồ họa: khung hình kéo dài ra từ trung tâm khi xe khách của người chơi tăng tốc, HUD vẫn sắc nét"
 "Shutter speed": "Tốc độ màn trập"
 "The bus stands still: nothing to blur.": "Xe buýt đang đứng yên: không có gì để làm nhòe."
 "Quality": "Chất lượng"
@@ -1933,6 +1936,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Catmull-Rom tiêu chuẩn hoặc FSR 1 thử nghiệm; thay đổi có hiệu lực ngay"
 "FSR quality": "Chất lượng FSR"
 "FSR sharpness": "Độ sắc nét FSR"
+"DLSS sharpness": "Độ sắc nét DLSS"
+"How much the picture is sharpened after DLSS; 25 % as before": "Mức làm nét hình ảnh sau DLSS; 25 % như trước"
 "RCAS sharpening strength": "Mức làm sắc nét RCAS"
 "Ultra Quality (77%)": "Chất lượng siêu cao (77%)"
 "Quality (67%)": "Chất lượng (67%)"
@@ -2979,6 +2984,11 @@
 "Lights on in a downpour": "Đèn bật khi mưa lớn"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Ban ngày khi mưa to, một số cửa sổ nhà sáng đèn vì trời đủ tối để bật đèn"
 
+"Buses of this session": "Xe buýt của phiên này"
+"every bus": "mọi xe buýt"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Các xe buýt người chơi được phép lái, phân tách bằng ;. Trống: mọi xe buýt."
+"only these buses can be driven here ({list})": "ở đây chỉ có thể lái những xe buýt này ({list})"
+
 "Read the map's passenger numbers exactly": "Đọc chính xác số lượng hành khách của bản đồ"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Hành khách: điểm dừng có 0,7 sẽ giữ 0,7 người thay vì làm tròn lên 1 trước mật độ; tắt: làm tròn của OMSI 2"
 "Load a situation...": "Tải một tình huống..."
@@ -3151,3 +3161,11 @@
 "IBIS: line {line}, route {route}": "IBIS: tuyến {line}, lộ trình {route}"
 "Mirror panels with the indicators": "Bảng gương theo đèn xi-nhan"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Các bảng gương trong cabin (Ctrl+M) chỉ hiện khi đèn xi-nhan nhấp nháy: bên trái hiện gương trái, bên phải hiện gương phải, đèn cảnh báo hiện tất cả"
+"Missing font replacement": "Thay thế phông chữ bị thiếu"
+
+"Traction": "Lực kéo"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Mức độ to của động cơ xe buýt bạn đang lái (cả xe điện và xe buýt dùng dây điện)"
+
+"Time format": "Định dạng giờ"
+"24-hour": "24 giờ"
+"12-hour (AM/PM)": "12 giờ (AM/PM)"

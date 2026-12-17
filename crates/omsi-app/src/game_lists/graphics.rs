@@ -126,6 +126,7 @@ fn restore_runtime_graphics(
     target.frame_generation = source.frame_generation.clone();
     target.fsr_quality = source.fsr_quality.clone();
     target.fsr_sharpness = source.fsr_sharpness.clone();
+    target.dlss_sharpness = source.dlss_sharpness;
     target.anisotropy = source.anisotropy.clone();
     target.shadow_size = source.shadow_size.clone();
     target.ssao = source.ssao.clone();
@@ -134,6 +135,8 @@ fn restore_runtime_graphics(
     target.detail_textures = source.detail_textures.clone();
     target.night_brightness = source.night_brightness.clone();
     target.auto_exposure = source.auto_exposure.clone();
+    target.driving_motion_blur = source.driving_motion_blur;
+    target.driving_motion_blur_intensity = source.driving_motion_blur_intensity;
     target.led_glow = source.led_glow.clone();
     target.led_mips = source.led_mips.clone();
     target.shadow_blobs = source.shadow_blobs.clone();

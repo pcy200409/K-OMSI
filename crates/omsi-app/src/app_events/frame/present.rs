@@ -18,7 +18,27 @@ pub(super) fn lighting(
     daylight: omsi_sim::Daylight,
 ) -> omsi_render::Lighting {
     if let Some(w) = cx.weather.weather.as_ref() {
-        *cx.weather.wetness = road_wetness(precip_of(w).1, dt as f64, *cx.weather.wetness);
+        // (on the game's clock: still while paused, faster with the time sped up)
+        let secs = if *cx.clock.paused {
+            0.0
+        } else {
+            dt * crate::app_impl::time_speed(cx.common.settings, cx.net) as f32
+        };
+        let rate = precip_of(w).1;
+        *cx.weather.wetness = road_wetness(rate, secs as f64, *cx.weather.wetness);
+        // (once every ten seconds of the game's time)
+        static LOGGED: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(i64::MIN);
+        let tens = (cx.clock.clock.time / 10.0).floor() as i64;
+        if omsi_cfg::flags::OMSI_DEBUG_RAIN.is_set()
+            && LOGGED.swap(tens, std::sync::atomic::Ordering::Relaxed) != tens
+        {
+            log::info!(
+                "road wetness {:.3} (rain {rate:.2}, {:.1} °C; a soaked road dries in {:.0} s)",
+                *cx.weather.wetness,
+                w.temp.0,
+                crate::weather_setup::DRYING_SECS
+            );
+        }
     }
     cx.weather.flood.tick(cx.common.settings.flood, cx.world.world.as_deref(), cx.weather.weather.as_ref(), dt);
     cx.weather.flood.affect_player(cx.player.player.as_mut().map(|p| &mut p.vehicle));
@@ -122,6 +142,26 @@ impl App {
             // the photo mode's pictures (the window shows the developed photo)
             if self.photo.is_some() {
                 self.photo_render(lighting);
+            }
+            // Driving motion blur follows the player bus's own speed, not the weather's.
+            // Set after the photo and screenshot renders, so those stay unchanged.
+            let blur_amount = if self.settings.driving_motion_blur
+                && self.photo.is_none()
+                && !self.paused
+                && matches!(self.view.as_str(), "driver" | "pax" | "outside")
+            {
+                self.player
+                    .as_ref()
+                    .map(|p| {
+                        (p.vehicle.physics.speed.abs() / 30.0).clamp(0.0, 1.0)
+                            * self.settings.driving_motion_blur_intensity
+                    })
+                    .unwrap_or(0.0)
+            } else {
+                0.0
+            };
+            if let Some(r) = self.renderer.as_mut() {
+                r.set_driving_motion_blur(blur_amount);
             }
             let (frame, view, shown_nothing) = self.frame_acquire(&mut reconfigure);
             let presented = frame.is_some();

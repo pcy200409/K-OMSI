@@ -1053,6 +1053,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Závěrka"
 "Motion blur (rolling shot)": "Rozmazání pohybem (panning)"
+"Driving motion blur": "Pohybové rozmazání při jízdě"
+"Driving motion blur strength": "Síla pohybového rozmazání při jízdě"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Všechny grafické režimy: pohled se táhne od středu, když autobus hráče zvyšuje rychlost, HUD zůstává ostrý"
 "Shutter speed": "Čas závěrky"
 "The bus stands still: nothing to blur.": "Autobus stojí: není co rozmazat."
 "Quality": "Kvalita"
@@ -2238,6 +2241,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Standardní Catmull-Rom nebo experimentální FSR 1; změny se projeví ihned"
 "FSR quality": "Kvalita FSR"
 "FSR sharpness": "Ostrost FSR"
+"DLSS sharpness": "Ostrost DLSS"
+"How much the picture is sharpened after DLSS; 25 % as before": "Jak moc se obraz po DLSS doostří; 25 % jako dříve"
 "RCAS sharpening strength": "Síla doostření RCAS"
 "Ultra Quality (77%)": "Ultra kvalita (77%)"
 "Quality (67%)": "Kvalita (67%)"
@@ -3286,6 +3291,11 @@
 "Lights on in a downpour": "Světla při lijáku"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Za silného deště se ve dne rozsvítí některá okna domů, protože je dost tma na rozsvícení"
 
+"Buses of this session": "Autobusy této relace"
+"every bus": "každý autobus"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Autobusy povolené pro hráče, oddělené středníkem ; : složky nebo soubory .bus. Hráč s jiným autobusem bude odpojen. Prázdné: každý autobus."
+"only these buses can be driven here ({list})": "zde lze řídit pouze tyto autobusy ({list})"
+
 "Read the map's passenger numbers exactly": "Číst přesný počet cestujících z mapy"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Cestující: zastávka s 0,7 si zachová 0,7 člověka místo zaokrouhlení na 1 před hustotou; vypnuto: zaokrouhlování OMSI 2"
 "Load a situation...": "Načíst situaci..."
@@ -3458,3 +3468,11 @@
 "IBIS: line {line}, route {route}": "IBIS: linka {line}, trasa {route}"
 "Mirror panels with the indicators": "Panely zrcátek s blinkry"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Panely zrcátek v kabině (Ctrl+M) se zobrazí jen při blikání blinkru: levý ukáže levé zrcátko, pravý pravé, výstražná světla všechna"
+"Missing font replacement": "Náhrada chybějících písem"
+
+"Traction": "Trakce"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Jak hlasitý je motor autobusu, který řídíte (také u tramvají a trolejbusů)"
+
+"Time format": "Formát času"
+"24-hour": "24hodinový"
+"12-hour (AM/PM)": "12hodinový (AM/PM)"

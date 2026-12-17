@@ -757,6 +757,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Pengatup"
 "Motion blur (rolling shot)": "Kabur gerakan (panning)"
+"Driving motion blur": "Kabur gerakan semasa memandu"
+"Driving motion blur strength": "Kekuatan kabur gerakan semasa memandu"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Semua mod grafik: paparan meregang dari tengah apabila bas pemain memecut, dengan HUD kekal tajam"
 "Shutter speed": "Kelajuan pengatup"
 "The bus stands still: nothing to blur.": "Bas tidak bergerak: tiada apa untuk dikaburkan."
 "Quality": "Kualiti"
@@ -1933,6 +1936,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Catmull-Rom standard atau FSR 1 eksperimen; perubahan terus kelihatan"
 "FSR quality": "Kualiti FSR"
 "FSR sharpness": "Ketajaman FSR"
+"DLSS sharpness": "Ketajaman DLSS"
+"How much the picture is sharpened after DLSS; 25 % as before": "Sejauh mana gambar ditajamkan selepas DLSS; 25 % seperti sebelum ini"
 "RCAS sharpening strength": "Kekuatan penajaman RCAS"
 "Ultra Quality (77%)": "Kualiti Ultra (77%)"
 "Quality (67%)": "Kualiti (67%)"
@@ -2979,6 +2984,11 @@
 "Lights on in a downpour": "Lampu menyala ketika hujan lebat"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Pada waktu siang ketika hujan lebat, sesetengah tingkap rumah bercahaya kerana cukup gelap untuk memasang lampu"
 
+"Buses of this session": "Bas sesi ini"
+"every bus": "semua bas"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Bas yang boleh dipandu oleh pemain, dipisahkan oleh ;. Kosong: semua bas."
+"only these buses can be driven here ({list})": "hanya bas-bas ini yang boleh dipandu di sini ({list})"
+
 "Read the map's passenger numbers exactly": "Baca bilangan penumpang peta dengan tepat"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Penumpang: perhentian bernilai 0.7 mengekalkan 0.7 orang dan bukannya dibulatkan ke 1; mati: pembulatan OMSI 2"
 "Load a situation...": "Muatkan situasi..."
@@ -3151,3 +3161,11 @@
 "IBIS: line {line}, route {route}": "IBIS: laluan {line}, route {route}"
 "Mirror panels with the indicators": "Panel cermin dengan lampu isyarat"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Panel cermin dalam kabin (Ctrl+M) hanya muncul semasa lampu isyarat berkelip: kiri menunjukkan cermin kiri, kanan cermin kanan, lampu kecemasan semuanya"
+"Missing font replacement": "Gantian fon yang hilang"
+
+"Traction": "Traksi"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Seberapa kuat bunyi motor bas yang anda pandu (juga trem dan trolleybus)"
+
+"Time format": "Format masa"
+"24-hour": "24 jam"
+"12-hour (AM/PM)": "12 jam (AM/PM)"

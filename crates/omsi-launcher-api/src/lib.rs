@@ -107,6 +107,7 @@ fn bootstrap(p: &dyn Platform) -> Answer {
         "game": core::game_binary().map(|p| p.to_string_lossy().to_string()),
         "content_dir": core::content_dir().map(|p| p.to_string_lossy().to_string()),
         "data_dir": core::data_dir().to_string_lossy(),
+        "folders": folders(),
         "settings": settings,
         "language": core::language_iso(&lang),
         "languages": languages,
@@ -146,6 +147,35 @@ fn config_save(root: String, game: String) -> Answer {
     Ok(
         json!({ "saved": true, "config": config, "root": r.as_ref().ok(), "root_error": r.err().map(err), "game": core::game_binary(), "used_other": other }),
     )
+}
+
+/// The settings and content folders chosen for this installation (`openomsi-folders.cfg`
+/// beside the program, #3172), as they were at the start.
+fn folders() -> Value {
+    let f = omsi_cfg::folders::configured();
+    let text = |p: &Option<std::path::PathBuf>| p.as_ref().map(|p| p.to_string_lossy().to_string());
+    json!({ "settings": text(&f.settings), "content": text(&f.content), "file": omsi_cfg::folders::FILE })
+}
+
+/// Choose the settings and content folders of this installation (empty: the usual ones).
+/// They apply from the next start.
+fn folders_save(settings: String, content: String) -> Answer {
+    let pick = |s: &str| (!s.trim().is_empty()).then(|| std::path::PathBuf::from(s.trim()));
+    let f = omsi_cfg::folders::Folders {
+        settings: pick(&settings),
+        content: pick(&content),
+    };
+    for d in [&f.settings, &f.content].into_iter().flatten() {
+        std::fs::create_dir_all(d).map_err(err)?;
+        if !omsi_cfg::is_writable(d) {
+            return Err(core::i18n::trf(
+                "{folder} cannot be written to",
+                &[("folder", &d.display())],
+            ));
+        }
+    }
+    let file = omsi_cfg::folders::save(&f).map_err(err)?;
+    Ok(json!({ "saved": true, "file": file.to_string_lossy() }))
 }
 
 // --- content ---------------------------------------------------------------------------
@@ -1041,6 +1071,7 @@ fn answer(cmd: &str, args: &Value, p: &dyn Platform) -> Answer {
         "bootstrap" => bootstrap(p),
         "translations" => translations(arg::<String>(args, "lang")?),
         "config_save" => config_save(arg::<String>(args, "root")?, arg::<String>(args, "game")?),
+        "folders_save" => folders_save(arg(args, "settings")?, arg(args, "content")?),
         "maps" => maps(),
         "list_dir" => list_dir(
             arg::<Option<String>>(args, "path")?,

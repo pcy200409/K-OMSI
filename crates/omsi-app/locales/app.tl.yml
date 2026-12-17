@@ -756,6 +756,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Shutter"
 "Motion blur (rolling shot)": "Motion blur (rolling shot)"
+"Driving motion blur": "Blur ng paggalaw habang nagmamaneho"
+"Driving motion blur strength": "Lakas ng blur ng paggalaw habang nagmamaneho"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Lahat ng mode ng graphics: humihila ang tanaw palayo sa gitna habang bumibilis ang bus ng manlalaro, malinaw pa rin ang HUD"
 "Shutter speed": "Shutter speed"
 "The bus stands still: nothing to blur.": "Nakatigil ang bus: walang mapapalabo."
 "Quality": "Kalidad"
@@ -1932,6 +1935,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Karaniwang Catmull-Rom o eksperimental na FSR 1; agad makikita ang pagbabago"
 "FSR quality": "Kalidad ng FSR"
 "FSR sharpness": "Talas ng FSR"
+"DLSS sharpness": "Talas ng DLSS"
+"How much the picture is sharpened after DLSS; 25 % as before": "Gaano katalas ang larawan pagkatapos ng DLSS; 25 % gaya ng dati"
 "RCAS sharpening strength": "Lakas ng pagpapatalas ng RCAS"
 "Ultra Quality (77%)": "Ultra na kalidad (77%)"
 "Quality (67%)": "Kalidad (67%)"
@@ -2978,6 +2983,11 @@
 "Lights on in a downpour": "Ilaw sa malakas na ulan"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Sa araw kapag malakas ang ulan, may mga bintana ng bahay na may ilaw, dahil sapat na ang dilim para magbukas ng ilaw"
 
+"Buses of this session": "Mga bus ng sesyong ito"
+"every bus": "bawat bus"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Mga bus na maaaring imaneho ng mga manlalaro, pinaghihiwalay ng ;. Blangko: bawat bus."
+"only these buses can be driven here ({list})": "dito ay maaari lamang imaneho ang mga bus na ito ({list})"
+
 "Read the map's passenger numbers exactly": "Basahin nang eksakto ang bilang ng pasahero sa mapa"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Mga pasahero: ang hintuan na may 0.7 ay nagpapanatili ng 0.7 tao sa halip na i-round up sa 1; naka-off: pag-round ng OMSI 2"
 "Load a situation...": "Mag-load ng sitwasyon..."
@@ -3150,3 +3160,11 @@
 "IBIS: line {line}, route {route}": "IBIS: linya {line}, ruta {route}"
 "Mirror panels with the indicators": "Mga panel ng salamin kasabay ng signal"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Lumalabas lang ang mga panel ng salamin sa kabina (Ctrl+M) habang kumikislap ang signal: ang kaliwa ay nagpapakita ng kaliwang salamin, ang kanan ng kanan, ang hazard lights ng lahat"
+"Missing font replacement": "Kapalit ng nawawalang font"
+
+"Traction": "Traksyon"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Gaano kalakas ang tunog ng makina ng bus na hinihimok mo (pati ang mga tram at trolleybus)"
+
+"Time format": "Format ng oras"
+"24-hour": "24 na oras"
+"12-hour (AM/PM)": "12 oras (AM/PM)"

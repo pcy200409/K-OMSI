@@ -1556,6 +1556,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Slutare"
 "Motion blur (rolling shot)": "Rörelseoskärpa (bild i rörelse)"
+"Driving motion blur": "Rörelseoskärpa under körning"
+"Driving motion blur strength": "Styrka för rörelseoskärpa under körning"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Alla grafiklägen: vyn sträcks ut från mitten när spelarens buss ökar farten, medan HUD förblir skarp"
 "Shutter speed": "Slutartid"
 "The bus stands still: nothing to blur.": "Bussen står still: inget att göra oskarpt."
 "Quality": "Kvalitet"
@@ -2829,6 +2832,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Standard-Catmull-Rom eller experimentell FSR 1; ändringar syns direkt"
 "FSR quality": "FSR-kvalitet"
 "FSR sharpness": "FSR-skärpa"
+"DLSS sharpness": "DLSS-skärpa"
+"How much the picture is sharpened after DLSS; 25 % as before": "Hur mycket bilden skärps efter DLSS; 25 % som tidigare"
 "RCAS sharpening strength": "Styrka på RCAS-skärpningen"
 "Ultra Quality (77%)": "Ultrakvalitet (77%)"
 "Quality (67%)": "Kvalitet (67%)"
@@ -3877,6 +3882,11 @@
 "Lights on in a downpour": "Ljus tänds vid skyfall"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "På dagen vid kraftigt regn lyser några av husens fönster, eftersom det blir mörkt nog att tända ljuset"
 
+"Buses of this session": "Bussar för denna session"
+"every bus": "alla bussar"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Bussar som spelare får köra, separerade med ; : mappar eller bussfiler. Tomt: alla bussar."
+"only these buses can be driven here ({list})": "bara dessa bussar får köras här ({list})"
+
 "Read the map's passenger numbers exactly": "Läs kartans passagerarantal exakt"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Passagerare: en hållplats med 0,7 behåller 0,7 personer istället för avrundning till 1 före tätheten; av: OMSI 2-avrundning"
 "Load a situation...": "Läs in en situation..."
@@ -4049,3 +4059,11 @@
 "IBIS: line {line}, route {route}": "IBIS: linje {line}, rutt {route}"
 "Mirror panels with the indicators": "Spegelpaneler med blinkersen"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Spegelpanelerna i hytten (Ctrl+M) visas bara medan en blinker blinkar: vänster visar vänster spegel, höger höger spegel, varningsblinkersen alla"
+"Missing font replacement": "Ersätt saknade teckensnitt"
+
+"Traction": "Traktion"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Högt ljudet från motorn i bussen du kör (även för spårvagnar och trådbussar)"
+
+"Time format": "Tidsformat"
+"24-hour": "24 timmar"
+"12-hour (AM/PM)": "12 timmar (AM/PM)"

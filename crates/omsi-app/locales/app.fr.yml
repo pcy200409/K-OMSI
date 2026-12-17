@@ -1564,6 +1564,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Obturateur"
 "Motion blur (rolling shot)": "Flou de mouvement (filé)"
+"Driving motion blur": "Flou de mouvement en conduite"
+"Driving motion blur strength": "Intensité du flou de mouvement en conduite"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Tous les modes graphiques : la vue s'étire depuis le centre lorsque le bus du joueur accélère, tandis que l'HUD reste net"
 "Shutter speed": "Vitesse d'obturation"
 "The bus stands still: nothing to blur.": "Le bus est à l'arrêt : rien à flouter."
 "Quality": "Qualité"
@@ -3383,6 +3386,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Catmull-Rom standard ou FSR 1 expérimental ; les changements s'appliquent aussitôt"
 "FSR quality": "Qualité FSR"
 "FSR sharpness": "Netteté FSR"
+"DLSS sharpness": "Netteté DLSS"
+"How much the picture is sharpened after DLSS; 25 % as before": "Accentuation de l'image après DLSS ; 25 % comme avant"
 "RCAS sharpening strength": "Intensité de l'accentuation RCAS"
 "Ultra Quality (77%)": "Ultra qualité (77%)"
 "Quality (67%)": "Qualité (67%)"
@@ -4431,6 +4436,11 @@
 "Lights on in a downpour": "Lumières allumées sous l'averse"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "De jour, sous une forte pluie, certaines fenêtres des maisons s'allument, car il fait assez sombre pour allumer la lumière"
 
+"Buses of this session": "Bus de cette session"
+"every bus": "tous les bus"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Les bus autorisés pour vos joueurs, séparés par ; : leurs dossiers (ex. MAN_SD200) ou un fichier de bus. Un joueur conduisant un autre bus sera renvoyé. Vide : tous les bus."
+"only these buses can be driven here ({list})": "seuls ces bus peuvent être conduits ici ({list})"
+
 "Read the map's passenger numbers exactly": "Lire exactement le nombre de passagers de la carte"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Passagers: un arrêt défini à 0,7 conserve 0,7 passager au lieu d'être arrondi à 1 avant la densité; désactivé: arrondi d'OMSI 2"
 "Load a situation...": "Charger une situation..."
@@ -4602,3 +4612,11 @@
 "IBIS: line {line}, route {route}": "IBIS : ligne {line}, itinéraire {route}"
 "Mirror panels with the indicators": "Panneaux de rétroviseurs avec les clignotants"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Les panneaux de rétroviseurs dans la cabine (Ctrl+M) n'apparaissent que pendant qu'un clignotant clignote : le gauche montre le rétroviseur gauche, le droit le droit, les feux de détresse tous"
+"Missing font replacement": "Remplacer les polices manquantes"
+
+"Traction": "Traction"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "À quel point le moteur du bus que vous conduisez est fort (tramways et trolleybus aussi)"
+
+"Time format": "Format de l’heure"
+"24-hour": "24 heures"
+"12-hour (AM/PM)": "12 heures (AM/PM)"

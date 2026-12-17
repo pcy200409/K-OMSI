@@ -22,8 +22,9 @@ pub(crate) const TEMPORAL_MASK_FORMAT: mx::TextureFormat = mx::TextureFormat::R1
 /// bits of picture over the scene. 8 m is about 290 km/h at 10 fps.
 const MAX_FRAME_JUMP: f32 = 8.0;
 
-/// How much `upscale.wgsl` sharpens DLSS's result: DLSS no longer sharpens itself, FSR 3 does.
-const DLSS_SHARPEN: f32 = 0.25;
+/// How much `upscale.wgsl` sharpens DLSS's result unless the settings say otherwise
+/// (`RenderOptions::dlss_sharpness`): DLSS no longer sharpens itself, FSR 3 does.
+pub const DLSS_SHARPEN: f32 = 0.25;
 
 /// How much `upscale.wgsl` sharpens MetalFX's result, which MetalFX never sharpens itself. Chosen
 /// on St-Servan's pictures with `METALFX_MIP_BIAS`: 0.6 brought the gauges' numbers and the bark
@@ -238,7 +239,7 @@ impl Renderer {
                         "temporal motion",
                         std::mem::size_of::<MotionUniform>() as u64,
                     ),
-                    blit_buf: uniform_buffer(&self.device, "temporal blit", 16),
+                    blit_buf: uniform_buffer(&self.device, "temporal blit", 32),
                     prev_models: None,
                     prev_epoch: u64::MAX,
                     prev_entries: 0,
@@ -630,7 +631,9 @@ impl Renderer {
         // (`upscale.wgsl`'s third mode: the upscalers return the sRGB-encoded numbers they were
         // given, and writing them to the sRGB window unconverted would encode them twice)
         let sharpen = match d.runtime.method() {
-            mx_upscale::Method::Dlss | mx_upscale::Method::DlssRayReconstruction => DLSS_SHARPEN,
+            mx_upscale::Method::Dlss | mx_upscale::Method::DlssRayReconstruction => {
+                self.options.dlss_sharpness.clamp(0.0, 1.0)
+            }
             mx_upscale::Method::MetalFxTemporal | mx_upscale::Method::MetalFxSpatial => {
                 METALFX_SHARPEN
             }
@@ -640,7 +643,16 @@ impl Renderer {
             .write_buffer(
                 &d.blit_buf,
                 0,
-                bytemuck::cast_slice(&[full.0 as f32, full.1 as f32, sharpen, 2.0]),
+                bytemuck::cast_slice(&[
+                    full.0 as f32,
+                    full.1 as f32,
+                    sharpen,
+                    2.0,
+                    f.motion_blur,
+                    0.0,
+                    0.0,
+                    0.0,
+                ]),
             )
             .expect("mX: a queue write");
         let bg = if ok { &t.output_bg } else { &t.color_bg };
@@ -650,7 +662,16 @@ impl Renderer {
                 .write_buffer(
                     &self.scale.upscale_buf,
                     0,
-                    bytemuck::cast_slice(&[render.0 as f32, render.1 as f32, 0.0, 0.0]),
+                    bytemuck::cast_slice(&[
+                        render.0 as f32,
+                        render.1 as f32,
+                        0.0,
+                        0.0,
+                        f.motion_blur,
+                        0.0,
+                        0.0,
+                        0.0,
+                    ]),
                 )
                 .expect("mX: a queue write");
         }

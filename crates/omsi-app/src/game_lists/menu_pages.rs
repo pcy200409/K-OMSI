@@ -378,6 +378,26 @@ fn add_graphics_action_rows(
         .or_else(|| graphics.iter().position(|r| r.1 == "sel anisotropy"))
         .unwrap_or(graphics.len());
     graphics.splice(at..at, upscaler_rows(app, file));
+    // (the driving motion blur and its strength, after the brightness: #3743)
+    let at = graphics
+        .iter()
+        .position(|r| r.1 == "brightness")
+        .map_or(graphics.len(), |k| k + 1);
+    graphics.splice(at..at, motion_blur_rows(app));
+}
+
+/// The driving motion blur's switch and, while it is on, its strength (#3743).
+fn motion_blur_rows(app: &App) -> Vec<(String, String)> {
+    let pct = |v: f32| format!("{:.0} %", v * 100.0);
+    let shown = shown_in_mode(session_mode(app), "driving_motion_blur");
+    [
+        switch_row(app, "driving_motion_blur", "Driving motion blur", "All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp"),
+        slider_row(app, "driving_motion_blur_intensity", "Driving motion blur strength", "", &pct)
+            .filter(|_| shown && app.settings.driving_motion_blur),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
 pub(super) fn vehicle_pages(app: &App) -> Vec<Page> {
@@ -1335,10 +1355,14 @@ mod tests {
 }
 
 /// The upscaler's rows of the graphics page (after the render scale's): the upscaler, and
-/// FSR 1's quality and sharpening while it is chosen.
+/// FSR 1's quality and sharpening while it is chosen, and DLSS's sharpening while it is.
 fn upscaler_rows(app: &App, file: &serde_json::Value) -> Vec<(String, String)> {
     let fsr = app.settings.upscaler == "fsr1";
     let temporal = app.settings.temporal_upscaling().is_some();
+    let dlss = app
+        .settings
+        .temporal_upscaling()
+        .is_some_and(|t| t.upscaler == omsi_render::TemporalUpscaler::Dlss);
     let offered =
         !omsi_cfg::upscaler_files::available(&omsi_cfg::upscaler_files::program_dir()).is_empty();
     let generation = app.settings.temporal_upscaling().is_some_and(|t| {
@@ -1351,6 +1375,7 @@ fn upscaler_rows(app: &App, file: &serde_json::Value) -> Vec<(String, String)> {
         select_row(file, "frame_generation", "Frame generation", omsi_cfg::upscaler_files::frame_generation_help()).filter(|_| generation),
         select_row(file, "fsr_quality", "FSR quality", &fsr_size(app)).filter(|_| fsr),
         slider_row(app, "fsr_sharpness", "FSR sharpness", "RCAS sharpening strength", &pct).filter(|_| fsr),
+        slider_row(app, "dlss_sharpness", "DLSS sharpness", "How much the picture is sharpened after DLSS; 25 % as before", &pct).filter(|_| dlss),
     ]
     .into_iter()
     .flatten()

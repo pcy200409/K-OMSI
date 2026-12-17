@@ -1388,6 +1388,9 @@
 "Bokeh": "焦外"
 "Shutter": "快门"
 "Motion blur (rolling shot)": "动态模糊（追拍）"
+"Driving motion blur": "行驶动态模糊"
+"Driving motion blur strength": "行驶动态模糊强度"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "所有画质模式：玩家公交车加速时画面从中心向外拉出拖影，HUD 保持清晰"
 "Shutter speed": "快门速度"
 "The bus stands still: nothing to blur.": "公交车静止：没有可模糊的内容。"
 "Quality": "质量"
@@ -2615,6 +2618,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "标准 Catmull-Rom 或实验性 FSR 1；更改立即生效"
 "FSR quality": "FSR 质量"
 "FSR sharpness": "FSR 锐度"
+"DLSS sharpness": "DLSS 锐度"
+"How much the picture is sharpened after DLSS; 25 % as before": "DLSS 之后画面的锐化程度；25 % 与以往相同"
 "RCAS sharpening strength": "RCAS 锐化强度"
 "Ultra Quality (77%)": "超高质量（77%）"
 "Quality (67%)": "质量（67%）"
@@ -3663,6 +3668,11 @@
 "Lights on in a downpour": "暴雨时窗户亮灯"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "白天下暴雨时，天色暗到需要开灯，部分房屋的窗户会亮起灯光"
 
+"Buses of this session": "本次会话的公交车"
+"every bus": "所有车辆"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "玩家可驾驶的车辆，用分号 ; 分隔：文件夹名如 MAN_SD200 或车辆文件。驾驶其他车辆的玩家将被请离。留空：所有车辆。"
+"only these buses can be driven here ({list})": "此处只能驾驶这些公交车 ({list})"
+
 "Read the map's passenger numbers exactly": "精确读取地图乘客数量"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "乘客：地图设置为0.7的站点在密度相乘前保留0.7人而不是向上取整为1；关闭：OMSI 2原有四舍五入"
 "Load a situation...": "加载场景..."
@@ -3835,3 +3845,11 @@
 "IBIS: line {line}, route {route}": "IBIS：线路 {line}，路径 {route}"
 "Mirror panels with the indicators": "后视镜面板随转向灯显示"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "驾驶室的后视镜面板（Ctrl+M）只在转向灯闪烁时出现：左侧显示左后视镜，右侧显示右后视镜，双闪则全部显示"
+"Missing font replacement": "替换缺失字体"
+
+"Traction": "牵引"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "您所驾驶公交车的电机音量（电车和无轨电车也适用）"
+
+"Time format": "时间格式"
+"24-hour": "24小时制"
+"12-hour (AM/PM)": "12小时制 (AM/PM)"

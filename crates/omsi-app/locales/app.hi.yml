@@ -1049,6 +1049,9 @@
 "Bokeh": "बोके"
 "Shutter": "शटर"
 "Motion blur (rolling shot)": "मोशन ब्लर (रोलिंग शॉट)"
+"Driving motion blur": "ड्राइविंग के दौरान मोशन ब्लर"
+"Driving motion blur strength": "ड्राइविंग के दौरान मोशन ब्लर की तीव्रता"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "सभी ग्राफ़िक्स मोड: जब खिलाड़ी की बस गति पकड़ती है तो दृश्य केंद्र से बाहर की ओर खिंचता है, HUD तेज़ बना रहता है"
 "Shutter speed": "शटर स्पीड"
 "The bus stands still: nothing to blur.": "बस खड़ी है: धुंधला करने को कुछ नहीं।"
 "Quality": "गुणवत्ता"
@@ -2225,6 +2228,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "मानक Catmull-Rom या प्रायोगिक FSR 1; बदलाव तुरंत दिखते हैं"
 "FSR quality": "FSR गुणवत्ता"
 "FSR sharpness": "FSR तीक्ष्णता"
+"DLSS sharpness": "DLSS तीक्ष्णता"
+"How much the picture is sharpened after DLSS; 25 % as before": "DLSS के बाद चित्र कितना तीक्ष्ण किया जाए; 25 % पहले जैसा"
 "RCAS sharpening strength": "RCAS तीक्ष्णता की तीव्रता"
 "Ultra Quality (77%)": "अल्ट्रा गुणवत्ता (77%)"
 "Quality (67%)": "गुणवत्ता (67%)"
@@ -3271,6 +3276,11 @@
 "Lights on in a downpour": "मूसलाधार बारिश में रोशनी"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "दिन में तेज़ बारिश के दौरान कुछ घरों की खिड़कियों में रोशनी जलती है, क्योंकि इतना अंधेरा हो जाता है कि बत्ती जलानी पड़े"
 
+"Buses of this session": "इस सत्र की बसें"
+"every bus": "प्रत्येक बस"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "खिलाड़ियों द्वारा चलाई जाने वाली बसें, ; से अलग की गई। खाली: प्रत्येक बस।"
+"only these buses can be driven here ({list})": "यहाँ केवल ये बसें चलाई जा सकती हैं ({list})"
+
 "Read the map's passenger numbers exactly": "मानचित्र की यात्री संख्या को सटीक रूप से पढ़ें"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "यात्री: 0.7 वाला स्टॉप घनत्व से पहले 1 में बदलने के बजाय 0.7 रहता है; बंद: OMSI 2 का राउंडिंग"
 "Load a situation...": "स्थिति लोड करें..."
@@ -3443,3 +3453,11 @@
 "IBIS: line {line}, route {route}": "IBIS: लाइन {line}, रूट {route}"
 "Mirror panels with the indicators": "इंडिकेटर के साथ मिरर पैनल"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "केबिन में मिरर पैनल (Ctrl+M) केवल इंडिकेटर चमकने पर दिखते हैं: बायाँ बायाँ मिरर दिखाता है, दायाँ दायाँ मिरर, हैज़र्ड लाइट सभी"
+"Missing font replacement": "गुम फ़ॉन्ट का प्रतिस्थापन"
+
+"Traction": "कर्षण"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "आप चलाने वाली बस के मोटर की कितनी तेज़ आवाज़ है (ट्राम और ट्रॉलीबस भी)"
+
+"Time format": "समय का प्रारूप"
+"24-hour": "24 घंटे"
+"12-hour (AM/PM)": "12 घंटे (AM/PM)"

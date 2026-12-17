@@ -3135,6 +3135,12 @@ _version: 2
   en: "Shutter"
 "Motion blur (rolling shot)":
   en: "Motion blur (rolling shot)"
+"Driving motion blur":
+  en: "Driving motion blur"
+"Driving motion blur strength":
+  en: "Driving motion blur strength"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp":
+  en: "All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp"
 "Shutter speed":
   en: "Shutter speed"
 "The bus stands still: nothing to blur.":
@@ -6775,6 +6781,10 @@ _version: 2
   en: "FSR sharpness"
 "RCAS sharpening strength":
   en: "RCAS sharpening strength"
+"DLSS sharpness":
+  en: "DLSS sharpness"
+"How much the picture is sharpened after DLSS; 25 % as before":
+  en: "How much the picture is sharpened after DLSS; 25 % as before"
 "Ultra Quality (77%)":
   en: "Ultra Quality (77%)"
 "Quality (67%)":
@@ -8962,6 +8972,16 @@ _version: 2
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on":
   en: "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on"
 
+"Buses of this session":
+  en: "Buses of this session"
+"every bus":
+  en: "every bus"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.":
+  en: "The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus."
+
+"only these buses can be driven here ({list})":
+  en: "only these buses can be driven here ({list})"
+
 "Read the map's passenger numbers exactly":
   en: "Read the map's passenger numbers exactly"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding":
@@ -9437,3 +9457,6 @@ _version: 2
   en: "Mirror panels with the indicators"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them":
   en: "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them"
+"Missing font replacement":
+  en: "Missing font replacement"
+

@@ -1049,6 +1049,9 @@
 "Bokeh": "Боке"
 "Shutter": "Ысырма"
 "Motion blur (rolling shot)": "Қозғалыс бұлдыры (қозғалыста түсіру)"
+"Driving motion blur": "Жүру кезіндегі қозғалыс бұлыңғырлығы"
+"Driving motion blur strength": "Жүру кезіндегі қозғалыс бұлыңғырлығының күші"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Барлық графикалық режимдерде: ойыншының автобусы жылдамдағанда кескін ортадан созылады, ал HUD анық қалады"
 "Shutter speed": "Ұстам"
 "The bus stands still: nothing to blur.": "Автобус тұр: бұлдырататын ештеңе жоқ."
 "Quality": "Сапа"
@@ -2224,6 +2227,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Стандартты Catmull-Rom немесе тәжірибелік FSR 1; өзгерістер бірден көрінеді"
 "FSR quality": "FSR сапасы"
 "FSR sharpness": "FSR анықтығы"
+"DLSS sharpness": "DLSS анықтығы"
+"How much the picture is sharpened after DLSS; 25 % as before": "DLSS-тен кейін сурет қаншалықты айқындалады; 25 % — бұрынғыдай"
 "RCAS sharpening strength": "RCAS анықтау күші"
 "Ultra Quality (77%)": "Ультра сапа (77%)"
 "Quality (67%)": "Сапа (67%)"
@@ -3270,6 +3275,11 @@
 "Lights on in a downpour": "Нөсер жаңбырда шам жанады"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Күндіз қатты жаңбыр кезінде кейбір үйлердің терезелерінде шам жанады, өйткені жарықты қосатындай қараңғы болады"
 
+"Buses of this session": "Осы сессияның автобустары"
+"every bus": "барлық автобус"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Ойыншылар жүргізе алатын автобустар, ; арқылы бөлінген. Бос: барлық автобус."
+"only these buses can be driven here ({list})": "мұнда тек осы автобустарды жүргізуге болады ({list})"
+
 "Read the map's passenger numbers exactly": "Картадағы жолаушылар санын дәл оқу"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Жолаушылар: 0,7 көрсетілген аялдама тығыздықтан бұрын 1-ге дейін дөңгелектенбей 0,7 болып қалады; өшірулі: OMSI 2 дөңгелектеуі"
 "Load a situation...": "Жағдайды жүктеу..."
@@ -3441,3 +3451,11 @@
 "IBIS: line {line}, route {route}": "IBIS: желі {line}, бағыт {route}"
 "Mirror panels with the indicators": "Бұрылыс көрсеткіштерімен айна панельдері"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Кабинадағы айна панельдері (Ctrl+M) тек бұрылыс көрсеткіші жыпылықтағанда шығады: сол жағы сол айнаны, оң жағы оң айнаны, апаттық сигнал бәрін көрсетеді"
+"Missing font replacement": "Жоқ қаріптерді ауыстыру"
+
+"Traction": "Тарту"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Сіз басқаратын автобус қозғалтқышының қаншалықты қатты естілетіні (трамвай мен троллейбусқа де қатысты)"
+
+"Time format": "Уақыт пішімі"
+"24-hour": "24 сағаттық"
+"12-hour (AM/PM)": "12 сағаттық (AM/PM)"

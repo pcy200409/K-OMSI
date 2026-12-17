@@ -1407,6 +1407,9 @@
 "Bokeh": "Bokeh"
 "Shutter": "Sluiter"
 "Motion blur (rolling shot)": "Bewegingsonscherpte (meetrekken)"
+"Driving motion blur": "Bewegingsonscherpte tijdens het rijden"
+"Driving motion blur strength": "Sterkte van bewegingsonscherpte tijdens het rijden"
+"All graphics modes: the view streaks away from the centre as the player bus gains speed, with the HUD left sharp": "Alle graphicsmodi: het beeld strekt zich vanaf het midden uit wanneer de bus van de speler versnelt, terwijl de HUD scherp blijft"
 "Shutter speed": "Sluitertijd"
 "The bus stands still: nothing to blur.": "De bus staat stil: niets te vervagen."
 "Quality": "Kwaliteit"
@@ -2595,6 +2598,8 @@
 "Standard Catmull-Rom or experimental FSR 1; changes show at once": "Standaard Catmull-Rom of experimenteel FSR 1; wijzigingen zijn meteen zichtbaar"
 "FSR quality": "FSR-kwaliteit"
 "FSR sharpness": "FSR-scherpte"
+"DLSS sharpness": "DLSS-scherpte"
+"How much the picture is sharpened after DLSS; 25 % as before": "Hoeveel het beeld na DLSS wordt verscherpt; 25 % zoals voorheen"
 "RCAS sharpening strength": "Sterkte van de RCAS-verscherping"
 "Ultra Quality (77%)": "Ultrakwaliteit (77%)"
 "Quality (67%)": "Kwaliteit (67%)"
@@ -3643,6 +3648,11 @@
 "Lights on in a downpour": "Licht aan bij een wolkbreuk"
 "By day in a heavy rain some of the houses' windows are lit, as it gets dark enough to switch the light on": "Overdag zijn bij zware regen sommige ramen van huizen verlicht, omdat het donker genoeg wordt om het licht aan te doen"
 
+"Buses of this session": "Bussen van deze sessie"
+"every bus": "elke bus"
+"The buses your players may drive, separated by ; : their folders such as MAN_SD200, or a bus file such as Vehicles/MAN_SD200/MAN_SD77.bus. A player who drives another bus is sent away and told the list. Empty: every bus.": "Bussen waarin spelers mogen rijden, gescheiden door ; : mappen of busbestanden. Leeg: elke bus."
+"only these buses can be driven here ({list})": "alleen deze bussen mogen hier worden gereden ({list})"
+
 "Read the map's passenger numbers exactly": "Lees passagiersaantallen van de kaart exact"
 "Passengers: a stop the map gives 0.7 to keeps 0.7 people instead of being rounded up to 1 before the density multiplies, so a quiet hour (density under 1) can leave a stop empty; off: OMSI 2's own rounding": "Passagiers: een halte met 0,7 behoudt 0,7 personen in plaats van afronding naar 1 vóór de dichtheid; uit: afronding van OMSI 2"
 "Load a situation...": "Situatie laden..."
@@ -3815,3 +3825,11 @@
 "IBIS: line {line}, route {route}": "IBIS: lijn {line}, route {route}"
 "Mirror panels with the indicators": "Spiegelpanelen met de richtingaanwijzers"
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "De spiegelpanelen in de cabine (Ctrl+M) verschijnen alleen terwijl een richtingaanwijzer knippert: links toont de linkerspiegel, rechts de rechterspiegel, de alarmlichten alle"
+"Missing font replacement": "Ontbrekende lettertypen vervangen"
+
+"Traction": "Tractie"
+"How loud the motor of the bus you drive is (trams and trolleybuses too)": "Hoe luid de motor van de bus die je rijdt is (ook bij trams en trolleybussen)"
+
+"Time format": "Tijdnotatie"
+"24-hour": "24 uur"
+"12-hour (AM/PM)": "12 uur (AM/PM)"
