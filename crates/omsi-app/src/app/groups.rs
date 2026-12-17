@@ -45,6 +45,12 @@ pub(crate) struct VrState {
     pub(crate) vr_zoom_active: bool,
 }
 
+/// The bus path the host check last saw.
+#[derive(Default)]
+pub(crate) struct HostBusCheck {
+    pub(crate) path: Option<std::path::PathBuf>,
+}
+
 /// The multiplayer session: the LAN or server connection and the other players seen in it.
 /// (none at the start)
 #[derive(Default)]
@@ -71,6 +77,14 @@ pub(crate) struct NetState {
     /// Whose bus another player is the conductor of, as each bus's driver announces it
     /// (#2859): the bus owner's number -> the conductor's.
     pub(crate) conductors: std::collections::HashMap<u32, u32>,
+    /// The buses the session we host drives, from `--session-buses` (#1464), parsed once:
+    /// empty, every bus.
+    pub(crate) session_buses: Option<Vec<String>>,
+    /// Peers whose vehicle has already been checked against `session_buses` (#1464).
+    pub(crate) session_buses_checked: std::collections::HashMap<u32, String>,
+    /// The host's own vehicle checked against `session_buses` (#1464), so a path is read only
+    /// when the vehicle changes.
+    pub(crate) host_bus_checked: Option<HostBusCheck>,
 
     pub(crate) mods_server: Option<omsi_lan::mods::Server>,
     pub(crate) remotes: lan::LanGame,

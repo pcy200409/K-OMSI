@@ -158,12 +158,18 @@ pub(crate) fn real_time_locked(settings: &settings::Settings, net: &NetState) ->
 
 crate::app::stage_ctx!(
     /// Moving the clock: its part of the game.
-    ShiftClockCx { reads: [net, input, world], writes: [clock, traffic, player, ui, gfx] }
+    ShiftClockCx {
+        reads: [net, input, world],
+        writes: [clock, traffic, player, ui, gfx]
+    }
 );
 
 crate::app::stage_ctx!(
     /// The timetable put out again after a jump of the clock: its part of the game.
-    JumpCx { reads: [world], writes: [clock, traffic, gfx] }
+    JumpCx {
+        reads: [world],
+        writes: [clock, traffic, gfx]
+    }
 );
 
 /// Move the clock by `secs` (the traffic's clock with it), as OMSI's time dialog does.
