@@ -15,8 +15,8 @@ fn mods_route(host: std::net::SocketAddr, session: u64) -> Option<std::net::Sock
     if joined_url.is_none() && std::net::TcpStream::connect_timeout(&host, Duration::from_secs(3)).is_ok() {
         return Some(host);
     }
-    let tcp_url = crate::gateway::mods_tunnel(host, session)?;
-    match omsi_net::ws::tcp_forward(&tcp_url) {
+    let (tcp_url, route) = crate::gateway::mods_tunnel(host, session)?;
+    match omsi_net::ws::tcp_forward_route(route) {
         Ok(local) => {
             log::info!("LAN mods: the host's TCP port is out of reach; through {tcp_url}");
             Some(local)

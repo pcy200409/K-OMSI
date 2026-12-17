@@ -25,3 +25,7 @@ docker/server/.env
 docker/server/content/
 /site/dist
 /site/.cache
+
+# Secrets of `wrangler dev`
+.dev.vars
+.wrangler/
