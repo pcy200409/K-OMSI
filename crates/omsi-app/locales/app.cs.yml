@@ -3470,16 +3470,9 @@
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Panely zrcátek v kabině (Ctrl+M) se zobrazí jen při blikání blinkru: levý ukáže levé zrcátko, pravý pravé, výstražná světla všechna"
 "Missing font replacement": "Náhrada chybějících písem"
 
-"Passengers add weight to the bus": "Cestující zvyšují hmotnost autobusu"
-"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Hmotnost každého cestujícího z jeho souboru .hum se přičte k autobusu tam, kde sedí nebo stojí: plný autobus se rozjíždí, brzdí a stoupá jako těžší vozidlo; vypnuto - autobus váží tolik, kolik uvádí jeho soubor"
-"Passenger weight": "Hmotnost cestujícího"
-"For passengers whose file gives no weight; default 75 kg": "Pro cestující, jejichž soubor hmotnost neuvádí; výchozí 75 kg"
-"Road dirt on the vehicles": "Silniční špína na vozidlech"
-"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: vozidla sbírají silniční špínu tam, kam dopadá - odstřik za koly a na spodních bocích na mokré silnici, povlak vzadu, prach za sucha, břečka v zimě - a déšť ji smývá; vypnuto: vlastní špína autobusu jako v OMSI 2"
 "Traction": "Trakce"
 "How loud the motor of the bus you drive is (trams and trolleybuses too)": "Jak hlasitý je motor autobusu, který řídíte (také u tramvají a trolejbusů)"
 
 "Time format": "Formát času"
 "24-hour": "24hodinový"
 "12-hour (AM/PM)": "12hodinový (AM/PM)"
-"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"

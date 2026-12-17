@@ -3720,16 +3720,9 @@
 "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them": "Panele lusterek w kabinie (Ctrl+M) pojawiają się tylko, gdy miga kierunkowskaz: lewy pokazuje lewe lusterko, prawy prawe, światła awaryjne wszystkie"
 "Missing font replacement": "Zastąp brakujące czcionki"
 
-"Passengers add weight to the bus": "Pasażerowie zwiększają masę autobusu"
-"Each rider's weight, from their .hum file, is added to the bus where they sit or stand: a full bus pulls away, brakes and climbs as the heavier vehicle it is; off, the bus weighs what its file says": "Masa każdego pasażera z jego pliku .hum dodaje się do autobusu tam, gdzie siedzi lub stoi: pełny autobus rusza, hamuje i podjeżdża jak cięższy pojazd; wyłączone - autobus waży tyle, ile podaje jego plik"
-"Passenger weight": "Masa pasażera"
-"For passengers whose file gives no weight; default 75 kg": "Dla pasażerów, których plik nie podaje masy; domyślnie 75 kg"
-"Road dirt on the vehicles": "Brud drogowy na pojazdach"
-"Enhanced: the vehicles gather road dirt where it lands - spray behind the wheels and on the lower sides on wet roads, film on the back, dust when dry, slush in winter - and the rain washes it; off: the bus's own dirt, as in OMSI 2": "Enhanced: pojazdy zbierają brud drogowy tam, gdzie trafia - rozbryzgi za kołami i na dolnych bokach na mokrej drodze, nalot z tyłu, kurz na sucho, błoto pośniegowe zimą - a deszcz go zmywa; wyłączone: własny brud autobusu jak w OMSI 2"
 "Traction": "Trakcja"
 "How loud the motor of the bus you drive is (trams and trolleybuses too)": "Jak głośny jest silnik autobusu, którym jedzisz (również w tramwajach i trolejbusach)"
 
 "Time format": "Format czasu"
 "24-hour": "24-godzinny"
 "12-hour (AM/PM)": "12-godzinny (AM/PM)"
-"All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look": "All graphics modes: how bright the world's light is, whatever the map and the weather; 100 % keeps the original look"
