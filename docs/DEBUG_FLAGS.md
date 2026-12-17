@@ -451,8 +451,8 @@ effect. On Android, `openOMSI/env.txt` holds `NAME=value` lines that are set bef
 | `OMSI_TOMORROW_CACHE_DIR` | text | settings/weather-cache | use | platform | Private Tomorrow.io response cache and shared request-budget directory. |
 | `OMSI_TOMORROW_KEY_FILE` | text | settings/tomorrow-api-key.txt | use | app, app-mx, platform | Private text file containing the player's Tomorrow.io API key. |
 | `OMSI_TROLLEY_FILE` | text | - | use | app, app-mx | The overhead wire description (trolley.txt) to use instead of the map's own. |
-| `OMSI_USER_DIR` | text | ~/.openomsi | use | cfg | The settings folder (settings, logs, caches), instead of ~/.openomsi or the one openomsi-folders.cfg names. |
 | `OMSI_UPDATE_URL` | text | built-in | use | app, app-mx, platform | Another release description (URL or file:///...json) for the update check. |
+| `OMSI_USER_DIR` | text | ~/.openomsi | use | cfg | The settings folder (settings, logs, caches), instead of ~/.openomsi or the one openomsi-folders.cfg names. |
 | `OMSI_WINE` | text | PATH | use | plugin | The Wine binary for Windows plugins. |
 
 ## Build
