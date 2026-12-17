@@ -202,6 +202,7 @@ impl PeopleSim {
             mirror_wait: HashMap::new(),
             comfort: RideComfort::default(),
             handed: Vec::new(),
+            remote_stood: Default::default(),
             scratch: Default::default(),
             stage_stats: Default::default(),
         }
@@ -526,7 +527,10 @@ impl PeopleSim {
                 self.player_reader_meshes = tag_points::reader_meshes(&vehicle.ty);
                 self.player_qr_meshes = tag_points::qr_meshes(&vehicle.ty);
                 if !self.player_qr_meshes.is_empty() {
-                    log::info!("passenger cabin: {} QR reader meshes (mobile tickets are shown there)", self.player_qr_meshes.len());
+                    log::info!(
+                        "passenger cabin: {} QR reader meshes (mobile tickets are shown there)",
+                        self.player_qr_meshes.len()
+                    );
                 }
                 if !self.player_reader_meshes.is_empty() {
                     log::info!(
