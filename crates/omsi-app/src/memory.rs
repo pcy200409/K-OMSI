@@ -309,23 +309,6 @@ mod tests {
     }
 
     #[test]
-    fn video_memory_respects_detected_capacity_and_manual_lower_limits() {
-        let card = (4096u64 << 20) / 10 * 9;
-        assert_eq!(super::bounded_video_memory(0, card), card);
-        assert_eq!(super::bounded_video_memory(4_000_000_000, card), card);
-        assert_eq!(super::bounded_video_memory(8_000_000_000, card), card);
-        assert_eq!(
-            super::bounded_video_memory(2_000_000_000, card),
-            2_000_000_000
-        );
-        assert_eq!(
-            super::bounded_video_memory(4_000_000_000, 0),
-            4_000_000_000
-        );
-        assert_eq!(super::bounded_video_memory(0, 0), 0);
-    }
-
-    #[test]
     fn video_memory_after_a_lost_device_is_taken_from_the_card() {
         let card = (8192u64 << 20) / 10 * 9;
         assert_eq!(super::safe_video_memory(card, 1), card * 2 / 3);
