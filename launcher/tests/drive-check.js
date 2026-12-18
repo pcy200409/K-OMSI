@@ -554,9 +554,9 @@ export async function run({ themes = ['dark', 'light'], layouts = LAUNCHER_LAYOU
   report['transport modes'] = transportModes();
   const primaryCases = [
     [[], false],
-    [[{ name: 'Quicksave', file: 'q', saved: 1, slot: false }], false],
-    [[{ name: 'Last situation', file: 'laststn.osn', saved: 2, slot: false }], true],
-    [[{ name: 'Quicksave', file: 'q', saved: 1, slot: false }, { name: 'Last situation', file: 'laststn.osn', saved: 2, slot: false }], true],
+    [[{ name: 'Quicksave', file: 'q', saved: 1, slot: false, editable: true }], false],
+    [[{ name: 'Last situation', file: 'laststn.osn', saved: 2, slot: false, editable: true }], true],
+    [[{ name: 'Quicksave', file: 'q', saved: 1, slot: false, editable: true }, { name: 'Last situation', file: 'laststn.osn', saved: 2, slot: false, editable: true }], true],
   ];
   report['continue is primary for an active duty'] = primaryCases
     .filter(([list, want]) => continueIsPrimary(list) !== want)
