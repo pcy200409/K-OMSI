@@ -102,6 +102,11 @@ pub struct TrailerPart {
     /// What the part's swing on its springs adds to that this frame (N, down; see
     /// `joint_jolt`): a bump under its axle reaches the part in front through the joint.
     pub(super) joint_jolt: f32,
+    /// Whether the part hangs on the vehicle's own coupling the right way round, the only
+    /// joint that hands the front body a load (`joint_load`) and a jolt: also a part whose
+    /// centre of gravity stands over or behind its axle, which lays no weight on it but
+    /// still swings it about the joint.
+    pub(super) passes_jolt: bool,
     /// `Axle_Brakeforce_<axle>_L/R` of this part's axles, in the leading vehicle's scripts.
     pub(super) v_brakes: Vec<Option<omsi_script::VarId>>,
     /// How far the part's origin stands above the ground under its axles (m).
@@ -431,6 +436,7 @@ impl TrailerPart {
             light_fade: Vec::new(),
             rest,
             joint_load,
+            passes_jolt: joint == 0 && !reversed,
             v_brakes,
             ground_lift: 0.0,
             pitch: 0.0,
@@ -930,7 +936,7 @@ impl TrailerPart {
                         let acc = w * w * (z - from) - 2.0 * zeta * w * self.axle_vz;
                         let vz = (self.axle_vz + acc * h).clamp(-3.0, 3.0);
                         // (what the axle's swing does to the coupling, for the part in front)
-                        if self.joint_load > 0.0 {
+                        if self.passes_jolt {
                             let accel = ((vz - self.axle_vz) / h) as f32;
                             jolt = joint_jolt(&self.ty.def, self.coupling_front.y, accel);
                         }
