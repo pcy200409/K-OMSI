@@ -3567,3 +3567,6 @@
 "Time format": "Формат часу"
 "24-hour": "24 години"
 "12-hour (AM/PM)": "12 годин (AM/PM)"
+"AI buses": "ШІ-автобуси"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Скільки автобусів за розкладом одночасно їздить мапою; 0: жодного, праворуч: без обмеження."
+"No limit": "Без обмеження"

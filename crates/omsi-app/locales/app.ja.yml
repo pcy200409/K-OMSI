@@ -3516,3 +3516,6 @@
 "Time format": "時刻の表示形式"
 "24-hour": "24時間制"
 "12-hour (AM/PM)": "12時間制 (AM/PM)"
+"AI buses": "AIバス"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "時刻表のバスがマップ上を同時に何台走るか。0: なし、右端: 制限なし。"
+"No limit": "制限なし"

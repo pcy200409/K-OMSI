@@ -3169,3 +3169,6 @@
 "Time format": "รูปแบบเวลา"
 "24-hour": "24 ชั่วโมง"
 "12-hour (AM/PM)": "12 ชั่วโมง (AM/PM)"
+"AI buses": "รถบัส AI"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "จำนวนรถบัสตามตารางเวลาที่วิ่งบนแผนที่พร้อมกัน; 0: ไม่มี, ขวาสุด: ไม่จำกัด"
+"No limit": "ไม่จำกัด"

@@ -4620,3 +4620,6 @@
 "Time format": "დროის ფორმატი"
 "24-hour": "24-საათიანი"
 "12-hour (AM/PM)": "12-საათიანი (AM/PM)"
+"AI buses": "AI ავტობუსები"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "რამდენი განრიგის ავტობუსი მოძრაობს რუკაზე ერთდროულად; 0: არცერთი, მარჯვნივ: შეზღუდვის გარეშე."
+"No limit": "შეზღუდვის გარეშე"

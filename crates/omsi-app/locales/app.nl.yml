@@ -3833,3 +3833,6 @@
 "Time format": "Tijdnotatie"
 "24-hour": "24 uur"
 "12-hour (AM/PM)": "12 uur (AM/PM)"
+"AI buses": "AI-bussen"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Hoeveel dienstregelingsbussen tegelijk op de kaart rijden; 0: geen, rechts: onbeperkt."
+"No limit": "Onbeperkt"

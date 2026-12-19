@@ -3461,3 +3461,6 @@
 "Time format": "समय का प्रारूप"
 "24-hour": "24 घंटे"
 "12-hour (AM/PM)": "12 घंटे (AM/PM)"
+"AI buses": "AI बसें"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "नक्शे पर एक साथ कितनी समय-सारिणी बसें चलें; 0: कोई नहीं, दाएँ छोर: कोई सीमा नहीं।"
+"No limit": "कोई सीमा नहीं"
