@@ -941,6 +941,8 @@ pub struct TicketAsk {
     /// Where the two are in the duty's trip (from 0), where it has them.
     pub stop_index: Option<usize>,
     pub destination_index: Option<usize>,
+    /// K-OMSI: the passenger's `.hum` file from the `Humans` folder on (`Std/m01.hum`).
+    pub model: String,
 }
 
 /// A plugin's order to a passenger of the player's bus (`people.hold`, ...).

@@ -71,6 +71,23 @@ impl Traffic {
         removed
     }
 
+    /// K-OMSI: the "AI buses" slider lowered below the timetable vehicles on the road: the
+    /// ones over `cap` are taken off (the last put out first). How many.
+    pub fn trim_buses(&mut self, cap: usize) -> usize {
+        let ids: Vec<u64> = self
+            .sim
+            .cars
+            .iter()
+            .filter(|c| c.is_bus() || !c.state.route.is_empty())
+            .map(|c| c.id)
+            .collect();
+        let over: Vec<u64> = ids.iter().skip(cap).copied().collect();
+        for &id in &over {
+            self.remove_car(id);
+        }
+        over.len()
+    }
+
     /// Take a car off the road now (the player took over its tour); its renders follow with
     /// `view_sync::apply_traffic`.
     pub fn remove_car(&mut self, id: u64) -> bool {

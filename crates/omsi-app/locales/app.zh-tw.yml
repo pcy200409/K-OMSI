@@ -4620,3 +4620,6 @@
 "Time format": "時間格式"
 "24-hour": "24小時制"
 "12-hour (AM/PM)": "12小時制 (AM/PM)"
+"AI buses": "AI 公車"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "地圖上同時行駛多少輛時刻表公車；0：沒有，最右：不限。"
+"No limit": "不限"

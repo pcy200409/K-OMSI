@@ -3476,3 +3476,6 @@
 "Time format": "Formát času"
 "24-hour": "24hodinový"
 "12-hour (AM/PM)": "12hodinový (AM/PM)"
+"AI buses": "AI autobusy"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Kolik autobusů podle jízdního řádu jezdí po mapě najednou; 0: žádný, vpravo: bez omezení."
+"No limit": "Bez omezení"

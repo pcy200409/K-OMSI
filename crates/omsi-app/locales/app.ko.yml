@@ -4249,3 +4249,6 @@
 "Time format": "시간 형식"
 "24-hour": "24시간제"
 "12-hour (AM/PM)": "12시간제 (AM/PM)"
+"AI buses": "AI 버스"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "시간표 버스(AI 버스)가 한 번에 몇 대까지 다닐지 정합니다. 0이면 하나도 없고, 맨 오른쪽은 제한 없음입니다."
+"No limit": "제한 없음"

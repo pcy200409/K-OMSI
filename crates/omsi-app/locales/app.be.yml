@@ -3460,3 +3460,6 @@
 "Time format": "Фармат часу"
 "24-hour": "24 гадзіны"
 "12-hour (AM/PM)": "12 гадзін (AM/PM)"
+"AI buses": "AI-аўтобусы"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Колькі аўтобусаў па раскладзе ездзіць па карце адначасова; 0: ніводнага, справа: без абмежавання."
+"No limit": "Без абмежавання"

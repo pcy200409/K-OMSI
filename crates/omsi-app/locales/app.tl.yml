@@ -3168,3 +3168,6 @@
 "Time format": "Format ng oras"
 "24-hour": "24 na oras"
 "12-hour (AM/PM)": "12 oras (AM/PM)"
+"AI buses": "Mga AI bus"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Ilang bus ng iskedyul ang tumatakbo sa mapa nang sabay; 0: wala, dulong kanan: walang limitasyon."
+"No limit": "Walang limitasyon"

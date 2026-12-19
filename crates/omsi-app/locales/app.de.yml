@@ -4642,3 +4642,6 @@
 "Time format": "Zeitformat"
 "24-hour": "24 Stunden"
 "12-hour (AM/PM)": "12 Stunden (AM/PM)"
+"AI buses": "KI-Busse"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Wie viele Fahrplanbusse gleichzeitig auf der Karte fahren; 0: keiner, rechts: unbegrenzt."
+"No limit": "Unbegrenzt"

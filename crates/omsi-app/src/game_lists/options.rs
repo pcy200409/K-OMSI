@@ -64,6 +64,13 @@ pub(super) fn option_now(app: &App, verb: &str, arg: &str) -> Option<f32> {
     Some(match verb {
         "speed" => s.time_speed as f32,
         "traffic" => app.session.traffic.as_ref()?.target as f32,
+        "ai_buses" => {
+            if s.ai_buses < 0 {
+                super::AI_BUSES_ALL as f32
+            } else {
+                s.ai_buses as f32
+            }
+        }
         "pax" => s.pax_density,
         "passenger_transfer_percent" => s.passenger_transfer_percent,
         "volume" => s.volume,
@@ -228,6 +235,7 @@ pub(super) fn option_set(
             }
             None
         }
+        "ai_buses" => set_ai_buses(app, v),
         "pax" => {
             app.settings.pax_density = v;
             Some(("pax_density", v.to_string()))
@@ -1543,6 +1551,30 @@ pub(crate) fn option_do(app: &mut App, verb: &str, arg: &str, mv: Move) -> bool 
         return true;
     }
     false
+}
+
+/// K-OMSI: the "AI buses" slider: the timetable vehicles on the road at once, now (the ones
+/// over the new number are taken off) and for the next start. The host's alone in LAN play.
+fn set_ai_buses(app: &mut App, v: f32) -> Option<(&'static str, String)> {
+    if app.net.lan.as_ref().is_some_and(|l| l.role == omsi_net::Role::Client) {
+        return None;
+    }
+    let n = v.round() as i32;
+    app.settings.ai_buses = if n >= super::AI_BUSES_ALL { -1 } else { n.max(0) };
+    let cap = u32::try_from(app.settings.ai_buses).ok();
+    if let Some(t) = app.session.traffic.as_mut() {
+        t.sim.bus_cap = cap;
+        if let Some(c) = cap {
+            if t.trim_buses(c as usize) > 0 {
+                if let (Some(w), Some(r), Some(scene)) =
+                    (app.world.as_ref(), app.renderer.as_ref(), app.scene.as_mut())
+                {
+                    crate::view_sync::apply_traffic(t, &mut app.gfx.sim_view.traffic, w, r, scene);
+                }
+            }
+        }
+    }
+    Some(("ai_buses", app.settings.ai_buses.to_string()))
 }
 
 fn set_connection_percent(app: &mut App, value: f32) -> Option<(&'static str, String)> {

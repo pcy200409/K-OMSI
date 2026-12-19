@@ -4622,3 +4622,6 @@
 "Time format": "Formato do relógio"
 "24-hour": "24 horas"
 "12-hour (AM/PM)": "12 horas (AM/PM)"
+"AI buses": "Ônibus IA"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Quantos ônibus do horário rodam no mapa ao mesmo tempo; 0: nenhum, à direita: sem limite."
+"No limit": "Sem limite"

@@ -108,6 +108,24 @@ fn the_timetable_has_a_budget_of_its_own() {
     assert_eq!(t.scheduled_room(), Some(0));
 }
 
+/// K-OMSI: the "AI buses" slider caps the timetable's vehicles too (0: none), the smaller of
+/// it and `[AIMaxCountScheduled]` counting.
+#[test]
+fn the_ai_buses_slider_caps_the_timetable() {
+    let f = Fixture::new();
+    let mut t = road(&f);
+    add_car(&mut t, &f, 1, 100.0, 0.0);
+    t.cars[0].state.route = vec![0];
+    t.bus_cap = Some(0);
+    assert_eq!(t.scheduled_room(), Some(0));
+    t.bus_cap = Some(3);
+    assert_eq!(t.scheduled_room(), Some(2));
+    t.max_scheduled = 2;
+    assert_eq!(t.scheduled_room(), Some(1), "the smaller limit counts");
+    t.bus_cap = None;
+    assert_eq!(t.scheduled_room(), Some(1));
+}
+
 /// A lane's spawn density weighs each group's rule there by how much traffic the map makes
 /// of that group: a lane open only to a rare group stays nearly empty.
 #[test]

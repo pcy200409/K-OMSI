@@ -354,10 +354,13 @@ impl TrafficSim {
         if self.no_timetable_buses {
             return Some(0);
         }
-        (self.max_scheduled > 0).then(|| {
-            let on = self.cars.iter().filter(|c| c.is_bus() || !c.state.route.is_empty()).count();
-            (self.max_scheduled as usize).saturating_sub(on)
-        })
+        // (K-OMSI: the "AI buses" slider as well, the smaller of the two)
+        let limit = [(self.max_scheduled > 0).then_some(self.max_scheduled), self.bus_cap]
+            .into_iter()
+            .flatten()
+            .min()?;
+        let on = self.cars.iter().filter(|c| c.is_bus() || !c.state.route.is_empty()).count();
+        Some((limit as usize).saturating_sub(on))
     }
 
     /// Whether the vehicle bodies on the road leave a gap at `p` (`SPAWN_GAP`), and nobody

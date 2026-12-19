@@ -3853,3 +3853,6 @@
 "Time format": "时间格式"
 "24-hour": "24小时制"
 "12-hour (AM/PM)": "12小时制 (AM/PM)"
+"AI buses": "AI 公交车"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "地图上同时运行多少辆时刻表公交车；0：没有，最右：不限。"
+"No limit": "不限"

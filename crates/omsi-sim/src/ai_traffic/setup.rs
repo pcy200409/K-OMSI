@@ -139,6 +139,7 @@ impl TrafficSim {
             reaction_factor: 1.0,
             honk_factor: 1.0,
             no_timetable_buses: false,
+            bus_cap: None,
             viewer: None,
             occluders: None,
             walkers: Vec::new(),

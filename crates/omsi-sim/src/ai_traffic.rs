@@ -228,6 +228,9 @@ pub struct TrafficSim {
     /// `--no-timetable-buses`: the timetable runs for the player's duty, but puts no AI
     /// bus on the road (#1762).
     pub no_timetable_buses: bool,
+    /// K-OMSI: the game's "AI buses" slider (`ai_buses`): timetable vehicles on the road at
+    /// once, 0 none at all; None: no limit but `max_scheduled`'s.
+    pub bus_cap: Option<u32>,
     /// Where the player looks from (set every frame).
     pub viewer: Option<Viewer>,
     /// Buildings that hide what is behind them (the player's collision world).

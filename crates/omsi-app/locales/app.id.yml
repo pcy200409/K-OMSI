@@ -3169,3 +3169,6 @@
 "Time format": "Format waktu"
 "24-hour": "24 jam"
 "12-hour (AM/PM)": "12 jam (AM/PM)"
+"AI buses": "Bus AI"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Berapa banyak bus jadwal yang berjalan di peta sekaligus; 0: tidak ada, ujung kanan: tanpa batas."
+"No limit": "Tanpa batas"

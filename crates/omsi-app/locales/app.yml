@@ -9459,4 +9459,9 @@ _version: 2
   en: "The mirror panels in the cab (Ctrl+M) appear only while an indicator flashes: the left one shows the left mirror, the right one the right mirror, the hazard lights all of them"
 "Missing font replacement":
   en: "Missing font replacement"
-
+"AI buses":
+  en: "AI buses"
+"How many timetable buses drive on the map at once; 0: none, the right end: no limit.":
+  en: "How many timetable buses drive on the map at once; 0: none, the right end: no limit."
+"No limit":
+  en: "No limit"

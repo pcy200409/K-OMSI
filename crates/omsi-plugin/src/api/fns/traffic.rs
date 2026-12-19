@@ -110,6 +110,7 @@ pub(crate) fn ticket_ask(a: TicketAsk) -> Value {
             "destination_number",
             a.destination_index.map(|k| k + 1).into(),
         ),
+        ("model", a.model.into()),
     ])
 }
 
