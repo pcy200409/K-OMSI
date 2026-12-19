@@ -545,7 +545,13 @@ fn the_enhanced_presets_rise_and_are_their_own() {
     let modes: Vec<&str> = p.iter().map(|(_, v)| effective_mode(v)).collect();
     assert_eq!(
         modes,
-        ["enhanced", "enhanced", "enhanced", "enhanced", "enhanced_plus"]
+        [
+            "enhanced",
+            "enhanced",
+            "enhanced",
+            "enhanced",
+            "enhanced_plus"
+        ]
     );
     for w in p.windows(2) {
         let (a, b) = (&w[0].1, &w[1].1);
