@@ -4318,3 +4318,8 @@
 "AI buses": "Autobusos IA"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Quants autobusos d'horari circulen pel mapa alhora; 0: cap, a la dreta: sense límit."
 "No limit": "Sense límit"
+"Enhanced Very Low": "Millorat: molt baix"
+"Enhanced Low": "Millorat: baix"
+"Enhanced Medium": "Millorat: mitjà"
+"Enhanced High": "Millorat: alt"
+"Enhanced Very High": "Millorat: molt alt"

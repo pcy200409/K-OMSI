@@ -3263,6 +3263,60 @@ pub fn graphics_presets() -> [(&'static str, Value); 6] {
     })
 }
 
+/// K-OMSI: the Enhanced presets, Very low to Very high: the Enhanced picture (its light and
+/// materials) on every machine, with what costs the frame rate taken down step by step - the
+/// render scale, the anti-aliasing, the shadows, the ambient occlusion, the fog, the mirrors,
+/// how far is drawn - and up again to everything with the ray tracing.
+pub fn enhanced_presets() -> [(&'static str, Value); 5] {
+    // per level: Very low, Low, Medium, High, Very high
+    let msaa = [1, 1, 1, 4, 4];
+    let scale = ["0.5", "0.67", "0.85", "1", "1"];
+    let anisotropy = [4, 8, 8, 16, 16];
+    let shadow = [1024, 1024, 2048, 2048, 4096];
+    let shadows = [false, true, true, true, true];
+    let ssao = [false, false, true, true, true];
+    let mirror = [128, 256, 256, 512, 512];
+    let refresh = ["eco", "eco", "eco", "full", "full"];
+    let mirror_quality = ["standard", "standard", "standard", "standard", "enhanced"];
+    let view = ["600", "900", "auto", "1500", "2500"];
+    let obj_size = [0.02, 0.015, 0.013, 0.01, 0.005];
+    let obj_dist = ["500", "800", "auto", "auto", "1500"];
+    let rain = ["low", "medium", "high", "high", "high"];
+    let light_shadows = ["off", "off", "off", "street", "all"];
+    let street_light = ["off", "off", "off", "auto", "on"];
+    let puddles = ["off", "low", "low", "high", "high"];
+    let fog = [false, false, false, true, true];
+    let lights = [false, false, false, true, true];
+    std::array::from_fn(|i| {
+        (
+            [
+                "Enhanced Very Low",
+                "Enhanced Low",
+                "Enhanced Medium",
+                "Enhanced High",
+                "Enhanced Very High",
+            ][i],
+            json!({
+                "graphics": "enhanced", "ray_tracing": i == 4, "msaa": msaa[i], "anisotropy": anisotropy[i],
+                "shadow_size": shadow[i], "clouds": true, "rain_quality": rain[i], "windy_trees": i >= 1, "detailed_trees": i >= 2,
+                "view_distance": view[i], "min_obj_size": obj_size[i], "max_obj_dist": obj_dist[i],
+                "mirror_size": mirror[i], "mirror_refresh": refresh[i], "mirror_quality": mirror_quality[i], "render_scale": scale[i],
+                "detail_textures": true, "ssao": ssao[i], "shadows": shadows[i], "reflections": 1.0, "road_glare": 1.0, "traffic_headlights": 1.0,
+                "light_shadows": light_shadows[i], "cloud_shadows": lights[i], "light_glow": lights[i], "volumetric_fog": fog[i],
+                "street_light": street_light[i], "puddles": puddles[i],
+            }),
+        )
+    })
+}
+
+/// Every quality preset the menus offer: Low to Ultra, then K-OMSI's Enhanced ones.
+pub fn all_graphics_presets() -> Vec<(&'static str, Value)> {
+    graphics_presets()
+        .into_iter()
+        .chain(enhanced_presets())
+        .collect()
+}
+
 /// Normalize vehicle smoke visibility for the game, launcher and saved profiles.
 pub fn vehicle_smoke(x: &str) -> &'static str {
     match x.trim().to_ascii_lowercase().as_str() {

@@ -4623,3 +4623,8 @@
 "AI buses": "AI ავტობუსები"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "რამდენი განრიგის ავტობუსი მოძრაობს რუკაზე ერთდროულად; 0: არცერთი, მარჯვნივ: შეზღუდვის გარეშე."
 "No limit": "შეზღუდვის გარეშე"
+"Enhanced Very Low": "გაუმჯობესებული: ძალიან დაბალი"
+"Enhanced Low": "გაუმჯობესებული: დაბალი"
+"Enhanced Medium": "გაუმჯობესებული: საშუალო"
+"Enhanced High": "გაუმჯობესებული: მაღალი"
+"Enhanced Very High": "გაუმჯობესებული: ძალიან მაღალი"

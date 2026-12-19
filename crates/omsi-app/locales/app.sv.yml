@@ -4070,3 +4070,8 @@
 "AI buses": "AI-bussar"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Hur många tidtabellsbussar som kör på kartan samtidigt; 0: ingen, längst till höger: ingen gräns."
 "No limit": "Ingen gräns"
+"Enhanced Very Low": "Förbättrad: mycket låg"
+"Enhanced Low": "Förbättrad: låg"
+"Enhanced Medium": "Förbättrad: medel"
+"Enhanced High": "Förbättrad: hög"
+"Enhanced Very High": "Förbättrad: mycket hög"

@@ -3172,3 +3172,8 @@
 "AI buses": "รถบัส AI"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "จำนวนรถบัสตามตารางเวลาที่วิ่งบนแผนที่พร้อมกัน; 0: ไม่มี, ขวาสุด: ไม่จำกัด"
 "No limit": "ไม่จำกัด"
+"Enhanced Very Low": "ปรับปรุง: ต่ำมาก"
+"Enhanced Low": "ปรับปรุง: ต่ำ"
+"Enhanced Medium": "ปรับปรุง: กลาง"
+"Enhanced High": "ปรับปรุง: สูง"
+"Enhanced Very High": "ปรับปรุง: สูงมาก"

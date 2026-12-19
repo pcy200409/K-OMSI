@@ -261,7 +261,12 @@ pub(crate) fn dropdown_apply(app: &mut App, action: &str) {
             }
         }
         "preset" => {
-            if let Some(i) = arg.trim().parse::<usize>().ok().filter(|i| *i < 6) {
+            if let Some(i) = arg
+                .trim()
+                .parse::<usize>()
+                .ok()
+                .filter(|i| *i < presets(&serde_json::Value::Null).len())
+            {
                 begin_graphics_change(app);
                 store_with(app, |v| {
                     // (a preset sets the mode as well)
@@ -544,8 +549,8 @@ pub(super) fn select_row(
 
 /// The quality presets (`graphics_presets`, as the launcher's): Low to Ultra, each with its
 /// graphics mode.
-pub(super) fn presets(_file: &serde_json::Value) -> [(&'static str, serde_json::Value); 6] {
-    omsi_launcher_lib::graphics_presets()
+pub(super) fn presets(_file: &serde_json::Value) -> Vec<(&'static str, serde_json::Value)> {
+    omsi_launcher_lib::all_graphics_presets()
 }
 
 pub(super) fn preset_now(file: &serde_json::Value) -> Option<usize> {

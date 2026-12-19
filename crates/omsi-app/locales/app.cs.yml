@@ -3479,3 +3479,8 @@
 "AI buses": "AI autobusy"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Kolik autobusů podle jízdního řádu jezdí po mapě najednou; 0: žádný, vpravo: bez omezení."
 "No limit": "Bez omezení"
+"Enhanced Very Low": "Vylepšená: velmi nízká"
+"Enhanced Low": "Vylepšená: nízká"
+"Enhanced Medium": "Vylepšená: střední"
+"Enhanced High": "Vylepšená: vysoká"
+"Enhanced Very High": "Vylepšená: velmi vysoká"
