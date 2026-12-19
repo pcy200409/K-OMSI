@@ -4623,3 +4623,8 @@
 "AI buses": "AI 公車"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "地圖上同時行駛多少輛時刻表公車；0：沒有，最右：不限。"
 "No limit": "不限"
+"Enhanced Very Low": "增強(超低配置)"
+"Enhanced Low": "增強(低配置)"
+"Enhanced Medium": "增強(中等)"
+"Enhanced High": "增強(高配置)"
+"Enhanced Very High": "增強(超高配置)"

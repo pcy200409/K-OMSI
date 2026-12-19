@@ -402,7 +402,7 @@ fn option_presets() -> Answer {
 /// The six quality presets, Low to Ultra (the mode asked for is of the days when they kept it).
 fn graphics_presets(_mode: String) -> Answer {
     Ok(json!(
-        core::graphics_presets()
+        core::all_graphics_presets()
             .into_iter()
             .map(|(name, v)| json!({ "name": name, "settings": v }))
             .collect::<Vec<_>>()

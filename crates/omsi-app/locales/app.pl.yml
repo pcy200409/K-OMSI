@@ -3729,3 +3729,8 @@
 "AI buses": "Autobusy AI"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "Ile autobusów z rozkładu jeździ po mapie jednocześnie; 0: żaden, po prawej: bez limitu."
 "No limit": "Bez limitu"
+"Enhanced Very Low": "Ulepszona: bardzo niska"
+"Enhanced Low": "Ulepszona: niska"
+"Enhanced Medium": "Ulepszona: średnia"
+"Enhanced High": "Ulepszona: wysoka"
+"Enhanced Very High": "Ulepszona: bardzo wysoka"

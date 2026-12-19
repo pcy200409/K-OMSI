@@ -3519,3 +3519,8 @@
 "AI buses": "AIバス"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "時刻表のバスがマップ上を同時に何台走るか。0: なし、右端: 制限なし。"
 "No limit": "制限なし"
+"Enhanced Very Low": "拡張(超低スペック)"
+"Enhanced Low": "拡張(低スペック)"
+"Enhanced Medium": "拡張(中)"
+"Enhanced High": "拡張(高スペック)"
+"Enhanced Very High": "拡張(超高スペック)"

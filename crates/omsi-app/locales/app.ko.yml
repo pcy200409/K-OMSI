@@ -4252,3 +4252,8 @@
 "AI buses": "AI 버스"
 "How many timetable buses drive on the map at once; 0: none, the right end: no limit.": "시간표 버스(AI 버스)가 한 번에 몇 대까지 다닐지 정합니다. 0이면 하나도 없고, 맨 오른쪽은 제한 없음입니다."
 "No limit": "제한 없음"
+"Enhanced Very Low": "향상(초저사양)"
+"Enhanced Low": "향상(저사양)"
+"Enhanced Medium": "향상(중간)"
+"Enhanced High": "향상(고사양)"
+"Enhanced Very High": "향상(초고사양)"

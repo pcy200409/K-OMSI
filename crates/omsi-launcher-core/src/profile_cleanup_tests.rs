@@ -535,3 +535,42 @@ fn a_graphics_profile_copied_under_another_file_name_is_one_profile() {
     assert!(graphics_profiles_in(&dir).is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// K-OMSI: the Enhanced presets stay Enhanced (Very high with the ray tracing), rise in steps,
+/// survive the settings file and are none of Low to Ultra (the menus tell them apart).
+#[test]
+fn the_enhanced_presets_rise_and_are_their_own() {
+    let rank = |s: &str, order: &[&str]| order.iter().position(|o| *o == s).unwrap();
+    let p = enhanced_presets();
+    let modes: Vec<&str> = p.iter().map(|(_, v)| effective_mode(v)).collect();
+    assert_eq!(
+        modes,
+        ["enhanced", "enhanced", "enhanced", "enhanced", "enhanced_plus"]
+    );
+    for w in p.windows(2) {
+        let (a, b) = (&w[0].1, &w[1].1);
+        let ls = ["off", "street", "all"];
+        assert!(
+            rank(b["light_shadows"].as_str().unwrap(), &ls)
+                >= rank(a["light_shadows"].as_str().unwrap(), &ls)
+        );
+        assert!(b["shadow_size"].as_i64() >= a["shadow_size"].as_i64());
+        assert!(b["anisotropy"].as_i64() >= a["anisotropy"].as_i64());
+        assert!(b["msaa"].as_i64() >= a["msaa"].as_i64());
+        let scale = |v: &Value| v.as_str().unwrap().parse::<f64>().unwrap();
+        assert!(scale(&b["render_scale"]) >= scale(&a["render_scale"]));
+    }
+    let all = all_graphics_presets();
+    assert_eq!(all.len(), 11);
+    for (i, (_, preset)) in all.iter().enumerate() {
+        let mut v = settings_from_text(Some("graphics=vanilla\n"));
+        apply_graphics_profile(preset, &mut v);
+        let saved = settings_from_text(Some(&settings_to_text(&v, None)));
+        let first = all.iter().position(|(_, q)| {
+            q.as_object().unwrap().iter().all(|(k, x)| {
+                saved[k.as_str()].to_string().trim_matches('"') == x.to_string().trim_matches('"')
+            })
+        });
+        assert_eq!(first, Some(i), "{}", all[i].0);
+    }
+}
