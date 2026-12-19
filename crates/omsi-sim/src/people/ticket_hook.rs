@@ -40,6 +40,20 @@ pub struct TicketAsk {
     /// Where the two are in the duty's trip (from 0), where the trip has them.
     pub stop_index: Option<usize>,
     pub destination_index: Option<usize>,
+    /// K-OMSI: the passenger's `.hum` file, from the `Humans` folder on (`Std/m01.hum`): a
+    /// plugin can tell the kinds of passenger apart by it.
+    pub model: String,
+}
+
+/// The `.hum` file's path from the `Humans` folder on, with `/` (the whole path where it is
+/// not under one).
+pub fn human_model_name(path: &std::path::Path) -> String {
+    let parts: Vec<String> = path.components().map(|c| c.as_os_str().to_string_lossy().into_owned()).collect();
+    let from = parts
+        .iter()
+        .rposition(|c| c.eq_ignore_ascii_case("humans"))
+        .map_or(0, |k| k + 1);
+    parts[from..].join("/")
 }
 
 /// What a plugin changes of a passenger's ticket; `None` leaves that part as it is.
@@ -211,6 +225,7 @@ impl PeopleSim {
             destination,
             stop_index,
             destination_index,
+            model: human_model_name(&self.people[i].ty.def.path),
         };
         let now = self.time;
         self.pax_mut(i).unwrap().ticket_hold = Some(now);
@@ -374,5 +389,18 @@ impl PeopleSim {
             return;
         }
         self.say_line(i, &format!("Ticket_{id}_{k}"), false, true);
+    }
+}
+
+#[cfg(test)]
+mod model_name_tests {
+    /// K-OMSI: the passenger's `.hum` named from the `Humans` folder on, whatever the case.
+    #[test]
+    fn the_model_is_named_from_the_humans_folder_on() {
+        let p = std::path::Path::new("C:/OMSI 2/humans/Std/m01.hum");
+        assert_eq!(super::human_model_name(p), "Std/m01.hum");
+        let p = std::path::Path::new("mods/K/Humans/KOR/old_w.hum");
+        assert_eq!(super::human_model_name(p), "KOR/old_w.hum");
+        assert_eq!(super::human_model_name(std::path::Path::new("x.hum")), "x.hum");
     }
 }

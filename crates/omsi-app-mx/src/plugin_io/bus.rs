@@ -509,6 +509,7 @@ pub(crate) fn ticket_ask(a: omsi_sim::people::TicketAsk) -> op::TicketAsk {
         destination: a.destination,
         stop_index: a.stop_index,
         destination_index: a.destination_index,
+        model: a.model,
     }
 }
 

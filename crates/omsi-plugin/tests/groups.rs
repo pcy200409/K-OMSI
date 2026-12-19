@@ -474,6 +474,7 @@ fn passengers_tickets() {
         destination: Some("Rathaus".into()),
         stop_index: Some(1),
         destination_index: Some(2),
+        model: "Std/m01.hum".into(),
     }];
     run(
         "tickets",
