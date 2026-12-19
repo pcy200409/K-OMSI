@@ -4271,3 +4271,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "기사마다 붐비는 정류장 대기 줄에서 참을 수 있는 만큼 기다린 뒤 버스가 서 있는 곳에서 문을 엽니다. 늦은 버스는 덜 기다립니다"
 "Cars double-parked with their hazards on": "비상등을 켠 이중 주차 차량"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "가끔 차가 가장자리 차로에 잠시 멈춥니다. 뒤에서 경적을 울리면 떠나거나 조금 앞으로 움직입니다"
+"AI drives through cars parked in its lane": "AI가 자기 차로에 주차된 차를 통과해 지나감"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "OMSI 2와 같음: 도로 한가운데 차가 서 있어 돌아갈 길이 없는 맵용입니다. 끄면 AI가 그런 차 뒤에 멈췄다가 돌아서 지나갑니다"

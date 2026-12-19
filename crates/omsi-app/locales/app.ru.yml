@@ -4673,3 +4673,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Каждый водитель ждёт в очереди к загруженной остановке, сколько хватает терпения, а потом открывает двери там, где стоит автобус; опаздывающий автобус ждёт меньше"
 "Cars double-parked with their hazards on": "Машины во втором ряду с аварийкой"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "Время от времени машина ненадолго встаёт в крайнем правом ряду; посигнальте сзади, и она уедет или чуть продвинется"
+"AI drives through cars parked in its lane": "ИИ проезжает сквозь машины, припаркованные на его полосе"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "Как в OMSI 2: для карт, где машины оставлены посреди дороги и их невозможно объехать. Если выключено, ИИ останавливается за такой машиной и объезжает её"

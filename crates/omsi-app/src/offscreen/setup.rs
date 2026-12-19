@@ -416,7 +416,7 @@ fn new_traffic(
         || crate::rail_drive::args_rail(args)
         || args.lan_join.is_some());
     t.no_timetable_buses = args.no_timetable_buses;
-    t.drive_through_parked = args.ai_drive_through_parked;
+    t.drive_through_parked = traffic::drive_through_parked(t.drive_through_parked, args);
     if let Some(seed) = lan_seed {
         t.set_lan_seed(seed);
     }

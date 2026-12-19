@@ -3191,3 +3191,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "คนขับแต่ละคนรอคิวเข้าป้ายที่แออัดได้นานเท่าที่ความอดทนมี แล้วเปิดประตูตรงที่รถจอดอยู่ รถที่ล่าช้าจะรอน้อยกว่า"
 "Cars double-parked with their hazards on": "รถจอดซ้อนคันเปิดไฟฉุกเฉิน"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "บางครั้งรถจะจอดสักพักในช่องทางชิดขอบ บีบแตรอยู่ข้างหลัง แล้วมันจะขับไปหรือขยับไปข้างหน้าเล็กน้อย"
+"AI drives through cars parked in its lane": "AI ขับทะลุรถที่จอดอยู่ในเลนของตน"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "เหมือนใน OMSI 2: สำหรับแผนที่ที่มีรถจอดทิ้งไว้กลางถนนและไม่มีทางอ้อม หากปิด AI จะหยุดหลังรถคันนั้นแล้วขับอ้อมไป"

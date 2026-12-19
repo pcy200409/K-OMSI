@@ -137,6 +137,10 @@ pub struct GlobalCfg {
     pub money_system: String,
     pub ticket_pack: String,
     pub repair_time_min: f32,
+    /// The country whose traffic laws the AI keeps on this map, from openOMSI's
+    /// `[openomsi_traffic]` (a code such as `br`, `us`, `de`, `gb`), lowercase. None: OMSI's own
+    /// behaviour.
+    pub traffic_rules: Option<String>,
     pub years: (i32, i32),
     pub real_year_offset: i32,
     pub standard_depot: String,
@@ -225,6 +229,10 @@ impl GlobalCfg {
                     let t = r.f32();
                     let d = r.f32();
                     g.traffic_density_road.push((t, d));
+                }
+                "openomsi_traffic" => {
+                    let code = r.str().trim().to_ascii_lowercase();
+                    g.traffic_rules = (!code.is_empty()).then_some(code);
                 }
                 "trafficdensity_passenger" => {
                     let t = r.f32();
@@ -367,6 +375,24 @@ mod tests {
         assert_eq!(Season::folder(4), Some("Winter"));
         assert_eq!(Season::folder(5), Some("SummerDry"));
         assert_eq!(Season::folder(0), None);
+    }
+
+    /// A map names the country whose traffic laws its AI keeps; without the keyword it keeps
+    /// OMSI's own behaviour.
+    #[test]
+    fn a_map_can_name_its_traffic_laws() {
+        let with = GlobalCfg::parse(&omsi_cfg::CfgFile::from_str(
+            "global.cfg",
+            "[name]\nT\n[openomsi_traffic]\n DE \n",
+        ));
+        assert_eq!(with.traffic_rules.as_deref(), Some("de"));
+        assert!(
+            with.unknown_keywords.is_empty(),
+            "{:?}",
+            with.unknown_keywords
+        );
+        let without = GlobalCfg::parse(&omsi_cfg::CfgFile::from_str("global.cfg", "[name]\nT\n"));
+        assert_eq!(without.traffic_rules, None);
     }
 
     /// A tile listed twice counts in the numbering the map's files use (an entry point on

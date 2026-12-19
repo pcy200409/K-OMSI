@@ -3482,3 +3482,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Кожны вадзіцель чакае ў чарзе да загружанага прыпынку, колькі хапае цярпення, а потым адчыняе дзверы там, дзе стаіць аўтобус; аўтобус, які спазняецца, чакае менш"
 "Cars double-parked with their hazards on": "Машыны ў другім радзе з аварыйкай"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "Час ад часу машына ненадоўга спыняецца ў крайняй паласе; пасігнальце ззаду, і яна паедзе або крыху прасунецца"
+"AI drives through cars parked in its lane": "ШІ праязджае праз машыны, прыпаркаваныя на яго паласе"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "Як у OMSI 2: для карт, дзе машыны пакінутыя пасярод дарогі і іх няма як аб'ехаць. Калі выключана, ШІ спыняецца за такой машынай і аб'язджае яе"

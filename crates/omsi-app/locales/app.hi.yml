@@ -3483,3 +3483,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "हर चालक भीड़ वाले स्टॉप की कतार में अपने धैर्य जितना इंतज़ार करता है, फिर बस जहाँ खड़ी है वहीं दरवाज़े खोल देता है; देर से चल रही बस कम इंतज़ार करती है"
 "Cars double-parked with their hazards on": "हैज़र्ड लाइट जलाकर डबल पार्क की गई कारें"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "कभी-कभी कोई कार कुछ देर किनारे वाली लेन में रुक जाती है; उसके पीछे हॉर्न बजाएँ तो वह आगे बढ़ जाएगी, या थोड़ा खिसक जाएगी"
+"AI drives through cars parked in its lane": "AI अपनी लेन में खड़ी कारों के आर-पार निकल जाती है"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "OMSI 2 की तरह: उन मैप्स के लिए जहाँ सड़क के बीच कारें खड़ी छोड़ी गई हैं और बगल से निकलने का रास्ता नहीं है। बंद होने पर AI ऐसी कार के पीछे रुकती है और बगल से निकलती है"

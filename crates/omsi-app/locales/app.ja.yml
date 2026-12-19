@@ -3538,3 +3538,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "運転士はそれぞれ混んだ停留所の列で我慢できるだけ待ち、そのあとバスが止まっている場所で扉を開けます。遅れているバスは待つ時間が短くなります"
 "Cars double-parked with their hazards on": "ハザードを点けた二重駐車の車"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "ときどき車が路肩側の車線にしばらく停まります。後ろでクラクションを鳴らすと走り去るか、少し前に進みます"
+"AI drives through cars parked in its lane": "AIが自車線に駐車している車をすり抜ける"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "OMSI 2と同じ: 道路の真ん中に車が置かれていて避けられないマップ向け。オフの場合、AIはその車の後ろで止まり、避けて通る"

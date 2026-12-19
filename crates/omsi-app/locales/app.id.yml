@@ -3191,3 +3191,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Setiap sopir menunggu dalam antrean halte yang ramai selama kesabarannya, lalu membuka pintu di tempat bus berhenti; bus yang terlambat menunggu lebih singkat"
 "Cars double-parked with their hazards on": "Mobil parkir ganda dengan lampu hazard menyala"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "Sesekali sebuah mobil berhenti sebentar di lajur tepi; bunyikan klakson di belakangnya dan ia akan pergi, atau maju sedikit"
+"AI drives through cars parked in its lane": "AI menembus mobil yang diparkir di lajurnya"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "Seperti di OMSI 2: untuk peta dengan mobil yang ditinggal di tengah jalan tanpa jalan memutar. Jika mati, AI berhenti di belakang mobil itu dan memutarinya"

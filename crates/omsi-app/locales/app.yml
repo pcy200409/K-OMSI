@@ -9503,3 +9503,7 @@ _version: 2
   en: "Cars double-parked with their hazards on"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little":
   en: "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little"
+"AI drives through cars parked in its lane":
+  en: "AI drives through cars parked in its lane"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it":
+  en: "As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it"

@@ -4642,3 +4642,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "თითოეული მძღოლი გადატვირთულ გაჩერებასთან რიგში იმდენ ხანს ელოდება, რამდენიც მოთმინება ჰყოფნის, შემდეგ კი კარს იქ აღებს, სადაც ავტობუსი დგას; დაგვიანებული ავტობუსი ნაკლებს ელოდება"
 "Cars double-parked with their hazards on": "მეორე რიგში გაჩერებული მანქანები ავარიული შუქით"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "დროდადრო მანქანა ცოტა ხნით ჩერდება ტროტუართან ზოლში; უკნიდან დაუსიგნალეთ და ის წავა ან ცოტას წაიწევს"
+"AI drives through cars parked in its lane": "AI გადის საკუთარ ზოლზე გაჩერებულ მანქანებში"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "როგორც OMSI 2-ში: რუკებისთვის, სადაც მანქანები გზის შუაშია დატოვებული და მათი გვერდის ავლა შეუძლებელია. გამორთულისას AI ასეთი მანქანის უკან ჩერდება და გვერდს უვლის"

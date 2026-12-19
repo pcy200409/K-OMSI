@@ -3481,3 +3481,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Әр жүргізуші толы аялдамаға кезекте шыдамы жеткенше күтеді, содан кейін автобус тұрған жерде есікті ашады; кешігіп келе жатқан автобус азырақ күтеді"
 "Cars double-parked with their hazards on": "Апат белгісі қосулы екінші қатардағы көліктер"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "Анда-санда көлік жиек жолағында біраз уақыт тоқтайды; артынан сигнал берсеңіз, ол кетеді немесе сәл алға жылжиды"
+"AI drives through cars parked in its lane": "ЖИ өз жолағында тұрған көліктерден өтіп кетеді"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "OMSI 2-дегідей: жолдың ортасында қалдырылған, айналып өтуге болмайтын көліктері бар карталар үшін. Өшірулі болса, ЖИ мұндай көліктің артында тоқтап, оны айналып өтеді"

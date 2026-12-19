@@ -3875,3 +3875,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "每位司机在拥挤的车站前排队，等到失去耐心为止，然后在车停的地方开门；晚点的车等得更短"
 "Cars double-parked with their hazards on": "打着双闪并排停车的汽车"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "不时会有汽车在路边车道停一会儿；在它后面按喇叭，它就会开走或往前挪一点"
+"AI drives through cars parked in its lane": "AI 会穿过停在其车道上的车辆"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "与 OMSI 2 相同：适用于道路中央停着车且无法绕行的地图。关闭时，AI 会停在这类车辆后方并绕过它"

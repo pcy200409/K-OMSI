@@ -3496,3 +3496,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Her şoför kalabalık bir durağın kuyruğunda sabrı yettiğince bekler, sonra otobüsün durduğu yerde kapıları açar; geciken otobüs daha az bekler"
 "Cars double-parked with their hazards on": "Dörtlüleri yanık ikinci sırada park eden araçlar"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "Arada bir bir araç kaldırım şeridinde bir süre durur; arkasında korna çalın, gider ya da biraz ilerler"
+"AI drives through cars parked in its lane": "Yapay zekâ kendi şeridinde park etmiş araçların içinden geçer"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "OMSI 2'deki gibi: yolun ortasında bırakılmış ve etrafından dolaşılamayan araçların olduğu haritalar için. Kapalıyken yapay zekâ böyle bir aracın arkasında durur ve etrafından dolaşır"

@@ -4642,3 +4642,5 @@
 "Each driver waits as long as their patience in a queue for a busy stop, then opens the doors where the bus stands; a late bus waits less": "Сваки возач чека у реду за препуно стајалиште колико му трпљење дозвољава, а онда отвара врата где аутобус стоји; аутобус који касни чека краће"
 "Cars double-parked with their hazards on": "Аутомобили у другом реду са упаљеним сва четири показивача"
 "Now and then a car stops in the kerb lane for a while; honk behind it and it moves on, or up a little": "Повремено се аутомобил накратко заустави у траци уз ивичњак; затруби иза њега и он ће отићи или се мало померити"
+"AI drives through cars parked in its lane": "AI prolazi kroz automobile parkirane u svojoj traci"
+"As in OMSI 2: for maps with cars left standing in the middle of the road where there is no way round. Off, the AI stops behind such a car and goes round it": "Kao u OMSI 2: za mape sa automobilima ostavljenim nasred kolovoza koje nije moguće zaobići. Isključeno: AI staje iza takvog automobila i zaobilazi ga"

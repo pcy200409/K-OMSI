@@ -50,6 +50,7 @@ mod population_tests;
 mod tests;
 #[cfg(test)]
 mod lateral_tests;
+pub mod laws;
 #[cfg(test)]
 mod emergency_tests;
 #[cfg(test)]
@@ -122,6 +123,9 @@ pub struct TrafficSim {
     /// can; on some maps a parked car stands in the lane with no way round, and the traffic
     /// behind it waits for good.
     pub drive_through_parked: bool,
+    /// The rules of the map's country that OMSI's traffic does not keep
+    /// (`[openomsi_traffic]`); none by default.
+    pub laws: laws::TrafficLaws,
     /// Tiles whose lanes the network has (lanes stay once they are in).
     pub lane_tiles: hashbrown::HashSet<(i32, i32)>,
     /// Counts the times tiles brought their lanes: whoever resolved something against the
