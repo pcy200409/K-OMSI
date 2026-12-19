@@ -111,6 +111,7 @@ pub(super) fn steps_of(verb: &str) -> Option<Vec<f32>> {
         "vr_nav_tilt" => (-40..=40).map(|v| v as f32 * 2.0).collect(),
         "vr_nav_opacity" => (6..=20).map(|v| v as f32 * 0.05).collect(),
         "speed" => SPEEDS.iter().map(|&v| v as f32).collect(),
+        "ai_buses" => super::AI_BUSES.iter().map(|&v| v as f32).collect(),
         "traffic" => TRAFFIC
             .iter()
             .filter(|&&v| {

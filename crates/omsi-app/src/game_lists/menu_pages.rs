@@ -1092,6 +1092,20 @@ pub(super) fn world_pages(app: &App) -> Vec<Page> {
         "How many vehicles drive around the map.",
         &|v| omsi_ui::tr("{n} vehicles").replace("{n}", &(v as i64).to_string()),
     ));
+    // (K-OMSI: the timetable's buses apart from the random traffic, down to none)
+    people.extend(slider_row(
+        app,
+        "ai_buses",
+        "AI buses",
+        "How many timetable buses drive on the map at once; 0: none, the right end: no limit.",
+        &|v| {
+            if v as i32 >= super::AI_BUSES_ALL {
+                omsi_ui::tr("No limit").into_owned()
+            } else {
+                omsi_ui::tr("{n} buses").replace("{n}", &(v as i64).to_string())
+            }
+        },
+    ));
     if !client && app.session.traffic.is_some() {
         people.push(button(
             "Clear AI traffic",

@@ -524,6 +524,9 @@ fn hof_label(p: &std::path::Path) -> String {
 /// The time speeds, traffic amounts and passenger shares the options step through.
 const SPEEDS: [f64; 5] = [1.0, 2.0, 4.0, 8.0, 15.0];
 pub(crate) const TRAFFIC: [usize; 10] = [0, 10, 20, 30, 50, 80, 120, 160, 220, 300];
+/// K-OMSI: the "AI buses" slider's steps; the last one (`AI_BUSES_ALL`) is no limit.
+pub(crate) const AI_BUSES: [i32; 17] = [0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 1000];
+pub(crate) const AI_BUSES_ALL: i32 = 1000;
 /// The most traffic anything may ask for: the server's `traffic <n>` and server.cfg's
 /// `traffic` alike (#1327).
 pub(crate) const TRAFFIC_MAX: usize = 120;

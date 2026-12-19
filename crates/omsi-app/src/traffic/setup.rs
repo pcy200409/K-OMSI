@@ -204,6 +204,8 @@ impl Traffic {
         sim.timed_waits_only = settings.ai_wait_timed_stops_only;
         sim.reaction_factor = settings.ai_reaction;
         sim.honk_factor = settings.ai_honk_factor;
+        // (K-OMSI: the "AI buses" slider; -1: no limit)
+        sim.bus_cap = u32::try_from(settings.ai_buses).ok();
         sim.extended = extended;
         Ok(Traffic::with_sim(sim, root))
     }
