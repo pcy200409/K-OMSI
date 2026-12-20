@@ -3,12 +3,12 @@
 //! country code). Without it, or with a code not known here, the traffic keeps OMSI's
 //! behaviour: none of these rules.
 //!
-//! | code | let a bus out | turn on red |
-//! |------|---------------|-------------|
-//! | `omsi`, `br` | no | no |
-//! | `us` | no | to the kerb side, after a stop |
-//! | `de` | yes (StVO §20(5)) | no |
-//! | `gb` | yes (Highway Code r. 223) | no |
+//! | code | let a bus out | turn on red | all-way stop |
+//! |------|---------------|-------------|--------------|
+//! | `omsi`, `br` | no | no | no |
+//! | `us` | no | to the kerb side, after a stop | in the order of arrival |
+//! | `de` | yes (StVO §20(5)) | no | no |
+//! | `gb` | yes (Highway Code r. 223) | no | no |
 //!
 //! Brazil's CTB matches OMSI on these points: a red light holds every movement (art. 208)
 //! and the law gives a bus leaving its stop no right of way.
@@ -28,6 +28,13 @@ pub struct TrafficLaws {
     /// against a red light once it has come to a halt at the line, when no traffic and no
     /// one on foot comes across its way (the United States' right turn on red).
     pub turn_on_red: bool,
+    /// Where every way into a junction has a stop sign (an all-way stop), the cars go in
+    /// the order they halted at their lines: one that has halted does not go before a car
+    /// across its way that halted before it and still waits (the United States' "first to
+    /// stop, first to go"). Without it the right of way holds after the halt, as at any
+    /// stop sign. (K-OMSI 0.4.32: no stop signs (#1941) yet, so nothing reads it.)
+    #[allow(dead_code)]
+    pub all_way_stop: bool,
 }
 
 impl TrafficLaws {
@@ -39,6 +46,7 @@ impl TrafficLaws {
             "" | "omsi" | "br" => Some(none),
             "us" => Some(TrafficLaws {
                 turn_on_red: true,
+                all_way_stop: true,
                 ..none
             }),
             "de" | "gb" | "uk" => Some(TrafficLaws {

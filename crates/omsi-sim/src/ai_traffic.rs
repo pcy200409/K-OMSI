@@ -23,10 +23,15 @@ pub mod junctions;
 pub mod lateral;
 pub mod light_paths;
 pub mod lights;
+pub mod manners;
+#[cfg(test)]
+mod manners_tests;
 pub mod mirror;
 pub mod model;
 pub mod obstacles;
 pub mod foot_grid;
+#[cfg(test)]
+mod give_way_tests;
 pub mod parked;
 pub mod planning;
 pub mod random;

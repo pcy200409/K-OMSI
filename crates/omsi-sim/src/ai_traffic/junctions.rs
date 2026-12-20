@@ -353,11 +353,11 @@ pub fn way_user_on(net: &Network, b: &PlayerBox, blinker: u8, still: f32, prio: 
 /// joint first goes first (a near tie to the bus), and the car keeps behind the bus as
 /// if it were ahead in its own lane. Before, the car only saw the bus once its box was in
 /// the car's way, and pulled out in front of it.
-pub fn merging_lead(net: &Network, me: &AiState, users: &[WayUser]) -> Option<Lead> {
+pub fn merging_lead(net: &Network, me: &AiState, users: &[WayUser]) -> Option<(Lead, f32)> {
     if users.is_empty() || me.change.is_some() {
         return None;
     }
-    let mut best: Option<Lead> = None;
+    let mut best: Option<(Lead, f32)> = None;
     let mut before = net.lanes[me.lane].length() - me.s;
     let mut from = me.lane;
     for next in me.upcoming().take(2) {
@@ -394,8 +394,8 @@ pub fn merging_lead(net: &Network, me: &AiState, users: &[WayUser]) -> Option<Le
                 } else {
                     Lead { gap: (before - 1.0 - me.front).max(0.0), speed: 0.0, acc: 0.0 }
                 };
-                if best.map(|b| l.gap < b.gap).unwrap_or(true) {
-                    best = Some(l);
+                if best.map(|b| l.gap < b.0.gap).unwrap_or(true) {
+                    best = Some((l, u.half_len * 2.0));
                 }
             }
         }
@@ -1221,7 +1221,7 @@ impl TrafficSim {
 
     // (the car ahead by the step's index, not a search of every car for every
     // car at every meeting place; one it does not know is looked for as before)
-    fn car_by_id(&self, id: u64) -> Option<&AiCar> {
+    pub(super) fn car_by_id(&self, id: u64) -> Option<&AiCar> {
         self.index_of.get(&id).and_then(|&k| self.cars.get(k)).filter(|x| x.id == id).or_else(|| self.cars.iter().find(|x| x.id == id))
     }
 }
