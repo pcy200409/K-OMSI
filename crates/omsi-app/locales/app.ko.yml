@@ -4295,3 +4295,5 @@
 "IBIS: previous stop": "IBIS: 이전 정류장"
 "IBIS: next stop": "IBIS: 다음 정류장"
 "This bus has no IBIS stop to change": "이 버스에는 바꿀 IBIS 정류장이 없습니다"
+"Calmer screen wheel at speed": "고속에서 화면 핸들을 부드럽게"
+"The screen wheel and tilt steering turn the bus less the faster it goes": "버스가 빠를수록 화면 핸들과 기울기 조향이 버스를 덜 돌립니다"

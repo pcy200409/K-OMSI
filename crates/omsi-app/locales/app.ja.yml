@@ -3562,3 +3562,5 @@
 "IBIS: previous stop": "IBIS: 前の停留所"
 "IBIS: next stop": "IBIS: 次の停留所"
 "This bus has no IBIS stop to change": "このバスには変更できるIBISの停留所がありません"
+"Calmer screen wheel at speed": "高速時は画面ハンドルを穏やかに"
+"The screen wheel and tilt steering turn the bus less the faster it goes": "速く走るほど、画面のハンドルと傾き操作でバスが曲がる量が少なくなります"

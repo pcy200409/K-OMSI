@@ -3508,3 +3508,5 @@
 "IBIS: previous stop": "IBIS: előző megálló"
 "IBIS: next stop": "IBIS: következő megálló"
 "This bus has no IBIS stop to change": "Ennek a busznak nincs módosítható IBIS-megállója"
+"Calmer screen wheel at speed": "Nyugodtabb képernyős kormány sebességnél"
+"The screen wheel and tilt steering turn the bus less the faster it goes": "A képernyős kormány és a döntéses kormányzás annál kevésbé fordítja a buszt, minél gyorsabban halad"
