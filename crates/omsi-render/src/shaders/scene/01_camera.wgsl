@@ -160,7 +160,11 @@ fn own_vehicle_blocks(p: vec3<f32>, l: vec3<f32>) -> bool {
     let a = fn_box_local(l);
     let d = fn_box_local(p) - a;
     let h = camera.inside_b.yzw - vec3<f32>(0.15);
-    if (all(abs(a) < h)) {
+    // (K-OMSI: a lamp at the vehicle - within the margin its own headlamps are told by,
+    // `OWN_LAMP_MARGIN` - is one of its own and shines out of it: with the box stretched to
+    // the model's length a headlamp declared under the box's floor or just outside its shell
+    // stood beside the box, and the road ahead was cut to a wedge, seen from the cab)
+    if (all(abs(a) < camera.inside_b.yzw + vec3<f32>(0.6))) {
         return false;
     }
     var t0 = 0.0;
