@@ -43,10 +43,14 @@ impl Showroom {
             return;
         }
         let outside = self.view == PreviewView::Outside;
-        let Some(v) = self.shown.as_mut().and_then(|s| s.vehicle.as_mut()) else { return };
+        let Some(v) = self.shown.as_mut().and_then(|s| s.vehicle.as_mut()) else {
+            return;
+        };
         let num = |x: &Value| x.as_f64().map(|f| f as f32);
         if let (Some([u, w]), Some((cam, cw, ch))) = (
-            req.get("pick").and_then(Value::as_array).and_then(|a| Some([num(a.first()?)?, num(a.get(1)?)?])),
+            req.get("pick")
+                .and_then(Value::as_array)
+                .and_then(|a| Some([num(a.first()?)?, num(a.get(1)?)?])),
             self.edit.cam,
         ) {
             let (origin, dir) = ray(&cam, cw, ch, u, w);
@@ -58,11 +62,20 @@ impl Showroom {
         if req.get("drop").and_then(Value::as_bool) == Some(true) {
             self.edit.mesh = None;
         }
-        let Some(i) = self.edit.mesh.filter(|i| *i < v.ty.meshes.len()) else { return };
+        let Some(i) = self.edit.mesh.filter(|i| *i < v.ty.meshes.len()) else {
+            return;
+        };
         let mut changed = false;
-        if let Some(a) = req.get("set").and_then(Value::as_array).filter(|a| a.len() == 6) {
+        if let Some(a) = req
+            .get("set")
+            .and_then(Value::as_array)
+            .filter(|a| a.len() == 6)
+        {
             let n: Vec<f32> = a.iter().map(|x| num(x).unwrap_or(0.0)).collect();
-            let m = MeshMove { shift: [n[0], n[1], n[2]], turn: [n[3], n[4], n[5]] };
+            let m = MeshMove {
+                shift: [n[0], n[1], n[2]],
+                turn: [n[3], n[4], n[5]],
+            };
             crate::devtools::set_move(v, i, m);
             changed = true;
         }
