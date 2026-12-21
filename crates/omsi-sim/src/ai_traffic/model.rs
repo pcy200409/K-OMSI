@@ -208,6 +208,8 @@ pub struct AiCar {
     pub make_way: Option<super::emergency::MakeWay>,
     /// Stopped (or stopping) in the road with its hazards on (`double_park`).
     pub double_park: Option<super::double_park::DoublePark>,
+    /// A short, guarded reverse maneuver used to recover from a stationary road blockage.
+    pub recovery: super::reversing::Recovery,
 }
 
 /// A free parking space beside a lane that a car means to park in: the space of parked car
@@ -325,7 +327,7 @@ pub fn car_foot(c: &AiCar, ahead: f32) -> Footprint {
         right,
         half_len: ((st.front + ahead + st.rear) * 0.5) as f64,
         half_w: c.half_width as f64,
-        speed: st.speed,
+        speed: st.signed_speed(),
         z: c.vehicle.position.z,
     }
 }
@@ -1132,6 +1134,7 @@ impl TrafficSim {
             horn: Default::default(),
             make_way: None,
             double_park: None,
+            recovery: Default::default(),
             park: None,
             seed,
             scheme,

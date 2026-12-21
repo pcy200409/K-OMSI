@@ -155,7 +155,7 @@ fn block(center: DVec2, half: DVec2, heading: f64) -> crate::collision::Obb {
     crate::collision::Obb { center, half, heading: heading.to_radians(), z0: -0.5, z1: 3.0, ..crate::collision::Obb::point(DVec3::ZERO, 0.0) }
 }
 
-fn with_scenery(t: &mut TrafficSim, boxes: &[crate::collision::Obb]) {
+pub(super) fn with_scenery(t: &mut TrafficSim, boxes: &[crate::collision::Obb]) {
     let mut world = crate::collision::CollisionWorld::default();
     for b in boxes {
         world.add(*b);

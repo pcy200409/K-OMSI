@@ -334,13 +334,16 @@ impl SceneryGuard {
     /// where the body got to (`body_link`).
     pub fn step(&mut self, body: &mut AiBody, (state, net, dt): (&AiState, &Network, f32), way: &dyn Fn(f32) -> DVec3, ground: Option<&dyn Fn(f64, f64) -> Option<f64>>, contact: Option<&dyn crate::rigid::Ground>) -> crate::traffic::BodyLink {
         let before = self.watching(body.kind).then(|| body.clone());
-        if before.is_some() {
+        if before.is_some() && state.reverse_target.is_none() {
             self.pick_horizon(body, way, state.speed);
+        } else if state.reverse_target.is_some() {
+            body.look_scale = 1.0;
         }
-        // (K-OMSI) backing, and the way at a cusp before or behind it
+        // (K-OMSI) backing, and the way at a cusp before or behind it; a car backing out of a
+        // jam (#4905) instead goes at a negative speed, nose still first on its way
         body.reverse = state.reversing;
         let cusp = state.cusp_way(net, way);
-        body.step(dt, state.speed, &cusp, ground, contact);
+        body.step(dt, state.signed_speed(), &cusp, ground, contact);
         // a tram or train leans with the track's cant (#4615); it runs the lane's way
         if body.kind == MotionKind::Rail {
             body.bank_deg = net

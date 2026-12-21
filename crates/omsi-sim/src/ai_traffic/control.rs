@@ -254,7 +254,7 @@ impl TrafficSim {
                 // bulldozer. Use the model heading so reversed vehicles and buses agree
                 // with their visible body and impact zones.
                 let h = c.vehicle.body_heading().to_radians();
-                let v = glam::DVec2::new(h.sin(), h.cos()) * c.state.speed as f64;
+                let v = glam::DVec2::new(h.sin(), h.cos()) * c.state.signed_speed() as f64;
                 let (mass, id) = (c.vehicle.physics.mass_kg, c.id);
                 let rear = c.vehicle.trailers.iter().filter_map(move |t| {
                     t.ty.def.bounding_box.map(|bb| {
