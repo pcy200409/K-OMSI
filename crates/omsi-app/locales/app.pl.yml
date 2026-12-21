@@ -3740,3 +3740,5 @@
 "As the model has it": "Jak w modelu"
 "No mesh moved, file taken away": "Żadna siatka nie przesunięta, plik usunięty"
 "meshes saved": "siatek zapisano"
+"Click a part of the bus to pick it": "Kliknij część autobusu, aby ją wybrać"
+"Meshes cannot be moved in a multiplayer session": "W sesji wieloosobowej nie można przesuwać siatek"

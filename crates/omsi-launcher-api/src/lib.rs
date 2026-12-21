@@ -899,8 +899,10 @@ fn preview_frame(
     zoom: Option<f32>,
     quality: Option<u8>,
     view: Option<String>,
+    mesh: Option<Value>,
 ) -> Result<Vec<u8>, String> {
-    let req = json!({ "cmd": "frame", "w": w.clamp(64, 4096), "h": h.clamp(64, 4096), "force": force, "dx": dx.unwrap_or(0.0), "dy": dy.unwrap_or(0.0), "zoom": zoom.unwrap_or(1.0), "quality": quality.unwrap_or(90), "view": view });
+    // (K-OMSI: `mesh`, the preview's mesh controls - see omsi-app's `showroom::mesh`)
+    let req = json!({ "cmd": "frame", "w": w.clamp(64, 4096), "h": h.clamp(64, 4096), "force": force, "dx": dx.unwrap_or(0.0), "dy": dy.unwrap_or(0.0), "zoom": zoom.unwrap_or(1.0), "quality": quality.unwrap_or(90), "view": view, "mesh": mesh });
     let (head, jpeg) = p.renderer(req, Duration::from_secs(30))?;
     let head = head.to_string().into_bytes();
     let mut out = Vec::with_capacity(4 + head.len() + jpeg.len());
@@ -1390,6 +1392,7 @@ pub fn call_bytes(cmd: &str, args: &Value, p: &dyn Platform) -> Result<Vec<u8>, 
             arg(args, "zoom")?,
             arg(args, "quality")?,
             arg(args, "view")?,
+            arg(args, "mesh")?,
         ),
         _ => Err(format!("unknown command {cmd}")),
     }

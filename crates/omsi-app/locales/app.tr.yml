@@ -3488,3 +3488,5 @@
 "As the model has it": "Modeldeki gibi"
 "No mesh moved, file taken away": "Hiçbir mesh taşınmadı, dosya kaldırıldı"
 "meshes saved": "mesh kaydedildi"
+"Click a part of the bus to pick it": "Seçmek için otobüsün bir parçasına tıklayın"
+"Meshes cannot be moved in a multiplayer session": "Çok oyunculu oturumda meshler taşınamaz"

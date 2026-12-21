@@ -2726,6 +2726,8 @@
 "As the model has it": "Comme le modèle l'a"
 "No mesh moved, file taken away": "Aucun maillage déplacé, fichier supprimé"
 "meshes saved": "maillages enregistrés"
+"Click a part of the bus to pick it": "Cliquez sur une partie du bus pour la choisir"
+"Meshes cannot be moved in a multiplayer session": "Les maillages ne peuvent pas être déplacés en multijoueur"
 "Read again now": "Relire maintenant"
 "Open the log": "Ouvrir le journal"
 "Last done": "Dernières actions"

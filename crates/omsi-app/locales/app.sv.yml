@@ -4081,3 +4081,5 @@
 "As the model has it": "Som modellen har den"
 "No mesh moved, file taken away": "Ingen mesh flyttad, filen borttagen"
 "meshes saved": "mesher sparade"
+"Click a part of the bus to pick it": "Klicka på en del av bussen för att välja den"
+"Meshes cannot be moved in a multiplayer session": "Mesher kan inte flyttas i en flerspelarsession"

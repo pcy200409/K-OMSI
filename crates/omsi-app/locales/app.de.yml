@@ -2726,6 +2726,8 @@
 "As the model has it": "Wie das Modell es hat"
 "No mesh moved, file taken away": "Kein Mesh verschoben, Datei entfernt"
 "meshes saved": "Meshes gespeichert"
+"Click a part of the bus to pick it": "Klicke auf ein Teil des Busses, um es zu wählen"
+"Meshes cannot be moved in a multiplayer session": "Meshes lassen sich im Mehrspielermodus nicht verschieben"
 "Read again now": "Jetzt neu lesen"
 "Open the log": "Log öffnen"
 "Last done": "Zuletzt erledigt"

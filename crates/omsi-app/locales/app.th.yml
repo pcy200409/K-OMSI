@@ -3183,3 +3183,5 @@
 "As the model has it": "ตามที่โมเดลมี"
 "No mesh moved, file taken away": "ไม่มีเมชที่ถูกย้าย ลบไฟล์แล้ว"
 "meshes saved": "เมชที่บันทึก"
+"Click a part of the bus to pick it": "คลิกส่วนของรถบัสเพื่อเลือก"
+"Meshes cannot be moved in a multiplayer session": "ย้ายเมชไม่ได้ในเซสชันผู้เล่นหลายคน"

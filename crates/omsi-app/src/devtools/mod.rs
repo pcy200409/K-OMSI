@@ -30,6 +30,7 @@ use winit::keyboard::KeyCode;
 use crate::App;
 use omsi_ui::kit::Key;
 
+pub(crate) use panel::{mesh_name, set_move};
 pub(crate) use reload::Kind;
 
 /// A variable on the watch list: its name, whether it is a string variable, and the value
@@ -367,7 +368,9 @@ impl App {
             // (a click into the picture: the text field lets the keyboard go)
             self.shell.ui.focus = None;
             // (K-OMSI: on the Meshes page it picks the part of the bus under the cursor)
-            if self.devtools.as_ref().is_some_and(|d| d.tab == panel::MESH_TAB) {
+            if self.devtools.as_ref().is_some_and(|d| d.tab == panel::MESH_TAB)
+                && omsi_sim::vehicle::mesh_moves::allowed()
+            {
                 let sim = self.player_to_drawn_pose();
                 let hit = self.cursor_ray_now().and_then(|(origin, dir, _)| {
                     let p = self.player.as_ref()?;
@@ -520,6 +523,9 @@ impl App {
     /// of the model reads them when it is placed (the file taken away when none is moved).
     fn devtools_save_meshes(&mut self) {
         let Some(p) = self.player.as_ref() else { return };
+        if !omsi_sim::vehicle::mesh_moves::allowed() {
+            return;
+        }
         let v = &p.vehicle;
         let n = v.mesh_moves.iter().filter(|m| !m.is_none()).count();
         let msg = match omsi_sim::vehicle::mesh_moves::save(&v.ty, &v.mesh_moves) {
@@ -646,7 +652,7 @@ impl App {
                     d.mesh = Some(i);
                     d.tab = panel::MESH_TAB;
                 }
-                if let (Some(p), 6) = (self.player.as_mut(), v.len()) {
+                if let (Some(p), 6, true) = (self.player.as_mut(), v.len(), omsi_sim::vehicle::mesh_moves::allowed()) {
                     let m = omsi_sim::vehicle::mesh_moves::MeshMove { shift: [v[0], v[1], v[2]], turn: [v[3], v[4], v[5]] };
                     panel::set_move(&mut p.vehicle, i, m);
                 }

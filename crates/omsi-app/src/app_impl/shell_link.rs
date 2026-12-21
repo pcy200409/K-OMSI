@@ -33,6 +33,8 @@ impl App {
     /// The pause menu drawn with the launcher's toolkit, over the picture (nothing when it is
     /// closed or a headset shows its own).
     pub(crate) fn frame_shell(&mut self, dt: f32) {
+        // (K-OMSI: no moved meshes in a multiplayer session, see `mesh_moves::set_allowed`)
+        omsi_sim::vehicle::mesh_moves::set_allowed(self.net.lan.is_none());
         if self.frame_process_permission(dt) {
             return;
         }

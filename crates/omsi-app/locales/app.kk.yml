@@ -3473,3 +3473,5 @@
 "As the model has it": "Модельдегідей"
 "No mesh moved, file taken away": "Ешбір тор жылжытылмады, файл жойылды"
 "meshes saved": "тор сақталды"
+"Click a part of the bus to pick it": "Таңдау үшін автобустың бөлігін басыңыз"
+"Meshes cannot be moved in a multiplayer session": "Көп ойыншылы сеанста торларды жылжытуға болмайды"

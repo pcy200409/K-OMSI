@@ -3530,3 +3530,5 @@
 "As the model has it": "モデルのとおり"
 "No mesh moved, file taken away": "移動したメッシュはありません。ファイルを削除しました"
 "meshes saved": "個のメッシュを保存"
+"Click a part of the bus to pick it": "選ぶにはバスの部品をクリックしてください"
+"Meshes cannot be moved in a multiplayer session": "マルチプレイ中はメッシュを移動できません"

@@ -5457,6 +5457,10 @@ _version: 2
   en: "No mesh moved, file taken away"
 "meshes saved":
   en: "meshes saved"
+"Click a part of the bus to pick it":
+  en: "Click a part of the bus to pick it"
+"Meshes cannot be moved in a multiplayer session":
+  en: "Meshes cannot be moved in a multiplayer session"
 "Read a file again when it changes":
   en: "Read a file again when it changes"
 "Read again now":

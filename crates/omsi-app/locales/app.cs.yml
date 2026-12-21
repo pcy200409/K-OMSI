@@ -3490,3 +3490,5 @@
 "As the model has it": "Jak ji má model"
 "No mesh moved, file taken away": "Žádná síť nepřesunuta, soubor odstraněn"
 "meshes saved": "sítí uloženo"
+"Click a part of the bus to pick it": "Klikněte na část autobusu a vyberte ji"
+"Meshes cannot be moved in a multiplayer session": "V relaci pro více hráčů nelze sítě přesouvat"

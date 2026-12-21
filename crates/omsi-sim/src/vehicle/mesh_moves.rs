@@ -22,10 +22,23 @@
 //! with `anim_parent`) goes along.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use glam::{Mat4, Vec3};
 
 use super::VehicleType;
+
+static ALLOWED: AtomicBool = AtomicBool::new(true);
+
+/// Whether moved meshes are shown and may be moved: not in a multiplayer session, where every
+/// player is to see the buses as their models have them (the game sets it every frame).
+pub fn set_allowed(on: bool) {
+    ALLOWED.store(on, Ordering::Relaxed);
+}
+
+pub fn allowed() -> bool {
+    ALLOWED.load(Ordering::Relaxed)
+}
 
 /// How one mesh is moved: `shift` across, along and up (m), `turn` about the up, across and
 /// along axes (degrees).
@@ -231,6 +244,9 @@ pub fn save(ty: &VehicleType, moves: &[MeshMove]) -> std::io::Result<PathBuf> {
 /// animated from a moved mesh goes along). `boxes`: the meshes' own boxes, whose middle a
 /// mesh turns about.
 pub fn apply(moves: &[MeshMove], boxes: &[(Vec3, Vec3)], transforms: &mut [Mat4]) {
+    if moves.is_empty() || !allowed() {
+        return;
+    }
     for (i, m) in moves.iter().enumerate() {
         if m.is_none() {
             continue;

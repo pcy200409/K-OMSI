@@ -2727,6 +2727,8 @@
 "As the model has it": "Como o modelo a tem"
 "No mesh moved, file taken away": "Nenhuma malha movida, ficheiro removido"
 "meshes saved": "malhas guardadas"
+"Click a part of the bus to pick it": "Clique numa parte do autocarro para a escolher"
+"Meshes cannot be moved in a multiplayer session": "As malhas não podem ser movidas numa sessão multijogador"
 "Read again now": "Reler agora"
 "Open the log": "Abrir o registo"
 "Last done": "Últimas ações"

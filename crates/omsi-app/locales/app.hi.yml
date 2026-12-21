@@ -3475,3 +3475,5 @@
 "As the model has it": "जैसा मॉडल में है"
 "No mesh moved, file taken away": "कोई मेश नहीं हिलाया गया, फ़ाइल हटाई गई"
 "meshes saved": "मेश सहेजे गए"
+"Click a part of the bus to pick it": "चुनने के लिए बस के किसी हिस्से पर क्लिक करें"
+"Meshes cannot be moved in a multiplayer session": "मल्टीप्लेयर सत्र में मेश नहीं हिलाए जा सकते"

@@ -1353,7 +1353,9 @@ impl App {
                         self.placing_click();
                     } else if self.menus.game_menu.is_some()
                         || self.shell_takes_mouse()
-                        || (self.devtools.is_some() && self.shell.over_ui)
+                        // (K-OMSI: with the developer tools open every click takes the window's
+                        // path, which gives the panel its clicks and the Meshes page its pick)
+                        || self.devtools.is_some()
                     {
                         // (on the menu as the window's button: its lines, its arrows)
                         if press {

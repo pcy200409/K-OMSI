@@ -3183,3 +3183,5 @@
 "As the model has it": "Như trong mô hình"
 "No mesh moved, file taken away": "Không có lưới nào được di chuyển, đã xóa tệp"
 "meshes saved": "lưới đã lưu"
+"Click a part of the bus to pick it": "Nhấp vào một phần của xe buýt để chọn"
+"Meshes cannot be moved in a multiplayer session": "Không thể di chuyển lưới trong phiên nhiều người chơi"

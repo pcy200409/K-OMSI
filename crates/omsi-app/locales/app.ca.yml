@@ -2663,6 +2663,8 @@
 "As the model has it": "Com la té el model"
 "No mesh moved, file taken away": "Cap malla moguda, fitxer eliminat"
 "meshes saved": "malles desades"
+"Click a part of the bus to pick it": "Feu clic a una part de l'autobús per triar-la"
+"Meshes cannot be moved in a multiplayer session": "Les malles no es poden moure en una sessió multijugador"
 "Read again now": "Torna'l a llegir ara"
 "Open the log": "Obre el registre"
 "Last done": "Última acció"

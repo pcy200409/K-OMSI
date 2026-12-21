@@ -3493,3 +3493,5 @@
 "As the model has it": "Come nel modello"
 "No mesh moved, file taken away": "Nessuna mesh spostata, file rimosso"
 "meshes saved": "mesh salvate"
+"Click a part of the bus to pick it": "Fai clic su una parte dell'autobus per sceglierla"
+"Meshes cannot be moved in a multiplayer session": "Le mesh non si possono spostare in una sessione multigiocatore"

@@ -3867,3 +3867,5 @@
 "As the model has it": "按模型原样"
 "No mesh moved, file taken away": "没有移动的网格，已删除文件"
 "meshes saved": "个网格已保存"
+"Click a part of the bus to pick it": "点击公交车的部件来选择"
+"Meshes cannot be moved in a multiplayer session": "多人联机时无法移动网格"

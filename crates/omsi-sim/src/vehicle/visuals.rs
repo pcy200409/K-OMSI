@@ -124,6 +124,12 @@ impl VehicleInstance {
         }
     }
 
+    /// (K-OMSI) The meshes' transforms made again now, without time passing: after their
+    /// moves changed while nothing drives the bus (the launcher's preview).
+    pub fn refresh_visuals(&mut self) {
+        self.update_visuals(0.0);
+    }
+
     /// Animations and per-mesh material properties after the scripts ran.
     pub(super) fn update_visuals(&mut self, dt: f32) {
         self.update_visuals_with_physical_wheel(dt, None);

@@ -3581,3 +3581,5 @@
 "As the model has it": "Як у моделі"
 "No mesh moved, file taken away": "Жодну сітку не зсунуто, файл видалено"
 "meshes saved": "сіток збережено"
+"Click a part of the bus to pick it": "Натисніть на частину автобуса, щоб вибрати її"
+"Meshes cannot be moved in a multiplayer session": "У мережевій грі сітки переміщувати не можна"

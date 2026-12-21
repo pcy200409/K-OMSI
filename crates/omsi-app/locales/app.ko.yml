@@ -4263,6 +4263,8 @@
 "As the model has it": "모델 그대로"
 "No mesh moved, file taken away": "옮긴 메시 없음, 파일 지움"
 "meshes saved": "개 메시 저장됨"
+"Click a part of the bus to pick it": "버스 부품을 클릭해서 고르세요"
+"Meshes cannot be moved in a multiplayer session": "멀티플레이에서는 메시를 옮길 수 없습니다"
 "Across": "좌우"
 "Along": "앞뒤"
 "Turn": "돌리기"

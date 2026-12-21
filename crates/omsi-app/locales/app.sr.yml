@@ -2725,6 +2725,8 @@
 "As the model has it": "Kako je u modelu"
 "No mesh moved, file taken away": "Nijedna mreža nije pomerena, datoteka uklonjena"
 "meshes saved": "mreža sačuvano"
+"Click a part of the bus to pick it": "Kliknite na deo autobusa da ga izaberete"
+"Meshes cannot be moved in a multiplayer session": "Mreže se ne mogu pomerati u sesiji za više igrača"
 "Read again now": "Pročitajte ponovo sada"
 "Open the log": "Otvorite dnevnik"
 "Last done": "Poslednji put"

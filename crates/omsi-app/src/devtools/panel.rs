@@ -336,6 +336,11 @@ pub(crate) fn set_move(v: &mut omsi_sim::VehicleInstance, i: usize, m: omsi_sim:
 fn meshes(ui: &mut Ui, d: &mut DevTools, p: Option<&mut Player>, r: Rect, out: &mut Vec<Request>) {
     let Some(p) = p else { return };
     let mut y = r.y;
+    if !omsi_sim::vehicle::mesh_moves::allowed() {
+        let no = omsi_ui::tr("Meshes cannot be moved in a multiplayer session");
+        ui.text_in(&no, Rect::new(r.x, y, r.w, LINE), 13.0, Weight::Regular, th().text_dim, Align::Left);
+        return;
+    }
     let hint = omsi_ui::tr("Click a part of the bus in the picture, or find it below");
     ui.text_in(&hint, Rect::new(r.x, y, r.w, 18.0), 12.0, Weight::Regular, th().text_dim, Align::Left);
     y += 24.0;

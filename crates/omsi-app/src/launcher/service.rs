@@ -199,6 +199,10 @@ fn serve(rx: std::sync::mpsc::Receiver<Value>, reply: Reply) {
                 if let Some(view) = req.get("view").and_then(Value::as_str).and_then(PreviewView::from_name) {
                     showroom.set_view(view);
                 }
+                // (K-OMSI: the page's mesh controls, see `showroom::mesh`)
+                if let Some(m) = req.get("mesh").filter(|m| m.is_object()) {
+                    showroom.mesh_request(m);
+                }
                 if showroom.follow(&mut quality, false) {
                     renderer = None;
                 }
@@ -220,7 +224,7 @@ fn serve(rx: std::sync::mpsc::Receiver<Value>, reply: Reply) {
                 let t_draw = Instant::now();
                 let _ = showroom.preview(r, w, h);
                 let drew = t_draw.elapsed();
-                let head = json!({ "ok": true, "busy": showroom.busy, "failed": showroom.failed(), "error": showroom.error.as_deref().map(omsi_ui::tr), "moving": showroom.moving(), "picture": showroom.has_picture(), "view": showroom.view.name(), "views": showroom.views() });
+                let head = json!({ "ok": true, "busy": showroom.busy, "failed": showroom.failed(), "error": showroom.error.as_deref().map(omsi_ui::tr), "moving": showroom.moving(), "picture": showroom.has_picture(), "view": showroom.view.name(), "views": showroom.views(), "meshes": showroom.mesh_state() });
                 let new = showroom.drawn != before || req.get("force").and_then(Value::as_bool).unwrap_or(false);
                 match (new, showroom.picture()) {
                     (true, Some(tex)) => {

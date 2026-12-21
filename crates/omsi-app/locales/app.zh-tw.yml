@@ -2725,6 +2725,8 @@
 "As the model has it": "依模型原樣"
 "No mesh moved, file taken away": "沒有移動的網格，已刪除檔案"
 "meshes saved": "個網格已儲存"
+"Click a part of the bus to pick it": "點選公車的部件來選取"
+"Meshes cannot be moved in a multiplayer session": "多人連線時無法移動網格"
 "Read again now": "立即重新讀取"
 "Open the log": "開啟記錄檔"
 "Last done": "最近執行的操作"

@@ -2725,6 +2725,8 @@
 "As the model has it": "როგორც მოდელშია"
 "No mesh moved, file taken away": "არცერთი ბადე არ გადაადგილებულა, ფაილი წაიშალა"
 "meshes saved": "ბადე შენახულია"
+"Click a part of the bus to pick it": "ასარჩევად დააწკაპუნეთ ავტობუსის ნაწილზე"
+"Meshes cannot be moved in a multiplayer session": "მრავალმოთამაშიან სესიაში ბადეების გადაადგილება შეუძლებელია"
 "Read again now": "ახლავე ხელახლა წაკითხვა"
 "Open the log": "ჟურნალის გახსნა"
 "Last done": "ბოლო მოქმედება"

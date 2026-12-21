@@ -14,6 +14,8 @@ use glam::DVec3;
 use omsi_render::{Camera, Lighting, Renderer, Scene};
 use std::sync::mpsc::{Receiver, channel};
 
+mod mesh;
+
 /// What the showroom shows.
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct Look {
@@ -162,6 +164,7 @@ pub struct Showroom {
     /// Bumped at every drawing of the picture (the launcher shows an unchanged one only once).
     pub drawn: u64,
     fresh_light: bool,
+    edit: mesh::Edit,
 }
 
 const REST_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
@@ -322,6 +325,7 @@ impl Showroom {
             generation: 0,
             drawn: 0,
             fresh_light: true,
+            edit: Default::default(),
         }
     }
 
@@ -425,6 +429,7 @@ impl Showroom {
                     self.error = None;
                     self.dirty = true;
                     swapped = true;
+                    self.edit = Default::default();
                 }
                 Ok(Err(e)) => {
                     let _ = std::fs::remove_file(placing_mark());
@@ -730,6 +735,7 @@ impl Showroom {
         if let Some(cam) = s.inside_camera(self.view, self.inside_look, self.inside_zoom) {
             s.scene.overlays.clear();
             renderer.render(&mut s.scene, target, w, h, &cam, &s.lighting);
+            self.edit.cam = Some((cam, w, h));
             return;
         }
         let fov = 30.0f32;
@@ -776,6 +782,7 @@ impl Showroom {
         s.scene.overlays.clear();
         let _ = &s.weather;
         renderer.render(&mut s.scene, target, w, h, &cam, &s.lighting);
+        self.edit.cam = Some((cam, w, h));
     }
 
     /// The picture's texture as last drawn (the desktop launcher's service reads it back).
