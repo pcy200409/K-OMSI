@@ -3742,3 +3742,5 @@
 "meshes saved": "siatek zapisano"
 "Click a part of the bus to pick it": "Kliknij część autobusu, aby ją wybrać"
 "Meshes cannot be moved in a multiplayer session": "W sesji wieloosobowej nie można przesuwać siatek"
+"Moved meshes": "Przesunięte siatki"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Przesuwaj części autobusu bez programu 3D: przesunięcia są zapisywane obok cfg modelu."

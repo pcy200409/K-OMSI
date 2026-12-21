@@ -3185,3 +3185,5 @@
 "meshes saved": "lưới đã lưu"
 "Click a part of the bus to pick it": "Nhấp vào một phần của xe buýt để chọn"
 "Meshes cannot be moved in a multiplayer session": "Không thể di chuyển lưới trong phiên nhiều người chơi"
+"Moved meshes": "Lưới đã di chuyển"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Di chuyển các bộ phận xe buýt mà không cần chương trình 3D: thay đổi được lưu cạnh cfg của mô hình."

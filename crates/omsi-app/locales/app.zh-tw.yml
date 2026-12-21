@@ -2727,6 +2727,8 @@
 "meshes saved": "個網格已儲存"
 "Click a part of the bus to pick it": "點選公車的部件來選取"
 "Meshes cannot be moved in a multiplayer session": "多人連線時無法移動網格"
+"Moved meshes": "已移動的網格"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "不用 3D 軟體即可移動公車部件：移動結果儲存在模型 cfg 旁。"
 "Read again now": "立即重新讀取"
 "Open the log": "開啟記錄檔"
 "Last done": "最近執行的操作"

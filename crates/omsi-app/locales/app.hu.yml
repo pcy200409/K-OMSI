@@ -3478,3 +3478,5 @@
 "meshes saved": "háló mentve"
 "Click a part of the bus to pick it": "Kattints a busz egy részére a kiválasztáshoz"
 "Meshes cannot be moved in a multiplayer session": "Többjátékos módban a hálók nem mozgathatók"
+"Moved meshes": "Áthelyezett hálók"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Mozgasd a busz részeit 3D program nélkül: az elmozdítások a modell cfg-je mellett maradnak."

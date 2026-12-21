@@ -2728,6 +2728,8 @@
 "meshes saved": "maillages enregistrés"
 "Click a part of the bus to pick it": "Cliquez sur une partie du bus pour la choisir"
 "Meshes cannot be moved in a multiplayer session": "Les maillages ne peuvent pas être déplacés en multijoueur"
+"Moved meshes": "Maillages déplacés"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Déplacez les pièces d'un bus sans logiciel 3D : les déplacements sont gardés à côté du cfg du modèle."
 "Read again now": "Relire maintenant"
 "Open the log": "Ouvrir le journal"
 "Last done": "Dernières actions"

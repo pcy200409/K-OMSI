@@ -3477,3 +3477,5 @@
 "meshes saved": "मेश सहेजे गए"
 "Click a part of the bus to pick it": "चुनने के लिए बस के किसी हिस्से पर क्लिक करें"
 "Meshes cannot be moved in a multiplayer session": "मल्टीप्लेयर सत्र में मेश नहीं हिलाए जा सकते"
+"Moved meshes": "हिलाए गए मेश"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "3D प्रोग्राम के बिना बस के हिस्से हिलाएँ: बदलाव मॉडल की cfg के पास रखे जाते हैं।"

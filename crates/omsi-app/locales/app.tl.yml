@@ -3184,3 +3184,5 @@
 "meshes saved": "mesh ang na-save"
 "Click a part of the bus to pick it": "I-click ang bahagi ng bus para piliin ito"
 "Meshes cannot be moved in a multiplayer session": "Hindi maililipat ang mga mesh sa multiplayer na session"
+"Moved meshes": "Mga inilipat na mesh"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Ilipat ang mga bahagi ng bus nang walang 3D program: itinatabi ang mga paglipat sa tabi ng cfg ng modelo."

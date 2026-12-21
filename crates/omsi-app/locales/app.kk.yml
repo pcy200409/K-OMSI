@@ -3475,3 +3475,5 @@
 "meshes saved": "тор сақталды"
 "Click a part of the bus to pick it": "Таңдау үшін автобустың бөлігін басыңыз"
 "Meshes cannot be moved in a multiplayer session": "Көп ойыншылы сеанста торларды жылжытуға болмайды"
+"Moved meshes": "Жылжытылған торлар"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Автобус бөліктерін 3D бағдарламасыз жылжытыңыз: өзгерістер модельдің cfg файлының жанында сақталады."

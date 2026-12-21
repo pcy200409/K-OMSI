@@ -2728,6 +2728,8 @@
 "meshes saved": "mallas guardadas"
 "Click a part of the bus to pick it": "Haz clic en una parte del autobús para elegirla"
 "Meshes cannot be moved in a multiplayer session": "Las mallas no se pueden mover en una sesión multijugador"
+"Moved meshes": "Mallas movidas"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Mueve las partes de un autobús sin un programa 3D: los cambios se guardan junto al cfg del modelo."
 "Read again now": "Volver a leer ahora"
 "Open the log": "Abrir el registro"
 "Last done": "Última ejecución"

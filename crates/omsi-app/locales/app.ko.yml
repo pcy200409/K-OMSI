@@ -4265,6 +4265,8 @@
 "meshes saved": "개 메시 저장됨"
 "Click a part of the bus to pick it": "버스 부품을 클릭해서 고르세요"
 "Meshes cannot be moved in a multiplayer session": "멀티플레이에서는 메시를 옮길 수 없습니다"
+"Moved meshes": "옮긴 메시"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "3D 프로그램 없이 버스 부품을 옮깁니다. 옮긴 값은 모델 cfg 옆에 저장됩니다."
 "Across": "좌우"
 "Along": "앞뒤"
 "Turn": "돌리기"

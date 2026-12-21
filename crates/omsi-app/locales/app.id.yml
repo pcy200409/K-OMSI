@@ -3185,3 +3185,5 @@
 "meshes saved": "mesh disimpan"
 "Click a part of the bus to pick it": "Klik bagian bus untuk memilihnya"
 "Meshes cannot be moved in a multiplayer session": "Mesh tidak dapat dipindah dalam sesi multipemain"
+"Moved meshes": "Mesh yang dipindah"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Pindahkan bagian bus tanpa program 3D: perubahannya disimpan di samping cfg model."

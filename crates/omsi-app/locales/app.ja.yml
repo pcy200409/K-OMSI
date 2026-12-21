@@ -3532,3 +3532,5 @@
 "meshes saved": "個のメッシュを保存"
 "Click a part of the bus to pick it": "選ぶにはバスの部品をクリックしてください"
 "Meshes cannot be moved in a multiplayer session": "マルチプレイ中はメッシュを移動できません"
+"Moved meshes": "移動したメッシュ"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "3Dソフトなしでバスの部品を動かせます。移動はモデルのcfgの隣に保存されます。"

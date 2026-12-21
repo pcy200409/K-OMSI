@@ -3185,3 +3185,5 @@
 "meshes saved": "เมชที่บันทึก"
 "Click a part of the bus to pick it": "คลิกส่วนของรถบัสเพื่อเลือก"
 "Meshes cannot be moved in a multiplayer session": "ย้ายเมชไม่ได้ในเซสชันผู้เล่นหลายคน"
+"Moved meshes": "เมชที่ย้ายแล้ว"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "ย้ายชิ้นส่วนรถบัสโดยไม่ต้องใช้โปรแกรม 3D การย้ายจะถูกเก็บไว้ข้าง cfg ของโมเดล"

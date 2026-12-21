@@ -3495,3 +3495,5 @@
 "meshes saved": "mesh salvate"
 "Click a part of the bus to pick it": "Fai clic su una parte dell'autobus per sceglierla"
 "Meshes cannot be moved in a multiplayer session": "Le mesh non si possono spostare in una sessione multigiocatore"
+"Moved meshes": "Mesh spostate"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Sposta le parti di un autobus senza un programma 3D: gli spostamenti restano accanto al cfg del modello."

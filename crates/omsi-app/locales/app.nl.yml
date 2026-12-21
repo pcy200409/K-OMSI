@@ -3849,3 +3849,5 @@
 "meshes saved": "meshes opgeslagen"
 "Click a part of the bus to pick it": "Klik op een deel van de bus om het te kiezen"
 "Meshes cannot be moved in a multiplayer session": "In een multiplayersessie kunnen meshes niet worden verplaatst"
+"Moved meshes": "Verplaatste meshes"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Verplaats onderdelen van een bus zonder 3D-programma: de verplaatsingen staan naast de cfg van het model."

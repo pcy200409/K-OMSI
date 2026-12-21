@@ -2728,6 +2728,8 @@
 "meshes saved": "Meshes gespeichert"
 "Click a part of the bus to pick it": "Klicke auf ein Teil des Busses, um es zu wählen"
 "Meshes cannot be moved in a multiplayer session": "Meshes lassen sich im Mehrspielermodus nicht verschieben"
+"Moved meshes": "Verschobene Meshes"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Teile eines Busses ohne 3D-Programm verschieben: die Verschiebungen liegen neben der cfg des Modells."
 "Read again now": "Jetzt neu lesen"
 "Open the log": "Log öffnen"
 "Last done": "Zuletzt erledigt"

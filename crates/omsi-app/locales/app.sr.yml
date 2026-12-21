@@ -2727,6 +2727,8 @@
 "meshes saved": "mreža sačuvano"
 "Click a part of the bus to pick it": "Kliknite na deo autobusa da ga izaberete"
 "Meshes cannot be moved in a multiplayer session": "Mreže se ne mogu pomerati u sesiji za više igrača"
+"Moved meshes": "Pomerene mreže"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Pomerajte delove autobusa bez 3D programa: pomeranja se čuvaju pored cfg-a modela."
 "Read again now": "Pročitajte ponovo sada"
 "Open the log": "Otvorite dnevnik"
 "Last done": "Poslednji put"

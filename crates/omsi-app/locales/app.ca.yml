@@ -2665,6 +2665,8 @@
 "meshes saved": "malles desades"
 "Click a part of the bus to pick it": "Feu clic a una part de l'autobús per triar-la"
 "Meshes cannot be moved in a multiplayer session": "Les malles no es poden moure en una sessió multijugador"
+"Moved meshes": "Malles mogudes"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Mou les parts d'un autobús sense un programa 3D: els canvis es desen al costat del cfg del model."
 "Read again now": "Torna'l a llegir ara"
 "Open the log": "Obre el registre"
 "Last done": "Última acció"

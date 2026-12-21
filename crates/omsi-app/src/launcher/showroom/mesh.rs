@@ -14,7 +14,8 @@ use serde_json::{Value, json};
 pub(super) struct Edit {
     pub cam: Option<(Camera, u32, u32)>,
     mesh: Option<usize>,
-    msg: Option<String>,
+    /// What the last Save did, for the page to say in its own language.
+    msg: Option<Value>,
 }
 
 /// The ray through the point (`u`, `v`: 0..1 across and down) of a picture `w` x `h` drawn
@@ -34,8 +35,9 @@ fn on_picture(cam: &Camera, w: u32, h: u32, p: DVec3) -> Option<[f32; 2]> {
 
 impl Showroom {
     /// A request of the page's mesh controls: `pick` [u, v] (a click on the picture, 0..1
-    /// across and down), `set` [across, along, up, turn, tilt, roll] for the chosen mesh,
-    /// `reset` (as the model has it), `save`, `drop` (none chosen).
+    /// across and down), `select` (a mesh by its place, from the list of the moved ones),
+    /// `set` [across, along, up, turn, tilt, roll] for the chosen mesh, `reset` (as the model
+    /// has it), `save`, `drop` (none chosen).
     pub fn mesh_request(&mut self, req: &Value) {
         if !mesh_moves::allowed() {
             return;
@@ -49,6 +51,9 @@ impl Showroom {
         ) {
             let (origin, dir) = ray(&cam, cw, ch, u, w);
             self.edit.mesh = crate::player::part_under(v, origin, dir, outside);
+        }
+        if let Some(i) = req.get("select").and_then(Value::as_u64) {
+            self.edit.mesh = Some(i as usize);
         }
         if req.get("drop").and_then(Value::as_bool) == Some(true) {
             self.edit.mesh = None;
@@ -73,21 +78,26 @@ impl Showroom {
         if req.get("save").and_then(Value::as_bool) == Some(true) {
             let n = v.mesh_moves.iter().filter(|m| !m.is_none()).count();
             self.edit.msg = Some(match mesh_moves::save(&v.ty, &v.mesh_moves) {
-                Ok(path) if n == 0 => format!("{}: {}", omsi_ui::tr("No mesh moved, file taken away"), path.display()),
-                Ok(path) => format!("{n} {}: {}", omsi_ui::tr("meshes saved"), path.display()),
-                Err(e) => format!("{}: {e}", omsi_ui::tr("Not saved")),
+                Ok(path) => json!({ "saved": n, "path": path.display().to_string() }),
+                Err(e) => json!({ "error": e.to_string() }),
             });
         }
     }
 
     /// What the page shows of the mesh editing: whether it may be used, the chosen mesh (its
-    /// place, its file, its move, its box's corners on the picture), how many are moved and
-    /// what was done last.
+    /// place, its file, its move, its box's corners on the picture), the moved ones (place
+    /// and file) and what the last Save did.
     pub fn mesh_state(&self) -> Value {
         let Some(v) = self.shown.as_ref().and_then(|s| s.vehicle.as_ref()) else {
             return json!({ "allowed": mesh_moves::allowed() });
         };
-        let moved = v.mesh_moves.iter().filter(|m| !m.is_none()).count();
+        let moved: Vec<Value> = v
+            .mesh_moves
+            .iter()
+            .enumerate()
+            .filter(|(_, m)| !m.is_none())
+            .map(|(i, _)| json!([i, crate::devtools::mesh_name(&v.ty, i)]))
+            .collect();
         let chosen = self.edit.mesh.filter(|i| *i < v.ty.meshes.len()).map(|i| {
             let m = v.mesh_moves.get(i).copied().unwrap_or_default();
             let corners: Vec<Option<[f32; 2]>> = match (self.edit.cam, v.ty.mesh_boxes.get(i)) {

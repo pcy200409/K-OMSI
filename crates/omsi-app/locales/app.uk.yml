@@ -3583,3 +3583,5 @@
 "meshes saved": "сіток збережено"
 "Click a part of the bus to pick it": "Натисніть на частину автобуса, щоб вибрати її"
 "Meshes cannot be moved in a multiplayer session": "У мережевій грі сітки переміщувати не можна"
+"Moved meshes": "Зсунуті сітки"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Пересувайте частини автобуса без 3D-програми: зсуви зберігаються поруч із cfg моделі."

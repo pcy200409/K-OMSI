@@ -3492,3 +3492,5 @@
 "meshes saved": "sítí uloženo"
 "Click a part of the bus to pick it": "Klikněte na část autobusu a vyberte ji"
 "Meshes cannot be moved in a multiplayer session": "V relaci pro více hráčů nelze sítě přesouvat"
+"Moved meshes": "Přesunuté sítě"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.": "Přesouvejte části autobusu bez 3D programu: posuny se uloží vedle cfg modelu."
