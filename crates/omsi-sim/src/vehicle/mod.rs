@@ -34,6 +34,7 @@ mod contact;
 mod coupling;
 mod drive;
 mod instance;
+pub mod mesh_moves;
 mod panto;
 mod pose;
 mod program_ids;
@@ -138,6 +139,10 @@ pub struct VehicleInstance {
     cab_wheel: crate::anim::CabWheel,
     /// Current mesh-space transforms, parallel to `ty.meshes`.
     pub mesh_transforms: Vec<Mat4>,
+    /// (K-OMSI) The meshes moved and turned without a 3D program, parallel to `ty.meshes`
+    /// (empty: none), as the model's `.moves` file has them or the developer tools move them
+    /// (see [`mesh_moves`]).
+    pub mesh_moves: Vec<mesh_moves::MeshMove>,
     pub mesh_props: Vec<MeshProps>,
     pub physics: VehiclePhysics,
     /// `[texttexture]` states, parallel to `ty.model.text_textures`.

@@ -10,7 +10,10 @@ use omsi_ui::theme::*;
 use omsi_ui::kit::{ButtonKind, Ui};
 use crate::player::Player;
 
-pub(crate) const TABS: [&str; 4] = ["Variables", "Overlays", "Mirrors", "Files"];
+pub(crate) const TABS: [&str; 5] = ["Variables", "Overlays", "Mirrors", "Meshes", "Files"];
+
+/// (K-OMSI) The page the meshes are moved on (a click into the picture picks one there).
+pub(crate) const MESH_TAB: usize = 3;
 
 const WIDTH: f32 = 400.0;
 const LINE: f32 = 26.0;
@@ -37,6 +40,7 @@ pub(crate) fn draw(ui: &mut Ui, d: &mut DevTools, mut p: Option<&mut Player>, si
         0 => variables(ui, d, p.as_deref_mut(), body),
         1 => overlays(ui, d, body),
         2 => mirrors(ui, d, p.as_deref_mut(), body, &mut out),
+        MESH_TAB => meshes(ui, d, p.as_deref_mut(), body, &mut out),
         _ => files(ui, d, body, &mut out),
     }
     out
@@ -307,6 +311,96 @@ fn mirrors(ui: &mut Ui, d: &mut DevTools, p: Option<&mut Player>, r: Rect, out: 
             ui.text_in(line, Rect::new(r.x + 4.0, y, r.w, 18.0), 12.0, Weight::Regular, th().text_soft, Align::Left);
             y += 17.0;
         }
+    }
+}
+
+/// (K-OMSI) A mesh as the list names it: its file as the model's cfg has it.
+pub(crate) fn mesh_name(ty: &omsi_sim::VehicleType, i: usize) -> &str {
+    ty.meshes.get(i).and_then(|m| ty.model.meshes.get(m.def_index)).map_or("", |m| m.file.as_str())
+}
+
+/// (K-OMSI) Mesh `i` of the bus moved by `m` (see `omsi_sim::vehicle::mesh_moves`).
+pub(crate) fn set_move(v: &mut omsi_sim::VehicleInstance, i: usize, m: omsi_sim::vehicle::mesh_moves::MeshMove) {
+    let n = v.ty.meshes.len();
+    if i >= n {
+        return;
+    }
+    if v.mesh_moves.len() < n {
+        v.mesh_moves.resize(n, Default::default());
+    }
+    v.mesh_moves[i] = m;
+}
+
+/// (K-OMSI) The meshes of the bus: picked in the picture or found by name, moved and
+/// turned while the bus drives, and kept beside its model's cfg.
+fn meshes(ui: &mut Ui, d: &mut DevTools, p: Option<&mut Player>, r: Rect, out: &mut Vec<Request>) {
+    let Some(p) = p else { return };
+    let mut y = r.y;
+    let hint = omsi_ui::tr("Click a part of the bus in the picture, or find it below");
+    ui.text_in(&hint, Rect::new(r.x, y, r.w, 18.0), 12.0, Weight::Regular, th().text_dim, Align::Left);
+    y += 24.0;
+    let placeholder = omsi_ui::tr("Search meshes");
+    ui.text_input("dt-mfilter", Rect::new(r.x, y, r.w, 30.0), &mut d.mesh_filter, &placeholder, Some("search"));
+    y += 38.0;
+    let ty = p.vehicle.ty.clone();
+    let q = d.mesh_filter.trim().to_ascii_lowercase();
+    let found: Vec<usize> = (0..ty.meshes.len()).filter(|&i| q.is_empty() || mesh_name(&ty, i).to_ascii_lowercase().contains(&q)).take(LISTED).collect();
+    let list_h = found.len().clamp(1, 8) as f32 * LINE;
+    let moves = &p.vehicle.mesh_moves;
+    let chosen = d.mesh;
+    let mut pick = None;
+    ui.scroll_area("dt-meshes", Rect::new(r.x, y, r.w, list_h), &mut |ui, area| {
+        for (k, &i) in found.iter().enumerate() {
+            let row = Rect::new(area.x, area.y + k as f32 * LINE, area.w - 8.0, LINE - 2.0);
+            if !ui.rect_visible(row) {
+                continue;
+            }
+            if ui.row(&format!("dt-me{k}"), row, chosen == Some(i)) {
+                pick = Some(i);
+            }
+            let moved = moves.get(i).is_some_and(|m| !m.is_none());
+            ui.text_in(&format!("{i}   {}", mesh_name(&ty, i)), row.pad(8.0, 0.0), 12.0, Weight::Regular, if moved { th().accent } else { th().text_soft }, Align::Left);
+        }
+        found.len() as f32 * LINE
+    });
+    y += list_h + 8.0;
+    if let Some(i) = pick {
+        d.mesh = Some(i);
+    }
+    let Some(i) = d.mesh.filter(|i| *i < ty.meshes.len()) else { return };
+    ui.text_in(&format!("{i}   {}", mesh_name(&ty, i)), Rect::new(r.x, y, r.w, 20.0), 13.0, Weight::Medium, th().text, Align::Left);
+    y += 26.0;
+    let mut m = p.vehicle.mesh_moves.get(i).copied().unwrap_or_default();
+    let mut changed = false;
+    let metres = |v: f32| format!("{v:+.3} m");
+    let deg = |v: f32| format!("{v:+.1}°");
+    for (k, (label, v)) in ["Across", "Along", "Up"].into_iter().zip(m.shift.iter_mut()).enumerate() {
+        let label = omsi_ui::tr(label);
+        changed |= ui.slider(&format!("dt-mm{k}"), Rect::new(r.x, y, r.w, ROW - 4.0), v, -2.0, 2.0, 0.005, &label, &metres);
+        y += ROW;
+    }
+    for (k, (label, v)) in ["Turn", "Tilt", "Roll"].into_iter().zip(m.turn.iter_mut()).enumerate() {
+        let label = omsi_ui::tr(label);
+        changed |= ui.slider(&format!("dt-mr{k}"), Rect::new(r.x, y, r.w, ROW - 4.0), v, -180.0, 180.0, 0.5, &label, &deg);
+        y += ROW;
+    }
+    y += 4.0;
+    if changed {
+        set_move(&mut p.vehicle, i, m);
+    }
+    let half = (r.w - 8.0) * 0.5;
+    let save = omsi_ui::tr("Save");
+    if ui.button("dt-msave", Rect::new(r.x, y, half, 32.0), &save, Some("save"), ButtonKind::Primary) {
+        out.push(Request::SaveMeshes);
+    }
+    let reset = omsi_ui::tr("As the model has it");
+    if ui.button("dt-mback", Rect::new(r.x + half + 8.0, y, half, 32.0), &reset, None, ButtonKind::Normal) {
+        set_move(&mut p.vehicle, i, Default::default());
+    }
+    y += 42.0;
+    for msg in d.messages.iter().rev().take(2) {
+        ui.text_in(msg, Rect::new(r.x, y, r.w, 18.0), 12.0, Weight::Regular, th().text_soft, Align::Left);
+        y += 18.0;
     }
 }
 

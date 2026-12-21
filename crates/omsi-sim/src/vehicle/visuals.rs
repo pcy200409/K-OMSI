@@ -155,6 +155,13 @@ impl VehicleInstance {
         if let Some((id, v)) = raw {
             self.state.vars[id] = v;
         }
+        // (K-OMSI: the meshes moved without a 3D program, before the parents: what is
+        // animated from a moved mesh goes along)
+        super::mesh_moves::apply(
+            &self.mesh_moves,
+            &self.ty.mesh_boxes,
+            &mut self.mesh_transforms,
+        );
         crate::anim::apply_parents(&self.animators, &mut self.mesh_transforms);
         self.seat_wheels();
         if let Some(want) = omsi_cfg::flags::OMSI_DEBUG_ANIM.var() {

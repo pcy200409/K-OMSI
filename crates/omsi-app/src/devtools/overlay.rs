@@ -187,6 +187,21 @@ impl Pen<'_> {
     }
 }
 
+/// (K-OMSI) The box of one mesh of the bus (`lo`, `hi`: its own corners) where its transform
+/// `xf` (the vehicle's frame) puts it, the vehicle standing at `position` turned by `rot`.
+pub(crate) fn mesh_box(ui: &mut Ui, screen: &Screen, position: DVec3, rot: Mat4, xf: Mat4, lo: Vec3, hi: Vec3) {
+    let mut pen = Pen { ui, screen };
+    let corner = |i: usize| {
+        let p = Vec3::new(if i & 1 == 0 { lo.x } else { hi.x }, if i & 2 == 0 { lo.y } else { hi.y }, if i & 4 == 0 { lo.z } else { hi.z });
+        position + rot.transform_vector3(xf.transform_point3(p)).as_dvec3()
+    };
+    for (a, b) in [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)] {
+        pen.line(corner(a), corner(b), 2.0, PICKED);
+    }
+}
+
+const PICKED: Color = Color::rgba(80, 255, 140, 0.95);
+
 /// The direction a yaw and pitch (degrees, OMSI's: yaw clockwise from forward) point in a
 /// vehicle's frame.
 fn direction(yaw: f32, pitch: f32) -> Vec3 {

@@ -146,6 +146,7 @@ impl VehicleInstance {
                 .collect::<Vec<_>>(),
         );
         let n = ty.meshes.len();
+        let mesh_moves = super::mesh_moves::for_type(&ty);
         let physics = VehiclePhysics::from_definition(&ty.def);
         let v = |name: &str| program.var(name);
         let v_wheels = (0..physics.wheels.len())
@@ -260,6 +261,7 @@ impl VehicleInstance {
             cab_wheel_rotation: 0,
             cab_wheel: Default::default(),
             mesh_transforms: vec![Mat4::IDENTITY; n],
+            mesh_moves,
             mesh_props: vec![MeshProps::default(); n],
             physics,
             text_textures: Vec::new(),

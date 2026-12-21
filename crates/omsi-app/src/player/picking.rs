@@ -200,6 +200,35 @@ mod mouseevent_pick_tests {
     }
 }
 
+/// (K-OMSI) The mesh of the bus a ray meets first, whatever it is - a switch, a panel, a
+/// wall, a window - for the developer tools' Meshes page: its place in `ty.meshes`. Shadow
+/// meshes, meshes the view does not draw (`outside`: seen from outside) and slots a script
+/// has faded out are passed by.
+pub(crate) fn part_under(vehicle: &omsi_sim::VehicleInstance, origin: DVec3, dir: Vec3, outside: bool) -> Option<usize> {
+    let o = (origin - vehicle.position).as_vec3();
+    let ty = &vehicle.ty;
+    let mut nearest: Option<(usize, f32)> = None;
+    for (i, vm) in ty.meshes.iter().enumerate() {
+        let def = &ty.model.meshes[vm.def_index];
+        let Some(p) = vehicle.mesh_props.get(i).filter(|p| p.visible) else { continue };
+        if def.is_shadow || !drawn_in_view(def.viewpoint, outside) {
+            continue;
+        }
+        let xf = vehicle.mesh_local_transform(i);
+        if !ray_may_hit(ty, i, &xf, o, dir, 0.0) {
+            continue;
+        }
+        let shown = |slot: usize| p.slot_alpha.get(slot).is_none_or(|&a| a > 0.01);
+        let tris: Vec<u32> = vm.data.ranges.iter().filter(|r| shown(r.2 as usize)).flat_map(|r| (r.0..r.0 + r.1).step_by(3)).collect();
+        if let Some(t) = omsi_geometry::ray_triangles(o, dir, &vm.data, &xf, &tris).filter(|&t| t > 0.0) {
+            if nearest.is_none_or(|(_, n)| t < n) {
+                nearest = Some((i, t));
+            }
+        }
+    }
+    nearest.map(|(i, _)| i)
+}
+
 /// The page of an `[htmltexture]` a ray lands on: its script texture index and the place on it
 /// (`u`/`v` from 0 to 1, `v` down from the top), for the nearest such surface. The nearest
 /// triangle of a mesh decides: a bezel of the same mesh in front of the screen takes the click
