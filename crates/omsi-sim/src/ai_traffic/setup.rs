@@ -95,6 +95,8 @@ impl TrafficSim {
             uvg_defaults: Arc::new(uvg_defaults),
             cars: Vec::new(),
             dormant: Vec::new(),
+            dormant_age: HashMap::new(),
+            dormant_stuck: HashMap::new(),
             dormant_time: 0.0,
             lane_weight_sums: (0, Vec::new()),
             // the session's own traffic (as the scripts' `random`, see
