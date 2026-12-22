@@ -82,6 +82,7 @@ pub mod walk;
 pub mod report;
 #[rustfmt::skip]
 pub mod avatar;
+pub mod seat_look;
 #[rustfmt::skip]
 pub mod mirror;
 #[rustfmt::skip]
