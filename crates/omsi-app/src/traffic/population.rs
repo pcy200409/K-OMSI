@@ -817,6 +817,14 @@ impl Traffic {
             host.hof = b.hof.clone();
             b.timetable.install(&mut host, b.stops.first());
         }
+        // (a bus of the random traffic: a depot file for its displays, #3631)
+        let traffic_hof = bus
+            .is_none()
+            .then(|| self.traffic_bus_hof(world, &ty))
+            .flatten();
+        if traffic_hof.is_some() {
+            host.hof = traffic_hof.clone();
+        }
         // random paint scheme / advert (its variables there for the scripts' {init})
         let scheme = match scheme {
             Some(s) => s,
@@ -882,7 +890,7 @@ impl Traffic {
         // (its renders, and those of the parts its `[couple_back]` chain couples to it, are
         // made by the view: `TrafficEvent::Spawned`)
         let (body_ty, trailers) = (ty.clone(), self.attach_trailers(&mut vehicle, scheme));
-        if !ty.model.text_textures.is_empty() || bus.is_some() {
+        if !ty.model.text_textures.is_empty() || bus.is_some() || traffic_hof.is_some() {
             vehicle.init_text_textures(&mut world.fonts.lock(), &|p| {
                 omsi_texture::decode_file(p)
                     .ok()
@@ -900,6 +908,9 @@ impl Traffic {
             });
         }
         let id = self.place_car(vehicle, kind, lane, s, ty, seed, scheme, id, speed, bus);
+        if let Some(h) = &traffic_hof {
+            self.show_service_trip(id, h);
+        }
         if self.sim.debug_population && kind == LaneKind::Street {
             let v = self.sim.viewer;
             let pos = self.sim.cars[self.sim.cars.len() - 1].vehicle.position;
