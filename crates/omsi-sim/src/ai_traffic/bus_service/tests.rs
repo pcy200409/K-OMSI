@@ -800,3 +800,22 @@ fn a_bus_stands_at_its_trips_last_stop_until_its_time_however_long() {
         depart - EARLY_LEAVE - now
     );
 }
+
+/// #4969: nobody has to ask for a trip's first stop, not while the bus stands there either,
+/// where its layover is over for `must_serve`. An ordinary stop is asked for until it is served.
+#[test]
+fn the_first_stop_is_served_anyway_all_through_the_layover() {
+    let stop = |id: i64| Stop::from_tuple((0, 0.0, 0.0, 0.0, id, 0.0));
+    let mut s = BusService::new(vec![stop(1), stop(2), stop(3)]);
+    s.last_stop = Some(3);
+    s.layover = true;
+    assert_eq!(s.stops_anyway(), [1, 3], "on its way there");
+    s.layover = false;
+    for phase in [Phase::Waiting, Phase::Boarding, Phase::Closing] {
+        s.phase = phase;
+        assert_eq!(s.stops_anyway(), [1, 3], "standing there");
+    }
+    s.stops.pop_front();
+    s.phase = Phase::Running;
+    assert_eq!(s.stops_anyway(), [3], "on to a request stop");
+}
