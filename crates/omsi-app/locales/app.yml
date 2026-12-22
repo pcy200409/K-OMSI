@@ -9483,3 +9483,7 @@ _version: 2
   en: "Ticket inspectors boarded."
 "Ticket inspectors boarded. A passenger was asked to leave.":
   en: "Ticket inspectors boarded. A passenger was asked to leave."
+"Signal only at request stops":
+  en: "Signal only at request stops"
+"Nobody signals at a stop where the bus stops anyway: the first and last of its trip, and those the timetable has it always serve":
+  en: "Nobody signals at a stop where the bus stops anyway: the first and last of its trip, and those the timetable has it always serve"

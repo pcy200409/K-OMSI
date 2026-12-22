@@ -526,6 +526,7 @@ fn new_humans(
         // the map's camera they filled the whole pool, and the players met nobody)
         h.players_only = args.server.is_some() && player.is_none();
         h.exact_fare = settings.exact_fare;
+        h.hail_requests_only = settings.passenger_hailing_requests;
         h.stamp_reject = (settings.pax_stamp_reject_percent / 100.0).clamp(0.0, 0.1);
         h.transfer_percent =
             if args.passenger_connections_allowed(false) && settings.passenger_connections {

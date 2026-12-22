@@ -3523,6 +3523,7 @@ fn passenger_defaults(v: &mut Value) {
     v["passenger_connections"] = json!(false);
     v["passenger_transfer_percent"] = json!(20.0);
     v["passenger_hailing"] = json!(false);
+    v["passenger_hailing_requests"] = json!(false);
     v["passenger_full_bus_reaction"] = json!(false);
     v["pax_short_rides_stand"] = json!(false);
 }
@@ -4565,6 +4566,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             | "pax_board_at_standstill"
             | "passenger_connections"
             | "passenger_hailing"
+            | "passenger_hailing_requests"
             | "passenger_full_bus_reaction"
             | "pax_short_rides_stand"
             | "auto_announce"
@@ -5414,8 +5416,9 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         f("passenger_transfer_percent", 20.0).clamp(0.0, 100.0)
     ));
     text.push_str(&format!(
-        "passenger_hailing={}\n",
-        b("passenger_hailing", false)
+        "passenger_hailing={}\npassenger_hailing_requests={}\n",
+        b("passenger_hailing", false),
+        b("passenger_hailing_requests", false)
     ));
     text.push_str(&format!(
         "passenger_full_bus_reaction={}\n",
