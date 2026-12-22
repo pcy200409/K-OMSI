@@ -366,7 +366,8 @@ impl crate::people::PeopleSim {
             hail_moving: hail.is_some_and(|(_, _, moving, _)| moving),
             hail_bus: hail.map(|(bus, _, _, _)| bus),
             hail_full: hail.is_some_and(|(_, _, _, full)| full),
-            hail_signal_enabled: self.visual_hailing,
+                    hail_signal_enabled: self.visual_hailing
+                        && hail.is_none_or(|(bus, _, _, _)| self.signals_to(i, bus)),
             hail_reaction_enabled: self.visual_full_bus_reaction,
             debug: debug.then(|| {
                 let pax = match &p.state {
