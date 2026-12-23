@@ -1301,9 +1301,14 @@ impl TrafficSim {
             }
             return;
         }
-        // beside or past it: back in only once its rear is past the bus's front
-        if bus_front + st.rear + 2.0 > 0.0 {
-            let past = odo + bus_front + st.rear + 2.0;
+        // beside or past it: back in only once its rear is past the bus's front - and, with a
+        // bus coming on faster than the car, by what the bus gains on it before the car is up
+        // to its speed (a car's pull at speed is about 0.5 m/s²) and a second of it: cut in
+        // 2 m ahead the bus pulling away at 11 m/s ran into a car at 9.6 m/s
+        let gain = (bus_speed - v).max(0.0);
+        let margin = 2.0 + gain * gain / (2.0 * 0.5) + gain;
+        if bus_front + st.rear + margin > 0.0 {
+            let past = odo + bus_front + st.rear + margin;
             if past > p.until + 0.05 {
                 let was_back = odo >= p.until;
                 p.until = past;
