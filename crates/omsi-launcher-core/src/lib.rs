@@ -4587,7 +4587,10 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
                     .unwrap_or(def);
                 v[&k] = json!(x.clamp(0.0, max))
             }
-            "ai_double_parking" => v[&k] = json!(finite_in(val, 0.0, 100.0)),
+            "ai_double_parking" => {
+                let x = val.parse::<f64>().ok().filter(|x| x.is_finite());
+                v[&k] = json!(x.unwrap_or(0.0).clamp(0.0, 100.0))
+            }
             "head_tracking_source" => v[&k] = json!(head_tracking_source(val)),
             "tobii_edges" => v[&k] = json!(b(val)),
             "head_tracking_smoothing" | "head_tracking_dead_zone" => {
