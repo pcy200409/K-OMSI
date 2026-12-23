@@ -161,8 +161,9 @@ pub use wire::{
 /// header, so a timetable bus's context no longer restarts while it runs (#3957).
 /// K-OMSI 0.4.32 with encrypted sessions (openOMSI #5080, there protocol 20): every datagram of a
 /// session is encrypted (`secure`). Its own number: a plain 0.4.32 game (18) cannot read it, and
-/// openOMSI's 20 also carries 19's AI context, which 0.4.32 does not.
-pub const PROTOCOL: u32 = 1018;
+/// openOMSI's 20 also carries 19's AI context, which 0.4.32 does not. (Under 256: it rides in a
+/// byte of the session code and the packets.)
+pub const PROTOCOL: u32 = 118;
 /// (omsi-plugin's `MULTIPLAYER_PORTS` keeps `omsi.send` off this one and the `PORT_RANGE` after it.)
 pub const DEFAULT_PORT: u16 = 27015;
 /// Ports a host tries after the default one when that is taken (a second session on the
