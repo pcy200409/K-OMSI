@@ -13,17 +13,29 @@ fn wait_for_welcome(session: &mut LanSession, planned: &Pose, wait: Duration) {
 
 /// An explicit UDP selection passes no fallback. Never switch transport after a
 /// welcome or a server rejection, and never rediscover a gateway during this join.
-pub(crate) fn connect(target: &str, direct: &str, fallback: Option<&str>, name: &str, world: WorldInfo, planned: &Pose, wait: Duration) -> Result<LanSession, String> {
-    let initial = LanSession::join(direct, name, world.clone(), Duration::from_secs(3))
-        .map(|mut session| {
+pub(crate) fn connect(
+    target: &str,
+    direct: &str,
+    fallback: Option<&str>,
+    name: &str,
+    world: WorldInfo,
+    planned: &Pose,
+    wait: Duration,
+) -> Result<LanSession, String> {
+    let initial =
+        LanSession::join(direct, name, world.clone(), Duration::from_secs(3)).map(|mut session| {
             wait_for_welcome(&mut session, planned, wait);
             session
         });
     let needs_fallback = match &initial {
-        Ok(session) => !session.connected && session.welcome.is_none() && session.turned_away.is_none(),
+        Ok(session) => {
+            !session.connected && session.welcome.is_none() && session.turned_away.is_none()
+        }
         Err(_) => true,
     };
-    let Some(gateway) = fallback.filter(|_| needs_fallback && omsi_net::ws::ws_url(target).is_none()) else {
+    let Some(gateway) =
+        fallback.filter(|_| needs_fallback && omsi_net::ws::ws_url(target).is_none())
+    else {
         return initial;
     };
     let Some(url) = omsi_net::ws::ws_url(gateway) else {
@@ -80,6 +92,28 @@ fn cooldown(failures: u32) -> Duration {
     ADDRESS_COOLDOWN
         .saturating_mul(1 << failures.saturating_sub(1).min(8))
         .min(ADDRESS_COOLDOWN_MAX)
+}
+
+/// A session at `addr` (a host on openOMSI's relay) when it answers over UDP within 4 s;
+/// `session`: the code's, when there is one.
+pub(crate) fn over_udp(
+    addr: &str,
+    name: &str,
+    world: omsi_net::WorldInfo,
+    planned: &omsi_net::Pose,
+    session: Option<u64>,
+) -> Option<omsi_net::LanSession> {
+    let wait = Duration::from_secs(4);
+    let mut s = omsi_net::LanSession::join(addr, name, world, wait).ok()?;
+    if let Some(session) = session {
+        s = s.of_session(session);
+    }
+    let started = Instant::now();
+    while started.elapsed() < wait && s.welcome.is_none() && s.rejected.is_none() {
+        s.tick(0.02, planned);
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    (s.welcome.is_some() || s.rejected.is_some()).then_some(s)
 }
 
 /// Joining game: in through the host's tunnel. `lookup` gives the host's newest signed post
@@ -499,11 +533,16 @@ mod tests {
         let planned = Pose::default();
         let mut host = LanSession::host(0, "host", world.clone(), false).unwrap();
         let at = SocketAddr::from((Ipv4Addr::LOCALHOST, host.local_addr().unwrap().port()));
-        let gateway = omsi_net::ws::WsGateway::start("127.0.0.1:0".parse().unwrap(), at, Default::default()).unwrap();
+        let gateway =
+            omsi_net::ws::WsGateway::start("127.0.0.1:0".parse().unwrap(), at, Default::default())
+                .unwrap();
         let fallback = format!("http://{}", gateway.addr);
         let (stop, stopped) = std::sync::mpsc::channel::<()>();
         let worker = std::thread::spawn(move || {
-            while matches!(stopped.try_recv(), Err(std::sync::mpsc::TryRecvError::Empty)) {
+            while matches!(
+                stopped.try_recv(),
+                Err(std::sync::mpsc::TryRecvError::Empty)
+            ) {
                 host.tick(0.01, &Pose::default());
                 std::thread::sleep(Duration::from_millis(5));
             }
@@ -512,37 +551,89 @@ mod tests {
         let silent_at = silent.local_addr().unwrap().to_string();
 
         // Explicit UDP has no fallback even though a working gateway exists.
-        let forced = connect(&silent_at, &silent_at, None, "forced", world.clone(), &planned, Duration::from_millis(100)).unwrap();
+        let forced = connect(
+            &silent_at,
+            &silent_at,
+            None,
+            "forced",
+            world.clone(),
+            &planned,
+            Duration::from_millis(100),
+        )
+        .unwrap();
         assert!(!forced.connected);
         assert_eq!(gateway.connected.load(Ordering::Relaxed), 0);
 
         // A web target has already become a local UDP bridge. Even if it is
         // unanswered and a fallback was supplied, never switch gateways.
-        let web = connect(&fallback, &silent_at, Some(&fallback), "web", world.clone(), &planned, Duration::from_millis(100)).unwrap();
+        let web = connect(
+            &fallback,
+            &silent_at,
+            Some(&fallback),
+            "web",
+            world.clone(),
+            &planned,
+            Duration::from_millis(100),
+        )
+        .unwrap();
         assert!(!web.connected);
         assert_eq!(gateway.connected.load(Ordering::Relaxed), 0);
 
         // A successful UDP join does not open a WebSocket.
-        let direct = connect(&at.to_string(), &at.to_string(), Some(&fallback), "direct", world.clone(), &planned, Duration::from_secs(2)).unwrap();
+        let direct = connect(
+            &at.to_string(),
+            &at.to_string(),
+            Some(&fallback),
+            "direct",
+            world.clone(),
+            &planned,
+            Duration::from_secs(2),
+        )
+        .unwrap();
         assert!(direct.connected);
         assert_eq!(gateway.connected.load(Ordering::Relaxed), 0);
 
         // An explicit refusal is final, even when WS could reach another server.
         let refusing = UdpSocket::bind("127.0.0.1:0").unwrap();
-        refusing.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+        refusing
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
         let refusing_at = refusing.local_addr().unwrap().to_string();
         let refusal = std::thread::spawn(move || {
             let (_, from) = refusing.recv_from(&mut [0u8; 4096]).unwrap();
-            refusing.send_to(format!("REJECT|{}|server full", omsi_net::PROTOCOL).as_bytes(), from).unwrap();
+            refusing
+                .send_to(
+                    format!("REJECT|{}|server full", omsi_net::PROTOCOL - 1).as_bytes(),
+                    from,
+                )
+                .unwrap();
         });
-        let rejected = connect(&refusing_at, &refusing_at, Some(&fallback), "rejected", world.clone(), &planned, Duration::from_secs(2)).unwrap();
+        let rejected = connect(
+            &refusing_at,
+            &refusing_at,
+            Some(&fallback),
+            "rejected",
+            world.clone(),
+            &planned,
+            Duration::from_secs(2),
+        )
+        .unwrap();
         refusal.join().unwrap();
         assert_eq!(rejected.turned_away.as_deref(), Some("server full"));
         assert_eq!(gateway.connected.load(Ordering::Relaxed), 0);
 
         // Use the exact gateway on its arbitrary port, rather than deriving a
         // gateway address from the silent UDP endpoint.
-        let fallback_join = connect(&silent_at, &silent_at, Some(&fallback), "auto", world, &planned, Duration::from_secs(2)).unwrap();
+        let fallback_join = connect(
+            &silent_at,
+            &silent_at,
+            Some(&fallback),
+            "auto",
+            world,
+            &planned,
+            Duration::from_secs(2),
+        )
+        .unwrap();
         assert!(fallback_join.connected);
         assert_eq!(gateway.connected.load(Ordering::Relaxed), 1);
         drop(fallback_join);
