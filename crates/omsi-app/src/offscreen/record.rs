@@ -239,6 +239,7 @@ impl Offscreen<'_> {
             reverb_time,
             reverb_mix,
         });
+        crate::weather_setup::tell_sounds_of_snow(Some(&self.weather));
         if let Some(p) = self.player.as_mut() {
             p.sound_step(Some(a), inside, inside);
         }
