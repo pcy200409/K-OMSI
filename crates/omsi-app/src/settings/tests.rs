@@ -1230,3 +1230,5 @@ fn dlss_sharpness_round_trips_into_renderer() {
 
 /// The AI driving through parked cars (#4943).
 mod ai_parked;
+
+mod ai_recklessness_tests;

@@ -71,6 +71,7 @@ pub(super) fn option_now(app: &App, verb: &str, arg: &str) -> Option<f32> {
                 s.ai_buses as f32
             }
         }
+        "ai_recklessness" => s.ai_recklessness,
         "pax" => s.pax_density,
         "passenger_transfer_percent" => s.passenger_transfer_percent,
         "volume" => s.volume,
@@ -236,6 +237,10 @@ pub(super) fn option_set(
             None
         }
         "ai_buses" => set_ai_buses(app, v),
+        "ai_recklessness" => {
+            app.settings.ai_recklessness = v.round().clamp(0.0, 100.0);
+            Some(("ai_recklessness", app.settings.ai_recklessness.to_string()))
+        }
         "pax" => {
             app.settings.pax_density = v;
             Some(("pax_density", v.to_string()))

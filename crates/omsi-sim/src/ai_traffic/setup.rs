@@ -169,6 +169,7 @@ impl TrafficSim {
             queue_styles: false,
             reaction_factor: 1.0,
             honk_factor: 1.0,
+            recklessness: 0.0,
             no_timetable_buses: false,
             bus_cap: None,
             viewer: None,

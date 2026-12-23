@@ -3656,6 +3656,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
     v["mirror_particles"] = json!(false);
     v["mirror_hud"] = json!(0);
     ai_settings::defaults(&mut v);
+    v["ai_recklessness"] = json!(0.0); // optional AI driver violations (#4901)
     v["ai_double_parking"] = json!(0.0); // cars stopping with their hazards on (#2372)
     v["ibis_auto_stop"] = json!(false);
     v["pax_bad_driving"] = json!(true);
@@ -4587,7 +4588,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
                     .unwrap_or(def);
                 v[&k] = json!(x.clamp(0.0, max))
             }
-            "ai_double_parking" => {
+            "ai_double_parking" | "ai_recklessness" => {
                 let x = val.parse::<f64>().ok().filter(|x| x.is_finite());
                 v[&k] = json!(x.unwrap_or(0.0).clamp(0.0, 100.0))
             }
@@ -5387,10 +5388,11 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
     text.push_str(&format!("ibis_auto_stop={}\n", b("ibis_auto_stop", false)));
     text.push_str(&format!("pax_bad_driving={}\n", b("pax_bad_driving", true)));
     text.push_str(&format!(
-        "pax_late_tolerance_min={}\npax_stamp_reject_percent={}\nai_double_parking={}\n",
+        "pax_late_tolerance_min={}\npax_stamp_reject_percent={}\nai_double_parking={}\nai_recklessness={}\n",
         f("pax_late_tolerance_min", 5.0).clamp(0.0, 120.0),
         f("pax_stamp_reject_percent", 0.0).clamp(0.0, 10.0),
-        f("ai_double_parking", 0.0).clamp(0.0, 100.0)
+        f("ai_double_parking", 0.0).clamp(0.0, 100.0),
+        f("ai_recklessness", 0.0).clamp(0.0, 100.0)
     ));
     text.push_str(&format!(
         "pax_free_drive={}\n",

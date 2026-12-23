@@ -1108,6 +1108,7 @@ pub(super) fn world_pages(app: &App) -> Vec<Page> {
             }
         },
     ));
+    people.extend(slider_row(app, "ai_recklessness", "AI driver recklessness", "Off preserves ordinary AI driving; higher values make some drivers speed, run late lights, omit indicators, weave gently within their lane, or fail to yield to a bus leaving a stop. Takes effect the next time traffic is loaded", &|v| if v < 1.0 { "Off".to_string() } else { format!("{v:.0}%") }));
     if !client && app.session.traffic.is_some() {
         people.push(button(
             "Clear AI traffic",
