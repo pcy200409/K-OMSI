@@ -5445,6 +5445,22 @@ _version: 2
   en: "Copy the block"
 "As the bus has it":
   en: "As the bus has it"
+"Meshes":
+  en: "Meshes"
+"As the model has it":
+  en: "As the model has it"
+"No mesh moved, file taken away":
+  en: "No mesh moved, file taken away"
+"meshes saved":
+  en: "meshes saved"
+"Click a part of the bus to pick it":
+  en: "Click a part of the bus to pick it"
+"Meshes cannot be moved in a multiplayer session":
+  en: "Meshes cannot be moved in a multiplayer session"
+"Moved meshes":
+  en: "Moved meshes"
+"Move a bus's parts without a 3D program: the moves are kept beside the model's cfg.":
+  en: "Move a bus's parts without a 3D program: the moves are kept beside the model's cfg."
 "Read a file again when it changes":
   en: "Read a file again when it changes"
 "Read again now":

@@ -60,6 +60,8 @@ pub struct TrailerPart {
     pub light_fade: Vec<f32>,
     pub(super) animators: Vec<MeshAnimator>,
     pub mesh_transforms: Vec<Mat4>,
+    /// (K-OMSI) Its meshes moved without a 3D program (see `VehicleInstance::mesh_moves`).
+    pub mesh_moves: Vec<super::mesh_moves::MeshMove>,
     pub mesh_props: Vec<MeshProps>,
     pub position: DVec3,
     pub heading: f64,
@@ -296,6 +298,7 @@ impl TrailerPart {
         joint: usize,
     ) -> TrailerPart {
         let animators = part_animators(&ty, &|n| program.var(n));
+        let mesh_moves = super::mesh_moves::for_type(&ty);
         let (coupling_back, coupling_front) = coupling_points(main, main_reversed, &ty, reversed);
         // the line the part turns about: its own `[rot_pnt_long]` where a road part names
         // one (Omsi.exe runs every section as a body of its own on the same wheel physics,
@@ -411,6 +414,7 @@ impl TrailerPart {
             v_beta: program.var(&format!("articulation_{joint}_beta")),
             animators,
             mesh_transforms: vec![Mat4::IDENTITY; n],
+            mesh_moves,
             mesh_props: vec![MeshProps::default(); n],
             props_plan: PropsPlan::default(),
             position: DVec3::ZERO,
@@ -1085,6 +1089,11 @@ impl TrailerPart {
         {
             *transform = animator.update(dt, vars);
         }
+        super::mesh_moves::apply(
+            &self.mesh_moves,
+            &self.ty.mesh_boxes,
+            &mut self.mesh_transforms,
+        );
         crate::anim::apply_parents(&self.animators, &mut self.mesh_transforms);
         self.props_plan.refresh(&self.ty, index);
         self.props_plan.apply(vars, &mut self.mesh_props);

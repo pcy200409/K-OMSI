@@ -196,4 +196,7 @@ forbid omsi-guard omsi-audio
 forbid omsi-guard omsi-launcher-model
 
 # Net lines of Rust (added minus removed) a change may add to crates/omsi-app, its tests aside.
-app-growth 300
+# (K-OMSI: 3000, not 300 - many omsi-app files of the 0.4.32 line were never rustfmt-formatted,
+# and the format check asks a changed file to be formatted whole: touching one such file could
+# add several hundred lines of formatting alone)
+app-growth 3000

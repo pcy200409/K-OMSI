@@ -22,13 +22,20 @@ async function frame(args) {
 
 const VIEWS = [['outside', 'Outside view', 'bus'], ['passenger', 'Passenger view', 'users'], ['driver', "Driver's view", 'person']];
 
-export function BusPreview({ look, class: cls = '' }) {
+// (K-OMSI) `editor`: the Meshes page's preview - a click picks the part of the bus under it,
+// the chosen one is drawn in a box; `onMeshes` is given what the game says of the meshes
+// (`meshes` in the picture's head, see omsi-app's `showroom::mesh`) and `control.current.ask`
+// sends a request of the page's controls with the next picture.
+export function BusPreview({ look, class: cls = '', editor = false, onMeshes = null, control = null }) {
   const host = useRef();
   const canvas = useRef();
   const [state, setState] = useState('loading');
   // what the loop sends next: the drag and zoom gathered since the last picture
-  const r = useRef({ alive: true, force: true, dx: 0, dy: 0, zoom: 1, view: null, dragging: false, easing: false, more: false, wake: null });
+  const r = useRef({ alive: true, force: true, dx: 0, dy: 0, zoom: 1, view: null, mesh: null, dragging: false, easing: false, more: false, wake: null });
   const [views, setViews] = useState('outside|');
+  const [meshes, setMeshes] = useState(null);
+  const told = useRef(onMeshes);
+  told.current = onMeshes;
 
   const wake = (force) => {
     const st = r.current;
@@ -74,6 +81,10 @@ export function BusPreview({ look, class: cls = '' }) {
         }
         if (!st.alive) return;
         setViews(`${head.view || 'outside'}|${(head.views || []).join(',')}`);
+        if (head.meshes) {
+          setMeshes(head.meshes);
+          told.current?.(head.meshes);
+        }
         setState(head.failed || head.ok === false ? 'failed' : head.picture ? (head.busy ? 'switching' : 'ok') : 'loading');
         st.easing = !!head.moving;
         more = head.ok !== false && !head.failed && (head.busy || head.moving || !head.picture);
@@ -111,14 +122,15 @@ export function BusPreview({ look, class: cls = '' }) {
         const k = Math.min(window.devicePixelRatio || 1, onPhone && soft ? 1.25 : 2);
         const w = Math.round((el?.clientWidth || 640) * k);
         const h = Math.round((el?.clientHeight || 360) * k);
-        const args = { w, h, force: st.force, dx: st.dx, dy: st.dy, zoom: st.zoom, quality: soft ? 70 : 90, view: st.view };
+        const args = { w, h, force: st.force, dx: st.dx, dy: st.dy, zoom: st.zoom, quality: soft ? 70 : 90, view: st.view, mesh: st.mesh };
         st.view = null;
+        st.mesh = null;
         st.dx = st.dy = 0;
         st.zoom = 1;
         st.force = false;
         inflight++;
         settle({ ...args, soft }, ++seq);
-        if (st.more || st.force || st.view || st.dx !== 0 || st.dy !== 0 || st.zoom !== 1 || st.dragging) await new Promise((res) => requestAnimationFrame(res));
+        if (st.more || st.force || st.view || st.mesh || st.dx !== 0 || st.dy !== 0 || st.zoom !== 1 || st.dragging) await new Promise((res) => requestAnimationFrame(res));
         else await new Promise((res) => (st.wake = res));
       }
     })();
@@ -150,9 +162,19 @@ export function BusPreview({ look, class: cls = '' }) {
     r.current.view = view;
     wake(true);
   };
+  // a request of the mesh controls goes with the next picture
+  const ask = (m) => {
+    r.current.mesh = { ...(r.current.mesh || {}), ...m };
+    wake(true);
+  };
+  if (control) control.current = { ask };
+  const chosen = editor && meshes?.allowed !== false ? meshes?.mesh : null;
+  const EDGES = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const down = useRef(null);
   return html`<div class=${'viewer ' + cls} ref=${host}
       onPointerDown=${(e) => {
         last.current = { x: e.clientX, y: e.clientY };
+        down.current = { x: e.clientX, y: e.clientY };
         r.current.dragging = true;
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
@@ -164,9 +186,16 @@ export function BusPreview({ look, class: cls = '' }) {
         last.current = { x: e.clientX, y: e.clientY };
         wake();
       }}
-      onPointerUp=${() => {
+      onPointerUp=${(e) => {
         last.current = null;
         r.current.dragging = false;
+        // (a click without a drag, the mesh controls open: the part of the bus under it)
+        const d = down.current;
+        down.current = null;
+        if (editor && d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5 && host.current) {
+          const rect = host.current.getBoundingClientRect();
+          ask({ pick: [(e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height] });
+        }
         wake(true);
       }}
       onWheel=${(e) => {
@@ -178,7 +207,10 @@ export function BusPreview({ look, class: cls = '' }) {
     ${state === 'loading' && html`<div class="state"><${Spinner} /> ${t('Preparing the preview…')}</div>`}
     ${state === 'switching' && html`<div class="state corner"><${Spinner} /></div>`}
     ${state === 'failed' && html`<div class="state"><${Icon} name="bus" size=${28} /> ${t('No preview of this bus')}</div>`}
-    ${state === 'ok' && html`<div class="hint">${t('Drag to turn, scroll to zoom')}</div>`}
+    ${chosen?.box?.length === 8 && html`<svg class="mesh-box" viewBox="0 0 1 1" preserveAspectRatio="none">
+      ${EDGES.map(([a, b]) => chosen.box[a] && chosen.box[b] && html`<line x1=${chosen.box[a][0]} y1=${chosen.box[a][1]} x2=${chosen.box[b][0]} y2=${chosen.box[b][1]} />`)}
+    </svg>`}
+    ${state === 'ok' && html`<div class="hint">${t(editor ? 'Click a part of the bus to pick it' : 'Drag to turn, scroll to zoom')}</div>`}
     ${state !== 'failed' && available.length > 1 && html`<div class="preview-views" onPointerDown=${(e) => e.stopPropagation()} onWheel=${(e) => e.stopPropagation()}>
       ${VIEWS.map(([id, label, icon]) => html`<button type="button" class=${id === now ? 'on' : ''} aria-pressed=${id === now} disabled=${!available.includes(id)} title=${t(label)} onClick=${() => pick(id)}>
         <${Icon} name=${icon} size=${16} /><span>${t(label)}</span>
