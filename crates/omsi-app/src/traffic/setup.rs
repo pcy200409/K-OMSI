@@ -203,7 +203,7 @@ impl Traffic {
         sim.laws =
             omsi_sim::ai_traffic::laws::TrafficLaws::for_map(world.global.traffic_rules.as_deref());
         // (K-OMSI: the "AI buses" slider; -1: no limit)
-        sim.bus_cap = u32::try_from(settings.ai_buses).ok();
+        sim.bus_cap = u32::try_from(crate::settings::Settings::load().ai_buses).ok();
         sim.extended = extended;
         Ok(Traffic::with_sim(sim, root))
     }
