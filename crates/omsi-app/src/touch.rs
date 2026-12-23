@@ -937,7 +937,7 @@ impl App {
     fn vehicle_action(&mut self, name: &str, down: bool) {
         if let Some(p) = self.player.as_mut() {
             if let Some(a) = omsi_sim::engine_action(name) {
-                p.engine_key(a, down);
+                p.axes.set(a, down);
             } else {
                 p.action(name, down);
             }
@@ -972,7 +972,7 @@ impl App {
                 if self.menus.chooser.is_some() {
                     self.tap_key(event_loop, KeyCode::Escape, false, true);
                 } else {
-                    self.close_game_menu_from_player();
+                    self.close_game_menu();
                 }
             }
             Btn::Pause => self.toggle_pause(),

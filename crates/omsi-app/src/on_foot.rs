@@ -950,7 +950,7 @@ impl App {
 
     /// G on foot: into a seat by the nearest door (the own bus's front door: the wheel),
     /// or up from the seat and out.
-    fn use_seat(&mut self) {
+    pub(crate) fn use_seat(&mut self) {
         let Some(f) = self.session.on_foot.as_ref() else {
             return;
         };
@@ -2063,3 +2063,13 @@ fn get_up_chord(game: &[omsi_content::KeyBinding], ctrl: bool, shift: bool) -> b
 
 #[cfg(test)]
 mod tests;
+
+impl OnFoot {
+    /// The touch screen's Sit button: in the first person, standing inside a bus (#4846).
+    pub(crate) fn can_touch_sit(&self) -> bool {
+        self.cam == FootCam::First
+            && self.seat.is_none()
+            && self.inside.is_some()
+            && self.transit.is_none()
+    }
+}
