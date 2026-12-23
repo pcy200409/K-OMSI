@@ -24,9 +24,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use glam::{Mat4, Vec3};
+use glam::{DVec3, Mat4, Vec3, Vec4};
 
-use super::VehicleType;
+use super::{VehicleInstance, VehicleType};
 
 static ALLOWED: AtomicBool = AtomicBool::new(true);
 
@@ -261,6 +261,113 @@ pub fn apply(moves: &[MeshMove], boxes: &[(Vec3, Vec3)], transforms: &mut [Mat4]
     }
 }
 
+/// A mesh as a list names it: its file as the model's cfg has it.
+pub fn mesh_name(ty: &VehicleType, i: usize) -> &str {
+    ty.meshes
+        .get(i)
+        .and_then(|m| ty.model.meshes.get(m.def_index))
+        .map_or("", |m| m.file.as_str())
+}
+
+/// Mesh `i` of the vehicle moved by `m`.
+pub fn set_move(v: &mut VehicleInstance, i: usize, m: MeshMove) {
+    let n = v.ty.meshes.len();
+    if i >= n {
+        return;
+    }
+    if v.mesh_moves.len() < n {
+        v.mesh_moves.resize(n, MeshMove::default());
+    }
+    v.mesh_moves[i] = m;
+}
+
+/// Whether a mesh of `viewpoint` is drawn from outside (`outside`) or from the cab.
+fn drawn_in_view(viewpoint: i32, outside: bool) -> bool {
+    viewpoint == 0 || viewpoint & if outside { 1 } else { 2 } != 0
+}
+
+/// The mesh of the vehicle a ray (`origin`, world; `dir`) meets first, whatever it is - a
+/// switch, a panel, a wall, a window: its place in `ty.meshes`. Shadow meshes, meshes the
+/// view does not draw (`outside`: seen from outside) and slots a script has faded out are
+/// passed by.
+pub fn part_under(v: &VehicleInstance, origin: DVec3, dir: Vec3, outside: bool) -> Option<usize> {
+    let o = (origin - v.position).as_vec3();
+    let dir = dir.normalize_or_zero();
+    let ty = &v.ty;
+    let mut nearest: Option<(usize, f32)> = None;
+    for (i, vm) in ty.meshes.iter().enumerate() {
+        let def = &ty.model.meshes[vm.def_index];
+        let Some(p) = v.mesh_props.get(i).filter(|p| p.visible) else {
+            continue;
+        };
+        if def.is_shadow || !drawn_in_view(def.viewpoint, outside) {
+            continue;
+        }
+        let xf = v.mesh_local_transform(i);
+        // (a sphere round the mesh passes most of them by)
+        if let Some(&(c, r)) = ty.mesh_bounds.get(i).filter(|b| b.1 > 0.0) {
+            let scale = xf
+                .x_axis
+                .truncate()
+                .length()
+                .max(xf.y_axis.truncate().length())
+                .max(xf.z_axis.truncate().length());
+            if !omsi_geometry::ray_near_sphere(o, dir, xf.transform_point3(c), r * scale + 0.01) {
+                continue;
+            }
+        }
+        let shown = |slot: usize| p.slot_alpha.get(slot).is_none_or(|&a| a > 0.01);
+        let tris: Vec<u32> = vm
+            .data
+            .ranges
+            .iter()
+            .filter(|r| shown(r.2 as usize))
+            .flat_map(|r| (r.0..r.0 + r.1).step_by(3))
+            .collect();
+        if let Some(t) =
+            omsi_geometry::ray_triangles(o, dir, &vm.data, &xf, &tris).filter(|&t| t > 0.0)
+        {
+            if nearest.is_none_or(|(_, n)| t < n) {
+                nearest = Some((i, t));
+            }
+        }
+    }
+    nearest.map(|(i, _)| i)
+}
+
+/// The ray through the point (`u`, `v`: 0..1 across and down) of a picture drawn with the
+/// view-projection `vp` from `eye` (`vp` relative to it): where it starts and its direction.
+pub fn ray_through(vp: Mat4, eye: DVec3, u: f32, v: f32) -> (DVec3, Vec3) {
+    let p = vp.inverse() * Vec4::new(u * 2.0 - 1.0, 1.0 - v * 2.0, 0.5, 1.0);
+    (eye, (p.truncate() / p.w).normalize_or_zero())
+}
+
+/// The corners of mesh `i`'s own box where its transform puts it, on a picture drawn with
+/// `vp` from `eye` (0..1 across and down; None behind the camera).
+pub fn box_on_picture(
+    v: &VehicleInstance,
+    i: usize,
+    vp: Mat4,
+    eye: DVec3,
+) -> Vec<Option<[f32; 2]>> {
+    let Some(&(lo, hi)) = v.ty.mesh_boxes.get(i) else {
+        return Vec::new();
+    };
+    let xf = v.mesh_local_transform(i);
+    (0..8)
+        .map(|k| {
+            let p = Vec3::new(
+                if k & 1 == 0 { lo.x } else { hi.x },
+                if k & 2 == 0 { lo.y } else { hi.y },
+                if k & 4 == 0 { lo.z } else { hi.z },
+            );
+            let world = v.position + xf.transform_point3(p).as_dvec3();
+            let c = vp * (world - eye).as_vec3().extend(1.0);
+            (c.w > 0.05).then(|| [(c.x / c.w + 1.0) * 0.5, (1.0 - c.y / c.w) * 0.5])
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -307,13 +414,15 @@ mod tests {
         };
         let centre = Vec3::new(1.0, 0.0, 0.0);
         let x = m.matrix(centre);
-        assert!(x
-            .transform_point3(centre)
-            .abs_diff_eq(Vec3::new(1.0, 1.0, 0.0), 1e-5));
+        assert!(
+            x.transform_point3(centre)
+                .abs_diff_eq(Vec3::new(1.0, 1.0, 0.0), 1e-5)
+        );
         // a point ahead of the middle turns to its left (+x is the right, +y forward)
-        assert!(x
-            .transform_point3(centre + Vec3::Y)
-            .abs_diff_eq(Vec3::new(0.0, 1.0, 0.0), 1e-5));
+        assert!(
+            x.transform_point3(centre + Vec3::Y)
+                .abs_diff_eq(Vec3::new(0.0, 1.0, 0.0), 1e-5)
+        );
     }
 
     #[test]
@@ -329,8 +438,9 @@ mod tests {
         let mut t = vec![Mat4::IDENTITY; 2];
         apply(&moves, &boxes, &mut t);
         assert_eq!(t[0], Mat4::IDENTITY);
-        assert!(t[1]
-            .transform_point3(Vec3::ZERO)
-            .abs_diff_eq(Vec3::new(0.0, 0.0, 2.0), 1e-5));
+        assert!(
+            t[1].transform_point3(Vec3::ZERO)
+                .abs_diff_eq(Vec3::new(0.0, 0.0, 2.0), 1e-5)
+        );
     }
 }

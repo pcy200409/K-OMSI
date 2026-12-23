@@ -30,7 +30,6 @@ use winit::keyboard::KeyCode;
 use crate::App;
 use omsi_ui::kit::Key;
 
-pub(crate) use panel::{mesh_name, set_move};
 pub(crate) use reload::Kind;
 
 /// A variable on the watch list: its name, whether it is a string variable, and the value
@@ -48,8 +47,6 @@ pub(crate) enum Request {
     Reload(Kind),
     OpenLog,
     CopyMirror(usize),
-    /// (K-OMSI) Keep the meshes as they are moved now beside the model's cfg.
-    SaveMeshes,
     Close,
 }
 
@@ -64,10 +61,6 @@ pub(crate) struct DevTools {
     pub edit: String,
     pub overlays: overlay::Overlays,
     pub mirror: usize,
-    /// (K-OMSI) The mesh chosen on the Meshes page (its place in `ty.meshes`), and the
-    /// search through them.
-    pub mesh: Option<usize>,
-    pub mesh_filter: String,
     /// The bus the watch list and the files are of.
     pub bus: PathBuf,
     /// The files of each part of the bus the overlays show (front first).
@@ -140,8 +133,6 @@ impl DevTools {
             edit: String::new(),
             overlays: Default::default(),
             mirror: 0,
-            mesh: None,
-            mesh_filter: String::new(),
             bus,
             parts: Vec::new(),
             files: Vec::new(),
@@ -367,24 +358,6 @@ impl App {
         if pressed {
             // (a click into the picture: the text field lets the keyboard go)
             self.shell.ui.focus = None;
-            // (K-OMSI: on the Meshes page it picks the part of the bus under the cursor)
-            if self
-                .devtools
-                .as_ref()
-                .is_some_and(|d| d.tab == panel::MESH_TAB)
-                && omsi_sim::vehicle::mesh_moves::allowed()
-            {
-                let sim = self.player_to_drawn_pose();
-                let hit = self.cursor_ray_now().and_then(|(origin, dir, _)| {
-                    let p = self.player.as_ref()?;
-                    crate::player::part_under(&p.vehicle, origin, dir, p.drawn_outside)
-                });
-                self.player_back_to_sim_pose(sim);
-                if let (Some(i), Some(d)) = (hit, self.devtools.as_mut()) {
-                    d.mesh = Some(i);
-                }
-                return true;
-            }
         }
         false
     }
@@ -471,30 +444,9 @@ impl App {
                     v.var(n)
                 });
             }
-            // (K-OMSI: the mesh chosen on the Meshes page, in a box)
-            if let (panel::MESH_TAB, Some(i), Some(cam), Some(p)) =
-                (d.tab, d.mesh, self.camera.as_ref(), self.player.as_ref())
-            {
-                let v = &p.vehicle;
-                if let (Some(xf), Some(&(lo, hi))) =
-                    (v.mesh_transforms.get(i), v.ty.mesh_boxes.get(i))
-                {
-                    let screen = overlay::Screen::new(cam, size);
-                    overlay::mesh_box(
-                        &mut self.shell.ui,
-                        &screen,
-                        v.position,
-                        v.body_rotation(),
-                        *xf,
-                        lo,
-                        hi,
-                    );
-                }
-            }
             let out = panel::draw(&mut self.shell.ui, d, self.player.as_mut(), size);
-            // (the text fields are on the variables' and the meshes' pages: on another one
-            // nothing types)
-            if d.tab != 0 && d.tab != panel::MESH_TAB {
+            // (the text fields are on the variables' page: on another one nothing types)
+            if d.tab != 0 {
                 self.shell.ui.focus = None;
             }
             out
@@ -527,41 +479,14 @@ impl App {
                     });
                 }
             }
-            Request::SaveMeshes => self.devtools_save_meshes(),
             Request::Close => self.toggle_devtools(),
-        }
-    }
-
-    /// (K-OMSI) The player's bus's moved meshes kept beside its model's cfg, where every bus
-    /// of the model reads them when it is placed (the file taken away when none is moved).
-    fn devtools_save_meshes(&mut self) {
-        let Some(p) = self.player.as_ref() else {
-            return;
-        };
-        if !omsi_sim::vehicle::mesh_moves::allowed() {
-            return;
-        }
-        let v = &p.vehicle;
-        let n = v.mesh_moves.iter().filter(|m| !m.is_none()).count();
-        let msg = match omsi_sim::vehicle::mesh_moves::save(&v.ty, &v.mesh_moves) {
-            Ok(path) if n == 0 => format!(
-                "{}: {}",
-                omsi_ui::tr("No mesh moved, file taken away"),
-                path.display()
-            ),
-            Ok(path) => format!("{n} {}: {}", omsi_ui::tr("meshes saved"), path.display()),
-            Err(e) => format!("{}: {e}", omsi_ui::tr("Not saved")),
-        };
-        if let Some(d) = self.devtools.as_mut() {
-            d.say(msg);
         }
     }
 
     /// The input scripts' `devtools ...`: `open`, `close`, `tab <n>`, `overlay <name>|all|none`,
     /// `watch <name>` (`$name` a string variable), `set <name>=<value>`, `hold <name>=<value>`,
     /// `release <name>`, `filter <text>`, `mirror <n> <dx>,<dy>,<dz>,<dyaw>,<dpitch>,<dfov>`,
-    /// `copy <n>`, `reload paths|sound|bus|model|const`, (K-OMSI) `mesh <n> [<across>,<along>,<up>,<turn>,<tilt>,<roll>]`,
-    /// `savemeshes`.
+    /// `copy <n>`, `reload paths|sound|bus|model|const`.
     pub(crate) fn devtools_command(&mut self, arg: &str) {
         let (verb, rest) = arg
             .split_once(' ')
@@ -661,34 +586,6 @@ impl App {
                 }
             }
             "copy" => self.devtools_request(Request::CopyMirror(rest.parse().unwrap_or(0))),
-            // (K-OMSI) `mesh <n> <across>,<along>,<up>,<turn>,<tilt>,<roll>`: mesh n chosen and
-            // moved (without the numbers: only chosen); `savemeshes`
-            "mesh" => {
-                let mut it = rest.split_whitespace();
-                let i = it.next().and_then(|x| x.parse::<usize>().ok()).unwrap_or(0);
-                let v: Vec<f32> = it
-                    .next()
-                    .unwrap_or("")
-                    .split(',')
-                    .filter_map(|x| x.trim().parse().ok())
-                    .collect();
-                if let Some(d) = self.devtools.as_mut() {
-                    d.mesh = Some(i);
-                    d.tab = panel::MESH_TAB;
-                }
-                if let (Some(p), 6, true) = (
-                    self.player.as_mut(),
-                    v.len(),
-                    omsi_sim::vehicle::mesh_moves::allowed(),
-                ) {
-                    let m = omsi_sim::vehicle::mesh_moves::MeshMove {
-                        shift: [v[0], v[1], v[2]],
-                        turn: [v[3], v[4], v[5]],
-                    };
-                    panel::set_move(&mut p.vehicle, i, m);
-                }
-            }
-            "savemeshes" => self.devtools_save_meshes(),
             "reload" => match Kind::from_name(rest) {
                 Some(k) => self.devtools_reload(k),
                 None => log::warn!("devtools: reload what? ({rest})"),
