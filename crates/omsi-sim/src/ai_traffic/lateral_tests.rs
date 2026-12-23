@@ -784,6 +784,8 @@ fn bus_pulls_away_during_pass(delay: f32, accel: f32) -> Option<(f32, f32)> {
     let mut y = 106.0f64;
     let mut v = 0.0f32;
     let mut started: Option<f32> = None;
+    // (what the car did, printed when it touches the bus)
+    let mut trace: Vec<String> = Vec::new();
     for _ in 0..(90.0 / DT) as usize {
         let moving = started.is_some_and(|s| t.time >= s + delay);
         if moving {
@@ -796,8 +798,15 @@ fn bus_pulls_away_during_pass(delay: f32, accel: f32) -> Option<(f32, f32)> {
         if started.is_none() && c.passing.is_some() {
             started = Some(t.time);
         }
+        trace.push(format!(
+            "t {:.2} bus y {:.2} v {:.2} | car y {:.2} s {:.2} lane {} lat {:.2} tgt {:.2} v {:.2} acc {:.2} passing {} change {} sig {} haz {}",
+            t.time, y, v, c.vehicle.position.y, c.state.s, c.state.lane, c.state.lateral, c.state.lateral_target, c.state.speed, c.state.acc,
+            c.passing.is_some(), c.state.change.is_some(), c.state.signal, c.state.hazards
+        ));
         let b = Footprint::from_obb(usize::MAX, &Obb::vehicle(DVec2::new(0.0, y), 0.0, 6.0, 6.0, 1.25), 0.0);
         if car_foot(c, 0.0).overlaps(&b, -0.05) {
+            let from = trace.len().saturating_sub(90);
+            eprintln!("delay {delay} accel {accel}:\n{}", trace[from..].join("\n"));
             return Some((c.vehicle.position.y as f32, c.state.lateral));
         }
         if c.vehicle.position.y > y + 40.0 || y > 380.0 {
