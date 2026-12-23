@@ -98,7 +98,9 @@ impl App {
             .as_ref()
             .is_some_and(|p| p.vehicle.ty.program.manual_gearbox())
             && !self.settings.auto_clutch;
-        let on_foot_hud = self.settings.touch_on_foot_hud_enabled()
+        // (Android only: the walking layout stays as it was everywhere else)
+        let on_foot_hud = cfg!(target_os = "android")
+            && self.settings.touch_on_foot_hud
             && self.player.is_some()
             && self.session.on_foot.is_some()
             && self.view == "foot";
@@ -142,8 +144,10 @@ impl App {
             self.touch_layout_walking(&mut b, w, h, pad, u, free);
             if on_foot_hud {
                 // (the walking controls keep the bottom row; the vehicle's sit above them,
-                // smaller so that the two rows fit a phone held across as well)
-                self.touch_layout_driving(&mut b, w, h - 150.0 * u, pad, r, u * 0.7);
+                // smaller so that the two rows fit a phone held across as well; only what
+                // drives it - the wheel, the pedals and the gears - as each control drawn
+                // costs every frame)
+                self.touch_layout_wheel_and_pedals(&mut b, w, h - 150.0 * u, pad, u * 0.7);
             }
         }
         if free && self.input.touch.panel && !driving {
@@ -179,7 +183,11 @@ impl App {
     ) -> (f32, f32, f32, bool, bool, bool) {
         // (the buttons shrink to fit the screen's width: on a narrow phone the two groups ran
         // into each other where the free camera and walking, with a larger `u`, had them)
-        let count = 4.0
+        let arrows = self.settings.touch_camera_mode != "drag"
+            && !self.input.touch.hidden
+            && self.player.is_some()
+            && matches!(self.view.as_str(), "driver" | "outside" | "pax");
+        let count = if arrows { 6.0 } else { 4.0 }
             + if self.input.touch.hidden {
                 1.0
             } else if self.session.duty.is_some() {
@@ -187,7 +195,8 @@ impl App {
             } else {
                 4.0
             };
-        let fit = ((w - 2.0 * pad - 8.0 * u) / (count * 52.0 * u)).clamp(0.72, 1.0);
+        let fit = ((w - 2.0 * pad - 8.0 * u) / (count * 52.0 * u))
+            .clamp(if arrows { 0.35 } else { 0.72 }, 1.0);
         let r = 21.0 * u * fit;
         let y = pad + r;
         let step = r * 2.0 + 10.0 * u * fit;
@@ -208,6 +217,15 @@ impl App {
                 true,
             );
             x += step;
+        }
+        if arrows {
+            for (btn, icon) in [
+                (Btn::LookLeft, "chevron_left"),
+                (Btn::LookRight, "chevron_right"),
+            ] {
+                push(b, btn, rb(x, y, r), icon, "", false, true);
+                x += step;
+            }
         }
         let left_end = x - step + r;
         let mut x = w - pad - r;
@@ -308,6 +326,17 @@ impl App {
             .filter(|f| f.cam == crate::on_foot::FootCam::First && f.seat.is_none())
         {
             let kr = 26.0 * u;
+            if f.can_touch_sit() {
+                push(
+                    b,
+                    Btn::Sit,
+                    rb(w - pad - kr, h - pad - kr * 3.0 - 12.0 * u, kr),
+                    "airline_seat_recline_normal",
+                    "Sit down",
+                    false,
+                    true,
+                );
+            }
             push(
                 b,
                 Btn::Kneel,
@@ -371,6 +400,23 @@ impl App {
         r: f32,
         u: f32,
     ) {
+        let gy = self.touch_layout_wheel_and_pedals(b, w, h, pad, u);
+        self.touch_layout_doors_and_signals(b, h, pad, u, gy);
+        if self.input.touch.panel {
+            self.touch_layout_cab_panel(b, w, h, pad, r, u);
+        }
+    }
+
+    /// The wheel (bottom left), the pedals (bottom right) and the gears above them; the top
+    /// of the gears is returned.
+    fn touch_layout_wheel_and_pedals(
+        &mut self,
+        b: &mut Vec<Button>,
+        w: f32,
+        h: f32,
+        pad: f32,
+        u: f32,
+    ) -> f32 {
         let (manual, gears) = {
             let p = self.player.as_ref().unwrap();
             touch_gears(p)
@@ -397,11 +443,7 @@ impl App {
             80.0 * u,
             bh,
         );
-        let gy = self.touch_layout_gears(b, h, pad, u, manual, gears);
-        self.touch_layout_doors_and_signals(b, h, pad, u, gy);
-        if self.input.touch.panel {
-            self.touch_layout_cab_panel(b, w, h, pad, r, u);
-        }
+        self.touch_layout_gears(b, h, pad, u, manual, gears)
     }
 
     #[allow(clippy::too_many_arguments)]

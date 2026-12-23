@@ -16,6 +16,7 @@ use omsi_ui::paint::Align;
 use omsi_ui::{Atlas, Color, Draw, Fonts, Gpu, Layer, Painter, Rect, Weight};
 use winit::event::{Touch as Finger, TouchPhase};
 
+mod camera;
 mod layout;
 mod paint;
 #[cfg(test)]
@@ -28,6 +29,8 @@ enum Btn {
     Pause,
     Camera,
     LookReset,
+    LookLeft,
+    LookRight,
     Map,
     Timetable,
     Panel,
@@ -69,6 +72,7 @@ enum Btn {
     CloseMenu,
     /// On foot: down on the knees and up again (C).
     Kneel,
+    Sit,
     /// The voice chat's talk keys, held: nearby, and the radio.
     VoiceNearby,
     VoiceRadio,
@@ -101,6 +105,8 @@ impl Btn {
                 | Btn::VoiceRadio
                 | Btn::FlyUp
                 | Btn::FlyDown
+                | Btn::LookLeft
+                | Btn::LookRight
         )
     }
 }
@@ -129,7 +135,7 @@ fn direct_door_buttons<'a>(names: impl IntoIterator<Item = &'a str>) -> Vec<usiz
 }
 
 /// A control on the screen this frame.
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 struct Button {
     btn: Btn,
     rect: Rect,
@@ -199,6 +205,7 @@ pub struct Touch {
     pub(crate) voice_held: [bool; 2],
     panel: bool,
     hidden: bool,
+    camera_offset: f32,
     /// The two fingers of a pinch: their last distance.
     pinch: Option<f32>,
     /// Keys the stick holds (free camera, on foot).
@@ -222,6 +229,8 @@ pub struct Touch {
     fonts: Option<Fonts>,
     atlas: Atlas,
     painter: Painter,
+    /// What `painter` holds was painted from (`paint::Painted`).
+    painted: Option<paint::Painted>,
     /// The gear button pressed last (the gearbox's variables differ from bus to bus).
     gear: Option<&'static str>,
     /// A word about what a button did (bottom middle), and how long it stays.
@@ -254,6 +263,7 @@ impl Touch {
             voice_held: [false; 2],
             panel: false,
             hidden: false,
+            camera_offset: 0.0,
             pinch: None,
             stick_keys: Vec::new(),
             stick_at: None,
@@ -273,6 +283,7 @@ impl Touch {
             fonts: None,
             atlas: Atlas::new(1024),
             painter: Painter::new(),
+            painted: None,
             note: None,
             gear: None,
             info_room: None,
@@ -309,6 +320,7 @@ impl Touch {
 
     /// The window's graphics went away (a phone put the app in the background).
     pub fn drop_gpu(&mut self) {
+        self.clear_camera_arrows();
         self.gpu = None;
         self.shot_gpu = None;
         self.atlas = Atlas::new(1024);
@@ -711,7 +723,10 @@ impl App {
                 if self.input.touch.pinch.is_some() {
                     return self.touch_pinch();
                 }
-                if self.input.touch.fingers[k].moved {
+                if self.input.touch.fingers[k].moved
+                    && (self.settings.touch_camera_mode != "arrows"
+                        || !matches!(self.view.as_str(), "driver" | "outside" | "pax"))
+                {
                     // (degrees for a point dragged: a full turn is a few swipes)
                     let k = 0.28 / u * self.settings.look_sens;
                     // (the view turns the way the finger moves: taken the other way round,
@@ -914,7 +929,7 @@ impl App {
     fn vehicle_action(&mut self, name: &str, down: bool) {
         if let Some(p) = self.player.as_mut() {
             if let Some(a) = omsi_sim::engine_action(name) {
-                p.axes.set(a, down);
+                p.engine_key(a, down);
             } else {
                 p.action(name, down);
             }
@@ -949,11 +964,22 @@ impl App {
                 if self.menus.chooser.is_some() {
                     self.tap_key(event_loop, KeyCode::Escape, false, true);
                 } else {
-                    self.close_game_menu();
+                    self.close_game_menu_from_player();
                 }
             }
             Btn::Pause => self.toggle_pause(),
             Btn::Kneel => self.kneel(),
+            Btn::Sit => {
+                if down
+                    && self
+                        .session
+                        .on_foot
+                        .as_ref()
+                        .is_some_and(|f| f.can_touch_sit())
+                {
+                    self.use_seat();
+                }
+            }
             Btn::FreeCam => {
                 self.input.touch.panel = false;
                 if self.view == "free" {
@@ -1027,7 +1053,9 @@ impl App {
                 };
                 self.touch_note(v);
             }
+            Btn::LookLeft | Btn::LookRight => {} // The held fingers are read every frame.
             Btn::LookReset => {
+                self.input.touch.clear_camera_arrows();
                 self.game_action("view_reset_direction");
                 self.cam.orbit = ORBIT_DEFAULT;
             }
@@ -1225,6 +1253,7 @@ impl App {
             // (no controls to paint, but the cursor of this frame still goes into the painter,
             // which is cleared once a frame either way)
             self.input.touch.painter.clear();
+            self.input.touch.painted = None;
         }
         if let Some((kind, at, scale)) = self.input.touch.cursor {
             omsi_ui::cursor::paint(&mut self.input.touch.painter, kind, at, scale);
