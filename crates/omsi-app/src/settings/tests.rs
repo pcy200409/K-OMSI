@@ -1227,3 +1227,6 @@ fn dlss_sharpness_round_trips_into_renderer() {
     assert_eq!(Settings::from_text(&game.to_text()), game);
     assert!((Settings::from_text("dlss_sharpness=7\n").dlss_sharpness - 1.0).abs() < 1e-6);
 }
+
+/// The AI driving through parked cars (#4943).
+mod ai_parked;
