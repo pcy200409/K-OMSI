@@ -993,7 +993,9 @@ impl AiState {
     }
 
     fn bend_lat(&self) -> f32 {
-        let grip = self.caution.clamp(0.3, 1.0); // (wet or snow: OMSI scales bends by the grip)
+        // (wet or snow: OMSI scales bends by the grip - K-OMSI 0.4.32 keeps no road grip in the
+        // AI state, so the bends are taken as on a dry road)
+        let grip = 1.0_f32;
         self.lat_accel * if self.priority_drive { 1.5 } else { 1.0 } * grip * grip
     }
 

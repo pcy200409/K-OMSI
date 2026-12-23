@@ -293,6 +293,8 @@ impl TrafficSim {
             let id = self.next_id;
             self.next_id += 1;
             self.dormant.push(DormantCar { id, ty, kind: LaneKind::Street, lane, s, speed: 8.0, seed, scheme, walk: seed | 1 });
+            self.dormant_age.insert(id, 0.0);
+            self.dormant_stuck.insert(id, false);
         }
     }
 
@@ -317,8 +319,6 @@ impl TrafficSim {
         });
         self.dormant_age.insert(c.id, 0.0);
         self.dormant_stuck.insert(c.id, jammed);
-            self.dormant_age.insert(id, 0.0);
-            self.dormant_stuck.insert(id, false);
         c.id
     }
 
