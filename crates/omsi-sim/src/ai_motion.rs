@@ -1227,7 +1227,7 @@ mod tests {
         );
     }
 
-    fn golf() -> Vehicle {
+    pub(super) fn golf() -> Vehicle {
         let mut v = Vehicle {
             mass: 1.0,
             moment_of_inertia: [1.49, 0.40, 1.56],

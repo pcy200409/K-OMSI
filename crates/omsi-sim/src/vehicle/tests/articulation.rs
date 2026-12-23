@@ -850,3 +850,20 @@ fn a_turned_round_parts_wheels_roll_backwards_in_angle_and_speed() {
         "the wheel turns one way and its rpm says the other: rpm {rpm}, turned {turned}"
     );
 }
+
+/// A rear section of 7.2 t whose joint is 4.6 m ahead of its axle and 4.2 m ahead of its
+/// centre of gravity (the GN92's), behind the plain coupling test type.
+pub(super) fn swinging_rear() -> VehicleType {
+    let mut rear = (*coupling_test_type(None)).clone();
+    rear.def.mass = 7.2;
+    rear.def.moment_of_inertia = [300.0, 60.0, 280.0];
+    rear.def.cog = Some([0.0, 0.8, 1.2]);
+    rear.def.coupling_front = Some(omsi_vehicle::vehicle::Coupling {
+        pos: [0.0, 5.0, 0.3],
+    });
+    rear.def.axles = vec![omsi_vehicle::Axle {
+        long: 0.4,
+        ..Default::default()
+    }];
+    rear
+}
