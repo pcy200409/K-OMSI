@@ -403,9 +403,14 @@ pub struct RenderOptions {
     /// fog (volumetric_fog.wgsl). Off, the analytic fog of the main pass as before.
     pub volumetric_fog: bool,
     pub puddle_reflections: bool,
+    /// Phones' light mode: a lower smallest render scale, cheaper blended surfaces and upscale.
+    pub light: bool,
     pub max_scene: Option<(u32, u32)>,
     pub detailed_trees: bool,
 }
+
+/// The smallest dynamic render scale in light mode (0.55 otherwise).
+pub const LIGHT_MIN_SCALE: f32 = 0.35;
 
 impl Default for RenderOptions {
     fn default() -> Self {
@@ -441,6 +446,7 @@ impl Default for RenderOptions {
             light_glow: false,
             volumetric_fog: true,
             puddle_reflections: true,
+            light: false,
             max_scene: None,
             detailed_trees: false,
         }
@@ -631,7 +637,14 @@ impl Renderer {
         if self.options.render_scale > 0.0 {
             s
         } else {
-            (s * self.scale.dynamic_scale.get()).clamp(0.5, 1.0)
+            (s * self.scale.dynamic_scale.get()).clamp(
+                if self.options.light {
+                    LIGHT_MIN_SCALE
+                } else {
+                    0.5
+                },
+                1.0,
+            )
         }
     }
 
@@ -641,10 +654,16 @@ impl Renderer {
     /// keep their render targets.
     pub fn set_dynamic_scale(&self, s: f32) {
         // (1, 0.85, 0.7 or 0.55 - the last for a phone's chip that is still too slow: see
-        // the game's governor)
-        let s = s.clamp(0.55, 1.0);
-        let level = [1.0f32, 0.85, 0.7, 0.55]
+        // the game's governor; light mode goes on to 0.45 and 0.35)
+        let min = if self.options.light {
+            LIGHT_MIN_SCALE
+        } else {
+            0.55
+        };
+        let s = s.clamp(min, 1.0);
+        let level = [1.0f32, 0.85, 0.7, 0.55, 0.45, 0.35]
             .into_iter()
+            .filter(|l| *l >= min - 1e-3)
             .min_by(|a, b| (a - s).abs().total_cmp(&(b - s).abs()))
             .unwrap_or(1.0);
         self.scale.dynamic_scale.set(level);

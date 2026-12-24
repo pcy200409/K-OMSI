@@ -899,7 +899,7 @@ impl Renderer {
                 "renderer: the enhanced graphics take more textures than OpenGL has units for on {adapter_name}; drawing vanilla+"
             );
         }
-        let scene = scene::SceneBase::new(&device, leave_out_enhanced, options.detailed_trees);
+        let scene = scene::SceneBase::new(&device, leave_out_enhanced, options.detailed_trees, options.light);
         let hdr_format = wgpu::TextureFormat::Rgba16Float;
         let (shadows, options) = build_shadow_maps(&device, &scene, options, leave_out_enhanced);
         let defaults = defaults::build(&device, &queue, options.anisotropy);
@@ -945,7 +945,7 @@ impl Renderer {
             !leave_out_enhanced,
         );
         let (overlay_pipeline_1x, xr_ui_pipeline) = overlays.single_sampled(&device, format);
-        let upscale = upscale::build(&device, format, options.fsr1 || crate::fsr1_enabled());
+        let upscale = upscale::build(&device, format, options.fsr1 || crate::fsr1_enabled(), options.light);
         // (asked for at the start and refused: not tried again from the menu)
         let fsr_refused = (options.fsr1 || crate::fsr1_enabled()) && upscale.fsr.is_none();
         // (OMSI_FSR1: FSR 1 from the start whatever the settings say - the menu can still turn

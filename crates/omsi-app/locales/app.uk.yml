@@ -3617,3 +3617,5 @@
 "This bus has no IBIS stop to change": "У цього автобуса немає зупинки IBIS для зміни"
 "Calmer screen wheel at speed": "Спокійніше екранне кермо на швидкості"
 "The screen wheel and tilt steering turn the bus less the faster it goes": "Екранне кермо й нахил телефона повертають автобус тим менше, чим швидше він їде"
+"Drag the OMSI 2 folder into {path}.": "Перетягніть теку OMSI 2 у {path}."
+"A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead.": "Файловий менеджер телефона не може записувати в {path}: скопіюйте теку з комп'ютера через USB-кабель."

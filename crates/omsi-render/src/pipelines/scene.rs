@@ -19,6 +19,7 @@ pub(crate) struct SceneBase {
     layout: wgpu::PipelineLayout,
     pub vertex_layout: wgpu::VertexBufferLayout<'static>,
     bias: i32,
+    light: bool,
     pub(crate) trees: &'static [(&'static str, f64)],
 }
 
@@ -30,7 +31,7 @@ const VERTEX_ATTRIBUTES: [wgpu::VertexAttribute; 3] = wgpu::vertex_attr_array![0
 impl SceneBase {
     /// `omit_enhanced`: the camera group without the enhanced path's textures (see
     /// `camera_layout_entries`).
-    pub(crate) fn new(device: &wgpu::Device, omit_enhanced: bool, detailed_trees: bool) -> SceneBase {
+    pub(crate) fn new(device: &wgpu::Device, omit_enhanced: bool, detailed_trees: bool, light: bool) -> SceneBase {
         // One module for both paths: the enhanced fragment shader shares the vertex shader,
         // which the depth prepass relies on to the last bit (see `VsOut::clip`).
         log::info!("renderer: compiling the scene shaders");
@@ -96,7 +97,7 @@ impl SceneBase {
         };
         let bias: i32 = omsi_cfg::flags::OMSI_SURFACE_BIAS.parse()
             .unwrap_or(-24);
-        SceneBase { shader, shadow_layout, camera_layout, lm_atlas, lm_uniform, snow_track, snow_track_uniform, material_layout, corona_layout, layout, vertex_layout, bias, trees: if detailed_trees && !GL_BACKEND.load(std::sync::atomic::Ordering::Relaxed) { &[("DETAILED_TREES", 1.0)] } else { &[] } }
+        SceneBase { shader, shadow_layout, camera_layout, lm_atlas, lm_uniform, snow_track, snow_track_uniform, material_layout, corona_layout, layout, vertex_layout, bias, light, trees: if detailed_trees && !GL_BACKEND.load(std::sync::atomic::Ordering::Relaxed) { &[("DETAILED_TREES", 1.0)] } else { &[] } }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -241,7 +242,13 @@ impl SceneBase {
         self.pipeline(
             device,
             f,
-            if kind == PIPE_SURFACE_DEPTH { "fs_surface_depth" } else { fs },
+            if kind == PIPE_SURFACE_DEPTH {
+                "fs_surface_depth"
+            } else if kind == PIPE_BLEND_NO_WRITE && fs == "fs_main" && self.light {
+                "fs_cheap_blend"
+            } else {
+                fs
+            },
             blend,
             depth_write,
             cull,
