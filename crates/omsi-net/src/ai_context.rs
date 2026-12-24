@@ -98,7 +98,7 @@ pub struct Live {
     pub active: f32,
     pub index: i32,
     pub delay: f32,
-    pub system: [f32; 25],
+    pub system: [f32; 22],
 }
 
 impl Trip {
