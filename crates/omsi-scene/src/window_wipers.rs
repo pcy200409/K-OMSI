@@ -8,6 +8,8 @@ use omsi_render::{MaterialId, Renderer, Scene, TextureId};
 use omsi_sim::VehicleInstance;
 use rayon::prelude::*;
 
+mod moved;
+
 // (the shader reads the mask at this size: `WIPE_MASK_SIZE` in shader.wgsl)
 const SIZE: usize = 128;
 const WIPED_FILM: f32 = -0.04;
@@ -128,6 +130,18 @@ impl WindowWipers {
                 previous,
                 current: previous,
             });
+        }
+        // No mesh named as a wiper: the ones that move as a blade does (#4924).
+        if blades.is_empty() {
+            for (mesh, ends) in moved::moved_blades(&vehicle.ty) {
+                let previous = ends.map(|p| vehicle.mesh_transforms[mesh].transform_point3(p));
+                blades.push(Blade {
+                    mesh,
+                    ends,
+                    previous,
+                    current: previous,
+                });
+            }
         }
         let mut films = Vec::new();
         if !blades.is_empty() {
