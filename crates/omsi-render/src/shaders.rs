@@ -235,6 +235,7 @@ mod tests {
     /// a drop's view kept within a few drop widths (#4258, #4333, #4435).
     /// And the pane's projection kept as two columns, not a mat2x2 member (zeros on D3D12).
     /// And a lamp at the player's vehicle is not blocked by its box (the headlamps' wedge).
+    /// And the skin over a leaning windscreen is outside, not cab.
     /// (with Unix line ends: a Windows checkout may turn the parts' into CRLF, as it did the
     /// single files', and the 0.2.31 release's Windows test failed on that alone)
     #[test]
@@ -243,7 +244,7 @@ mod tests {
             super::SCENE.replace("\r\n", "\n"),
             super::ENHANCED.replace("\r\n", "\n"),
         );
-        assert_eq!((scene.len(), fnv1a(&scene)), (155387, 12197699256358301174));
+        assert_eq!((scene.len(), fnv1a(&scene)), (155741, 1647406219119028520));
         assert_eq!(
             (enhanced.len(), fnv1a(&enhanced)),
             (121397, 397734042486195327)
