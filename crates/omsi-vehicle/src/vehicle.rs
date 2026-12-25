@@ -232,6 +232,8 @@ pub struct Vehicle {
     /// (K-OMSI) How far the body reaches along the vehicle (rearmost, foremost y, m), its
     /// mirrors left out. No file declares it: the game measures it on the model.
     pub body_ends: Option<(f32, f32)>,
+    /// (K-OMSI) How high the body's roof is (m), an aerial on it left out: measured as well.
+    pub body_roof: Option<f32>,
     /// The `[damage_*]` keywords of the realistic damage (openOMSI; OMSI 2 skips them), see
     /// `damage_spec`.
     pub damage: crate::damage_spec::DamageSpec,
