@@ -407,12 +407,16 @@ impl VehicleType {
         (hi.y > lo.y).then_some((lo, hi))
     }
 
-    /// (K-OMSI) The `[boundingbox]` the cab is told by: stretched to the model's own length
-    /// (at most `OWN_BOX_REACH` past either end) and down to its lowest part (not lower than
+    /// (K-OMSI) The `[boundingbox]` the cab is told by: as long as the body itself (at most
+    /// `OWN_BOX_REACH` past either end) and down to its lowest part (not lower than
     /// `OWN_BOX_FLOOR` above the ground, so the road beside the bus stays outside). Many
     /// packs copy one 9.77 m box onto 11 to 13 m coaches: their windscreen and dashboard lay
     /// outside, took the rain of the traffic's windows (dots on the instrument cluster) and
-    /// were lit as the street. The width stays the box's: the mirrors would widen it.
+    /// were lit as the street. The width stays the box's: the mirrors would widen it. Nor do
+    /// they count for the length (`body_ends`): with mirrors on arms ahead of the windscreen
+    /// the box's front stood up to 0.5 m before the body, the shaders found the skin of the
+    /// front corners too deep in it to be skin, and lit it as cab - a band down each corner.
+    /// The same copied box is too long for a 9 m city bus: it comes back to the body too.
     pub fn own_box(&self) -> Option<[f32; 6]> {
         let mut bb = self.def.bounding_box?;
         let (lo, hi) = self
@@ -424,8 +428,9 @@ impl VehicleType {
         if hi.y > lo.y {
             let (y0, y1) = (bb[4] - bb[1] * 0.5, bb[4] + bb[1] * 0.5);
             let (z0, z1) = (bb[5] - bb[2] * 0.5, bb[5] + bb[2] * 0.5);
-            let y0 = y0.min(lo.y.max(y0 - OWN_BOX_REACH));
-            let y1 = y1.max(hi.y.min(y1 + OWN_BOX_REACH));
+            let (rear, front) = self.def.body_ends.unwrap_or((y0, y1));
+            let y0 = if rear < y0 + OWN_BOX_TRIM { rear.max(y0 - OWN_BOX_REACH) } else { y0 };
+            let y1 = if front > y1 - OWN_BOX_TRIM { front.min(y1 + OWN_BOX_REACH) } else { y1 };
             let z0 = z0.min(lo.z.max(OWN_BOX_FLOOR));
             bb[1] = y1 - y0;
             bb[4] = (y0 + y1) * 0.5;
@@ -726,6 +731,7 @@ impl VehicleType {
                 }
             }
         }
+        def.body_ends = super::own_box::body_ends(&model, &meshes, &mesh_boxes);
         if !keep_meshes {
             // a `[smoothskin]` mesh (the bellows of an articulated bus, `[setbone]`-bound to
             // the joint's dummies) keeps its vertices and its bones even for an AI copy: it
@@ -1194,6 +1200,9 @@ fn pole_animations(k: usize, base: Vec3, work_deg: f32) -> Vec<omsi_model::Anima
 
 /// How far `VehicleType::own_box` may reach past either end of the `[boundingbox]`, m.
 const OWN_BOX_REACH: f32 = 3.0;
+/// How far it may come back from either end, m: a "body" that ends further in is only what
+/// is there of one (its meshes in a pack that is not installed), and the box is kept.
+const OWN_BOX_TRIM: f32 = 1.0;
 /// The lowest `VehicleType::own_box` comes down to, m above the ground (the shaders add
 /// 0.25 m round the box).
 const OWN_BOX_FLOOR: f32 = 0.5;

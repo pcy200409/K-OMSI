@@ -229,6 +229,9 @@ pub struct Vehicle {
     pub mass: f32,
     pub moment_of_inertia: [f32; 3],
     pub bounding_box: Option<[f32; 6]>,
+    /// (K-OMSI) How far the body reaches along the vehicle (rearmost, foremost y, m), its
+    /// mirrors left out. No file declares it: the game measures it on the model.
+    pub body_ends: Option<(f32, f32)>,
     /// The `[damage_*]` keywords of the realistic damage (openOMSI; OMSI 2 skips them), see
     /// `damage_spec`.
     pub damage: crate::damage_spec::DamageSpec,
