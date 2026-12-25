@@ -957,6 +957,7 @@ fn standing_at_the_next_trips_first_stop_ends_a_begun_trip() {
     let mut d = last_leg_duty(Some(0.0));
     d.advance(glam::DVec3::new(800.0, 0.0, 0.0), 345.0);
     assert_eq!(d.trip_index, 1);
+    assert!(!d.trip_done(), "nobody sees the first trip done (#5225)");
     assert_eq!(d.take_finished(), Some(Finished { index: 0, how: TripEnd::Arrived, run: 7 }));
 
     let mut d = last_leg_duty(None);
