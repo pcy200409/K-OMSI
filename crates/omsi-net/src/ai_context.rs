@@ -6,11 +6,15 @@
 //! page's header, so they never make the client start a long timetable over (#3957). While
 //! a new version of the trip is still coming in, the client keeps the last complete one.
 use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 pub const MAGIC: u8 = 0xB7;
 const CHUNK: usize = 1000;
 const HEADER: usize = 124;
 const MAX_BYTES: usize = 256 * 1024;
+/// K-OMSI: a trip still coming in is kept this long after its last page. A sender's pages are
+/// 0.15 s apart at first, 1 s (a bus) or 4 s (a car) later on.
+const PARTIAL_KEEP: Duration = Duration::from_secs(10);
 
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Context {
@@ -188,6 +192,8 @@ struct Assembly {
     layout: Option<Context>,
     /// The last complete trip of an older version, shown until this one is whole.
     previous: Option<Context>,
+    /// When its last page came.
+    heard: Instant,
 }
 
 fn newer(seq: u32, old: u32) -> bool {
@@ -195,8 +201,18 @@ fn newer(seq: u32, old: u32) -> bool {
 }
 
 impl Receiver {
+    /// Forget all but `ids` and the trips still coming in. (K-OMSI: `ids` are those a whole
+    /// trip has been heard of, so a trip of two pages or more lost its first ones every frame
+    /// and the bus was never drawn unless all of them came in one.)
     pub fn retain(&mut self, ids: &[u32]) {
-        self.entries.retain(|id, _| ids.contains(id));
+        self.retain_at(ids, Instant::now());
+    }
+
+    fn retain_at(&mut self, ids: &[u32], now: Instant) {
+        self.entries.retain(|id, a| {
+            ids.contains(id)
+                || (a.layout.is_none() && now.saturating_duration_since(a.heard) < PARTIAL_KEEP)
+        });
     }
 
     pub fn receive(&mut self, packet: &[u8], protocol: u8) -> Option<(u32, Context)> {
@@ -268,6 +284,7 @@ impl Receiver {
                     },
                     layout: None,
                     previous,
+                    heard: Instant::now(),
                 },
             );
         }
@@ -275,6 +292,7 @@ impl Receiver {
         if a.bytes.len() != len {
             return None;
         }
+        a.heard = Instant::now();
         if newer(seq, a.seq) {
             a.seq = seq;
             a.dynamic.active = active;
@@ -429,6 +447,31 @@ mod tests {
         rx.retain(&[]);
         assert!(rx.entries.is_empty());
     }
+    /// K-OMSI: the pages come some frames apart, and every frame forgets the cars no whole
+    /// trip has been heard of yet: the pages so far stay, until no more come.
+    #[test]
+    fn a_trip_still_coming_in_outlives_the_frames_between_its_pages() {
+        let c = context();
+        let (_, count) = c.pages().unwrap();
+        assert!(count > 3);
+        let mut rx = Receiver::default();
+        let mut got = None;
+        for p in 0..count {
+            assert!(got.is_none());
+            rx.retain(&[]);
+            got = rx.receive(&c.packet(9, 7, p as u32, p).unwrap(), 9);
+        }
+        assert_eq!(got.unwrap(), (7, c.clone()));
+        // whole and no longer asked for: gone at once
+        rx.retain(&[]);
+        assert!(rx.entries.is_empty());
+        // half a trip whose sender went away: gone after a while
+        assert!(rx.receive(&c.packet(9, 7, 50, 0).unwrap(), 9).is_none());
+        rx.retain_at(&[], Instant::now() + PARTIAL_KEEP / 2);
+        assert_eq!(rx.entries.len(), 1);
+        rx.retain_at(&[], Instant::now() + PARTIAL_KEEP * 2);
+        assert!(rx.entries.is_empty());
+    }
     #[test]
     fn moving_values_never_restart_a_long_trip() {
         // #3957: schedule_active and the stop index change while the pages trickle in.
@@ -483,6 +526,7 @@ mod tests {
                 dynamic: Context::default(),
                 layout: None,
                 previous: None,
+                heard: Instant::now(),
             },
         );
         let mut bigger = context();
