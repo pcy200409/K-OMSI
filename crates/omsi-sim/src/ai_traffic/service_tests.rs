@@ -52,7 +52,7 @@ pub(crate) fn road(f: &Fixture) -> TrafficSim {
 
 /// A timetable bus on lane 0 at `s` going `speed`, its trip's one stop leaving at `depart`
 /// seconds from now (a stop the trip ends at, served whoever wants it).
-fn add_bus(t: &mut TrafficSim, f: &Fixture, id: u64, s: f32, speed: f32, depart: f64) -> u64 {
+pub(super) fn add_bus(t: &mut TrafficSim, f: &Fixture, id: u64, s: f32, speed: f32, depart: f64) -> u64 {
     let stops = vec![Stop { ri: 0, s: STOP_S, bay: 0.0, depart: t.day_time + depart, id: STOP_ID, side: 0.0 }];
     let setup = BusSetup {
         route: vec![0],
