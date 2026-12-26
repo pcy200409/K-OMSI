@@ -21,7 +21,7 @@ on:
         description: Platform to build and release alone
         type: choice
         default: all
-        options: [all, windows, macos, android]
+        options: [all, windows, linux]
 
 concurrency:
   group: release-${{ github.event_name }}-${{ github.ref }}
@@ -268,7 +268,8 @@ jobs:
 
   macos:
     needs: version
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'macos' }}
+    # K-OMSI: Windows and Linux only (the user's decision, 2026-12-26); the release skips the job
+    if: false
     timeout-minutes: 90
     runs-on: macos-latest
     strategy:
@@ -318,8 +319,7 @@ jobs:
 
   linux:
     needs: version
-    # K-OMSI: no Linux builds (the user's decision, 2026-10-25); the release skips the job
-    if: false
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' }}
     strategy:
       fail-fast: false
       matrix:
@@ -393,7 +393,8 @@ jobs:
 
   android:
     needs: version
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'android' }}
+    # K-OMSI: Windows and Linux only (the user's decision, 2026-12-26); the release skips the job
+    if: false
     timeout-minutes: 90
     runs-on: ubuntu-latest
     env:
