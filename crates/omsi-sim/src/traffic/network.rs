@@ -313,6 +313,83 @@ impl Network {
         }
     }
 
+    /// The first serving pass at or after the previous stop, for the autopilot (#1027).
+    pub fn first_stop_on_route(
+        &self,
+        route: &[usize],
+        p: DVec3,
+        reach: f64,
+        from: (usize, f32),
+        side: u8,
+    ) -> Option<(usize, f32, f32)> {
+        self.project_stop(route, p, Some(reach), from, side)
+    }
+
+    fn project_stop(
+        &self,
+        route: &[usize],
+        p: DVec3,
+        reach: Option<f64>,
+        from: (usize, f32),
+        side: u8,
+    ) -> Option<(usize, f32, f32)> {
+        // (index, s, distance, lateral) of the best on the platform side, and of any
+        let mut kerb: Option<(usize, f32, f64, f32)> = None;
+        let mut any: Option<(usize, f32, f64, f32)> = None;
+        let mut first_any: Option<(usize, f32, f64, f32)> = None;
+        for (ri, &li) in route.iter().enumerate().skip(from.0) {
+            let mut first = None;
+            let l = &self.lanes[li];
+            for k in 0..l.points.len().saturating_sub(1) {
+                let a = l.points[k];
+                let b = l.points[k + 1];
+                let ab = b - a;
+                let projection = (p - a).dot(ab) / ab.length_squared().max(1e-9);
+                let t = projection.clamp(0.0, 1.0);
+                let q = a + ab * t;
+                let d = (q - p).truncate().length();
+                if reach.is_some_and(|r| d > r) {
+                    continue;
+                }
+                let dir = ab.truncate().normalize_or_zero();
+                let rel = (p - q).truncate();
+                let lateral = (rel.x * dir.y - rel.y * dir.x) as f32;
+                let cand = (
+                    ri,
+                    l.dist[k] + (l.dist[k + 1] - l.dist[k]) * t as f32,
+                    d,
+                    lateral,
+                );
+                if ri == from.0 && cand.1 < from.1 {
+                    continue;
+                }
+                let left = self.left_hand != (side == 1);
+                let kerb_side = side == 2 || if left { lateral < -0.3 } else { lateral > 0.3 };
+                // A clamped endpoint can be near a stop on the following lane.
+                if (0.0..=1.0).contains(&projection) {
+                    if first_any.is_none_or(|b| b.0 == ri && d < b.2) {
+                        first_any = Some(cand);
+                    }
+                    if kerb_side && first.is_none_or(|b: (usize, f32, f64, f32)| d < b.2) {
+                        first = Some(cand);
+                    }
+                }
+                if kerb_side && kerb.map(|b| d < b.2).unwrap_or(true) {
+                    kerb = Some(cand);
+                }
+                if any.map(|b| d < b.2).unwrap_or(true) {
+                    any = Some(cand);
+                }
+            }
+            if let Some((ri, s, _, lat)) = first {
+                return Some((ri, s, lat));
+            }
+        }
+        kerb.or(first_any)
+            .or(any)
+            .map(|(ri, s, _, lat)| (ri, s, lat))
+    }
+
     /// Geometric conflicts between the lanes of each crossing object (paths that intersect
     /// or end at the same point, with where they meet), and the footpaths crossing its
     /// street lanes. AI cars sort out who goes first from these (`Network::must_yield`).

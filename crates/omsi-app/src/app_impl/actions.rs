@@ -220,6 +220,7 @@ impl App {
             "flashlight" => self.toggle_flashlight(),
             "wave" => self.wave_to_drivers(),
             "replay" => self.start_replay(),
+            "autopilot" => self.toggle_autopilot(),
             "clean_screen" => self.toggle_clean_screen(),
             "get_up" => {
                 if self

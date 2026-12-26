@@ -307,6 +307,8 @@ pub(crate) struct Player {
     pub(crate) trolley_view: Option<Box<omsi_scene::trolley_view::TrolleyView>>,
     /// The sparks of a rail vehicle's pantograph (see `omsi_scene::arc_fx`).
     pub(crate) panto_fx: omsi_scene::arc_fx::ArcFx,
+    /// Pedals and steering the autopilot holds (#1027), and the seconds left.
+    pub(crate) plugin_hold: Option<(HeldControls, f32)>,
     pub(crate) trolley_sound: omsi_audio::trolley::TrolleySound,
     /// The stop announcements the game presses the IBIS on for (see `auto_announce`).
     pub(crate) announce: crate::auto_announce::AutoAnnounce,
@@ -1251,18 +1253,33 @@ impl Player {
         }
         // (the same choice of the analog steering for the controls and the cab's wheel: #4641)
         let analog_steering = a.steering.filter(|s| analog_steers(*s, self.axes.steering));
-        let wheel = if allow_physical_wheel {
+        let mut wheel = if allow_physical_wheel {
             analog_steering.and(a.physical_wheel)
         } else {
             None
         };
-        self.vehicle.set_controls(omsi_sim::Controls {
+        let mut controls = omsi_sim::Controls {
             throttle,
             brake,
             clutch: a.clutch.unwrap_or(self.axes.clutch).max(self.axes.clutch),
             // (a wheel at rest does not hold against the keys)
             steering: analog_steering.unwrap_or(self.axes.steering),
-        });
+        };
+        // (the autopilot holds them, #1027)
+        if let Some((h, left)) = self.plugin_hold.as_mut() {
+            controls.throttle = h.throttle.unwrap_or(controls.throttle);
+            controls.brake = h.brake.unwrap_or(controls.brake);
+            controls.clutch = h.clutch.unwrap_or(controls.clutch);
+            if let Some(steering) = h.steering {
+                controls.steering = steering;
+                wheel = None;
+            }
+            *left -= dt;
+            if *left <= 0.0 {
+                self.plugin_hold = None;
+            }
+        }
+        self.vehicle.set_controls(controls);
         let (lever, mark) = (
             self.vehicle.var("lights_sw_blinker"),
             self.vehicle.host.trigger_mark(),
@@ -1847,6 +1864,17 @@ mod steering_view_tests {
         assert!(centered > 0.0 && centered < 30.0);
         assert_eq!(steering_view_yaw(30.0, 0.0, 0.0, true, 45.0, 0.25), 30.0);
     }
+}
+
+/// Pedals and steering held for the driver (`Player::plugin_hold`).
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub(crate) struct HeldControls {
+    pub(crate) throttle: Option<f32>,
+    pub(crate) brake: Option<f32>,
+    pub(crate) clutch: Option<f32>,
+    pub(crate) steering: Option<f32>,
+    /// How long, game seconds.
+    pub(crate) seconds: f32,
 }
 
 /// Whether the analog steering counts over the keys': a wheel at rest does not hold against

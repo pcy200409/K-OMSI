@@ -7,6 +7,9 @@
 //! `traffic` (its `Traffic` is a `TrafficSim` with its pictures and sounds).
 
 pub mod admission;
+pub mod autopilot;
+#[cfg(test)]
+mod autopilot_tests;
 pub mod berths;
 pub mod blocks;
 pub mod body_link;

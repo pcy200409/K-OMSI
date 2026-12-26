@@ -759,6 +759,13 @@ impl App {
                     self.integrations.plugins_turn_on = true;
                     return true;
                 }
+                // (K-OMSI) the autopilot on and off (#1027)
+                KeyCode::KeyZ
+                    if ctrl && shift_now && !self.chord_bound(code, shift_now, ctrl, alt) =>
+                {
+                    self.toggle_autopilot();
+                    return true;
+                }
                 // (K-OMSI) the replay of the last minutes (#902)
                 KeyCode::KeyR
                     if ctrl && shift_now && !self.chord_bound(code, shift_now, ctrl, alt) =>
