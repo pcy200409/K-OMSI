@@ -29,6 +29,7 @@ pub mod foot_grid;
 pub mod parked;
 pub mod planning;
 pub mod random;
+pub mod resting;
 pub mod scenery;
 pub mod setup;
 pub mod stats;
