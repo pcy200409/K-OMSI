@@ -420,7 +420,7 @@ impl ScheduleSim {
     pub fn next_pending(&mut self) -> Option<usize> {
         while let Some(i) = self.pending.pop_front() {
             let d = &mut self.departures[i];
-            if d.one_off || d.time <= self.last_tod + TOUR_LAYOVER_MAX {
+            if d.time <= self.last_tod + TOUR_LAYOVER_MAX {
                 return Some(i);
             }
             // (left over from last night: since midnight it is this evening's, not due yet)
