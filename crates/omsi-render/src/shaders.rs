@@ -236,6 +236,8 @@ mod tests {
     /// And the pane's projection kept as two columns, not a mat2x2 member (zeros on D3D12).
     /// And a lamp at the player's vehicle is not blocked by its box (the headlamps' wedge).
     /// And a lamp's shadow from four bilinear taps, not nine.
+    /// And the shadow tent read with four filtered comparisons, the ambient occlusion read twice,
+    /// the ground's grain hashed without integer multiplications.
     /// (with Unix line ends: a Windows checkout may turn the parts' into CRLF, as it did the
     /// single files', and the 0.2.31 release's Windows test failed on that alone)
     #[test]
@@ -244,7 +246,7 @@ mod tests {
             super::SCENE.replace("\r\n", "\n"),
             super::ENHANCED.replace("\r\n", "\n"),
         );
-        assert_eq!((scene.len(), fnv1a(&scene)), (156814, 12938985930863558460));
+        assert_eq!((scene.len(), fnv1a(&scene)), (158252, 11580481980833593630));
         assert_eq!(
             (enhanced.len(), fnv1a(&enhanced)),
             (121153, 14801900175292029633)

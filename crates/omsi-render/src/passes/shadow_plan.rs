@@ -7,6 +7,8 @@ use super::*;
 /// The shadow cascades of a frame (see `Renderer::plan_shadow_cache`).
 pub(crate) struct ShadowPlan {
     pub moon_shadows: bool,
+    /// Towards the sun, or the moon.
+    pub sun: Vec3,
     pub shadows: bool,
     pub draw_shadows: bool,
     pub redraw_near: bool,
@@ -98,6 +100,7 @@ impl Renderer {
             return ShadowPlan {
                 precip: None,
                 moon_shadows,
+                sun,
                 shadows: kept,
                 draw_shadows: false,
                 redraw_near: false,
@@ -246,6 +249,7 @@ impl Renderer {
         ShadowPlan {
             precip,
             moon_shadows,
+            sun,
             shadows,
             draw_shadows,
             redraw_near,
@@ -629,6 +633,16 @@ impl Renderer {
                     list,
                     &mut shadow_batches[cascade],
                 );
+            }
+            // (the ground's faces that are never turned away from the sun cast nothing)
+            for batches in &mut shadow_batches[..3] {
+                batches.retain_mut(|b| {
+                    let steep = scene.meshes[b.mesh as usize].steep;
+                    if let Some(n) = steep.and_then(|s| s.casting(sh.sun)) {
+                        b.count = b.count.min(n);
+                    }
+                    b.count > 0
+                });
             }
         }
         if sh.shadows && debug_draws {

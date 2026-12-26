@@ -14,6 +14,8 @@ mod terrain_portal;
 pub use terrain_portal::{Portal, hole_portal, portal_clearing, portal_is_buried, portal_outline};
 mod terrain_flat;
 pub use terrain_flat::merge_flat_ground;
+mod terrain_slopes;
+pub use terrain_slopes::{SteepFaces, steepest_first};
 mod terrain_walls;
 pub use terrain_walls::{terrain_hole_walls, terrain_hole_walls_with_roads};
 mod terrain_constraints;
