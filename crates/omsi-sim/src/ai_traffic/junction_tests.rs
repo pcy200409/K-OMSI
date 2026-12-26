@@ -1379,3 +1379,39 @@ fn a_driver_standing_at_his_line_can_still_stop() {
     // of two close in time, the one standing at its line does not go first for it
     assert!(goes_first((1.0, 8.0, 4.0, 9), (1.4, 0.6, 0.0, 1)));
 }
+
+/// One step on the clocks of a car that does not move.
+fn stand(c: &mut AiCar, secs: f32, in_line: bool, rests_ahead: bool) {
+    c.stopped += secs;
+    c.progress.1 += secs;
+    c.count_stuck(secs, in_line, rests_ahead);
+}
+
+/// K-OMSI: a red light of 110 s does not count towards giving up, neither while it is red nor
+/// the moment it goes green; what the car stood before it does, after it.
+#[test]
+fn a_wait_at_a_red_light_is_not_counted_as_stuck() {
+    let f = Fixture::new();
+    let mut t = with_lights(&f, signalled(false, false), 1);
+    show(&mut t, 0, 0);
+    let id = car(&mut t, &f, 0, 100.0, 7, 8.0);
+    ticks(&mut t, 230.0);
+    let c = get(&t, id);
+    assert!(c.light_hold && c.stopped > GIVE_UP_STOOD, "{}", c.stopped);
+    assert!(c.stuck < 5.0, "stuck for {:.1} s at a red light", c.stuck);
+    show(&mut t, 0, 6);
+    ticks(&mut t, 8.0);
+    assert!(!get(&t, id).gone, "given up at the green light");
+    assert!(over_line(&t, id) > 0.0, "it drove on at green");
+
+    // stuck at the line, red coming and going: the clock stops and goes on
+    let c = t.cars.iter_mut().find(|c| c.id == id).unwrap();
+    (c.stopped, c.progress.1, c.stuck, c.jammed) = (0.0, 0.0, 0.0, 0.0);
+    for _ in 0..3 {
+        c.light_hold = true;
+        stand(c, 110.0, false, false);
+        c.light_hold = false;
+        stand(c, 31.0, false, false);
+    }
+    assert!((c.stuck - 93.0).abs() < 0.1, "{:.1}", c.stuck);
+}

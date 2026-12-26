@@ -506,6 +506,33 @@ impl TrafficSim {
         (len, long)
     }
 
+    /// K-OMSI: whether the queue from car `j` on is held by a bus standing at a stop (on its
+    /// layover, waiting for its next trip): the buses behind it are not in a jam. Not the
+    /// player's bus, which may stand anywhere for any time. (Buses keep `pass_room` behind
+    /// one another there, more than a queue's usual gap.)
+    pub fn rests_ahead(&self, j: usize) -> bool {
+        let mut k = j;
+        for _ in 0..24 {
+            let Some(c) = self.cars.get(k) else {
+                return false;
+            };
+            if c.standing_for(self.day_time) > 4.0 {
+                return true;
+            }
+            let Some((id, gap)) = c.lead_info else {
+                return false;
+            };
+            if c.state.speed > 0.3 || gap > c.pass_room.max(8.0) + 2.0 {
+                return false;
+            }
+            let Some(&n) = self.index_of.get(&id) else {
+                return false;
+            };
+            k = n;
+        }
+        false
+    }
+
     /// Pull out round something that has stopped in front (a bus at its stop, a car that
     /// gave up, the player standing in the lane): a car held for a few seconds behind a
     /// standing obstacle within 25 m moves to a free neighbouring lane - left first, then
