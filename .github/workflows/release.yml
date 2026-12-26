@@ -50,7 +50,7 @@ jobs:
         env:
           PR: ${{ github.event.pull_request.number }}
         # (K-OMSI 0.4.32.x: updates of 0.4.32 for those who stay on it, built from release-0.4.32; now 0.4.32.17)
-        run: echo "version=0.4.32.17.10001${PR:+-pr$PR}" >> "$GITHUB_OUTPUT"
+        run: echo "version=0.4.32.17.10002${PR:+-pr$PR}" >> "$GITHUB_OUTPUT"
       - env:
           VERSION: ${{ steps.v.outputs.version }}
         run: echo "### openOMSI $VERSION" >> "$GITHUB_STEP_SUMMARY"
@@ -454,7 +454,7 @@ jobs:
 
   release:
     # (the platforms not built again are skipped, not failed)
-    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/release-0.4.32' || github.ref == 'refs/heads/test/0432-17.10001') }}
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/release' || github.ref == 'refs/heads/release-0.4.32' || github.ref == 'refs/heads/test/0432-17.10002') }}
     needs: [version, windows, windows-tests, macos, linux, android]
     runs-on: ubuntu-latest
     permissions:
@@ -487,7 +487,7 @@ jobs:
           cd out
           files=$(ls *.zip *.apk *.dmg *.exe 2>/dev/null || true)
           sha256sum $files > SHA256SUMS
-          # K-OMSI 0.4.32.17.10001: a trial build, never GitHub's "Latest" (user decision 2026-12-23)
+          # K-OMSI 0.4.32.17.10002: a trial build, never GitHub's "Latest" (user decision 2026-12-23)
           if gh release view "v$VERSION" >/dev/null 2>&1; then
             # the same version built again: the release stays, with this build's files and notes
             gh release upload "v$VERSION" $files SHA256SUMS --clobber
