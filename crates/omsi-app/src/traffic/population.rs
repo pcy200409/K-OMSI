@@ -296,6 +296,24 @@ impl Traffic {
         true
     }
 
+    /// K-OMSI: the timetable buses held up behind one resting at a stop with no way round it
+    /// go on past it, where nobody sees them do so (`TrafficSim::past_resting`).
+    fn let_past_resting(&mut self, world: &World) {
+        for i in 0..self.sim.cars.len() {
+            let Some(p) = self.sim.past_resting(i) else {
+                continue;
+            };
+            let c = &self.sim.cars[i];
+            let r = f64::from(c.state.front + c.state.rear).max(4.0) + 2.0;
+            if world.has_ground(p.to.x, p.to.y)
+                && self.out_of_sight(world, c, r)
+                && self.hidden(world, p.to, r)
+            {
+                self.sim.go_past_resting(i, &p);
+            }
+        }
+    }
+
     /// The vehicle at `p` on `lane` stands over a tile the map does not have, while the
     /// lane's own tile is loaded: its ground is missing for good, not unloaded.
     fn over_missing_tile(&self, world: &World, lane: usize, p: DVec3) -> bool {
@@ -346,6 +364,7 @@ impl Traffic {
         }
         let far = self.sim.spawn_radius * DESPAWN_FACTOR;
         self.advance_dormant();
+        self.let_past_resting(world);
         // the cars somebody stands behind
         let queued: std::collections::HashSet<u64> = self
             .sim
