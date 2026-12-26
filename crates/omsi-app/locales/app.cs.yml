@@ -3528,3 +3528,7 @@
 "The screen wheel and tilt steering turn the bus less the faster it goes": "Volant na obrazovce a náklon telefonu otáčejí autobusem tím méně, čím rychleji jede"
 "Drag the OMSI 2 folder into {path}.": "Přetáhněte složku OMSI 2 do {path}."
 "A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead.": "Správce souborů v telefonu nemůže zapisovat do {path}: zkopírujte ji z počítače přes kabel USB."
+"Replay": "Záznam jízdy"
+"Replay: {time} ago (Space: hold, arrows: 5 s, Esc: end)": "Záznam jízdy: před {time} (mezerník: pauza, šipky: 5 s, Esc: konec)"
+"Nothing recorded yet": "Zatím není nic nahráno"
+"The replay needs a bus with you at the wheel": "Záznam potřebuje autobus, který řídíte"

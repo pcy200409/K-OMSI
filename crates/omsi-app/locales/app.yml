@@ -9563,3 +9563,11 @@ _version: 2
   en: "Drag the OMSI 2 folder into {path}."
 "A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead.":
   en: "A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead."
+"Replay":
+  en: "Replay"
+"Replay: {time} ago (Space: hold, arrows: 5 s, Esc: end)":
+  en: "Replay: {time} ago (Space: hold, arrows: 5 s, Esc: end)"
+"Nothing recorded yet":
+  en: "Nothing recorded yet"
+"The replay needs a bus with you at the wheel":
+  en: "The replay needs a bus with you at the wheel"

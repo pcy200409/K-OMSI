@@ -34,6 +34,7 @@ mod contact;
 mod coupling;
 mod drive;
 mod instance;
+mod looks;
 mod own_box;
 mod panto;
 mod pose;
@@ -54,6 +55,7 @@ pub(crate) mod weather;
 pub use car_run::CarRun;
 pub use contact::*;
 pub use coupling::*;
+pub use looks::Looks;
 #[cfg(test)]
 use drive::*;
 pub use panto::{Catenary, PantoGear};

@@ -86,6 +86,9 @@ impl App {
             }
         }
         let event_key = PhysicalKey::Code(code);
+        if self.replay_key(code, pressed, repeat) {
+            return;
+        }
         if self.start_menu_key(event_loop, event_key, pressed) {
             return;
         }
@@ -754,6 +757,13 @@ impl App {
                         && !self.chord_bound(code, shift_now, ctrl, alt) =>
                 {
                     self.integrations.plugins_turn_on = true;
+                    return true;
+                }
+                // (K-OMSI) the replay of the last minutes (#902)
+                KeyCode::KeyR
+                    if ctrl && shift_now && !self.chord_bound(code, shift_now, ctrl, alt) =>
+                {
+                    self.start_replay();
                     return true;
                 }
                 // the object editor (`crate::editor`)

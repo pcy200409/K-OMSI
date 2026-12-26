@@ -3221,3 +3221,7 @@
 "The screen wheel and tilt steering turn the bus less the faster it goes": "Xe buýt càng chạy nhanh, vô lăng màn hình và nghiêng máy càng đánh lái ít hơn"
 "Drag the OMSI 2 folder into {path}.": "Kéo thư mục OMSI 2 vào {path}."
 "A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead.": "Trình quản lý tệp trên điện thoại không ghi được vào {path}: hãy sao chép từ máy tính qua cáp USB."
+"Replay": "Phát lại"
+"Replay: {time} ago (Space: hold, arrows: 5 s, Esc: end)": "Phát lại: {time} trước (Phím cách: tạm dừng, mũi tên: 5 giây, Esc: kết thúc)"
+"Nothing recorded yet": "Chưa ghi lại gì"
+"The replay needs a bus with you at the wheel": "Phát lại cần một xe buýt do bạn lái"

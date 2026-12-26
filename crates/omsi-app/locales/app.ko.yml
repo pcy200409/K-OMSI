@@ -4301,3 +4301,7 @@
 "The screen wheel and tilt steering turn the bus less the faster it goes": "버스가 빠를수록 화면 핸들과 기울기 조향이 버스를 덜 돌립니다"
 "Drag the OMSI 2 folder into {path}.": "OMSI 2 폴더를 {path}(으)로 끌어다 놓으세요."
 "A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead.": "휴대폰의 파일 관리자는 {path}에 쓸 수 없습니다. 대신 컴퓨터에서 USB 케이블로 복사하세요."
+"Replay": "다시 보기"
+"Replay: {time} ago (Space: hold, arrows: 5 s, Esc: end)": "다시 보기: {time} 전 (스페이스: 일시 정지, 화살표: 5초, Esc: 종료)"
+"Nothing recorded yet": "아직 기록된 것이 없습니다"
+"The replay needs a bus with you at the wheel": "다시 보기에는 직접 운전 중인 버스가 필요합니다"

@@ -3568,3 +3568,7 @@
 "The screen wheel and tilt steering turn the bus less the faster it goes": "速く走るほど、画面のハンドルと傾き操作でバスが曲がる量が少なくなります"
 "Drag the OMSI 2 folder into {path}.": "OMSI 2 フォルダーを {path} にドラッグしてください。"
 "A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead.": "スマートフォンのファイルマネージャーでは {path} に書き込めません。代わりにパソコンから USB ケーブルでコピーしてください。"
+"Replay": "リプレイ"
+"Replay: {time} ago (Space: hold, arrows: 5 s, Esc: end)": "リプレイ：{time}前（スペース：一時停止、矢印：5秒、Esc：終了）"
+"Nothing recorded yet": "まだ何も記録されていません"
+"The replay needs a bus with you at the wheel": "リプレイには自分が運転しているバスが必要です"

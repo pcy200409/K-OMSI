@@ -22,6 +22,7 @@ pub mod particles;
 pub mod people;
 pub mod physics;
 pub mod rail;
+pub mod replay;
 pub mod rigid;
 pub mod road_ice;
 pub mod potholes;

@@ -339,6 +339,8 @@ pub(crate) struct ViewState {
     pub(crate) view_yaw: f32,
     pub(crate) view_fov: Option<f32>,
     pub(crate) orbit: f32,
+    /// The recording of the drive, and the replay while it is shown (#902).
+    pub(crate) replay: crate::app_impl::replay::Replay,
 }
 
 /// What the player's hands and head do: the keys and buttons held, the cursor, mouse and

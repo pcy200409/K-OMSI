@@ -3221,3 +3221,7 @@
 "The screen wheel and tilt steering turn the bus less the faster it goes": "Stereng skrin dan stereng condong membelokkan bas kurang semakin laju ia bergerak"
 "Drag the OMSI 2 folder into {path}.": "Seret folder OMSI 2 ke {path}."
 "A file manager on the phone cannot write into {path}: copy it from a computer over the USB cable instead.": "Pengurus fail pada telefon tidak boleh menulis ke {path}: salin daripada komputer melalui kabel USB."
+"Replay": "Main semula"
+"Replay: {time} ago (Space: hold, arrows: 5 s, Esc: end)": "Main semula: {time} yang lalu (Ruang: jeda, anak panah: 5 s, Esc: tamat)"
+"Nothing recorded yet": "Belum ada rakaman"
+"The replay needs a bus with you at the wheel": "Main semula memerlukan bas yang anda pandu"
