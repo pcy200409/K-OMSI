@@ -257,9 +257,11 @@ fn a_coupled_part_holds_through_its_joint() {
             rolling: 0.0,
             load: 78_000.0,
             joint_load: 0.0,
+            lever: 0.0,
             spin: 0.0,
             slipping: false,
             inertia_inv: DEFAULT_INERTIA_INV,
+            side: Vec3::ZERO,
         }];
         let g = plane(0.06, 0.0);
         rb.place(DVec3::new(0.0, 50.0, 4.0), 0.0);
@@ -301,9 +303,11 @@ fn a_bus_held_by_its_rear_sections_brakes_stands_still() {
         rolling: 500.0,
         load: 78_000.0,
         joint_load: 0.0,
+        lever: 0.0,
         spin: 0.0,
         slipping: false,
         inertia_inv: DEFAULT_INERTIA_INV,
+        side: Vec3::ZERO,
     }];
     let g = plane(0.06, 0.0);
     rb.place(DVec3::new(0.0, 50.0, 4.0), 0.0);
@@ -462,8 +466,10 @@ fn a_standing_body_is_held_within_its_tyres_grip_along_and_across_together() {
             grip: load,
             mu,
             v_long: 0.0,
+            slide_across: None,
             lateral: true,
             wheel: Some(i),
+            lift: 0.0,
         })
         .collect();
     let standing: Vec<usize> = (0..contacts.len()).collect();
@@ -478,7 +484,7 @@ fn a_standing_body_is_held_within_its_tyres_grip_along_and_across_together() {
     ] {
         let push = rot.mul_vec3(Vec3::new(across, along, 0.0)) * grip;
         assert_eq!(
-            rb.stands(&contacts, &standing, push, rot),
+            rb.stands(&contacts, &standing, push, rot, rb.mass * 240.0),
             held,
             "pushed {along} of the grip along, {across} across"
         );

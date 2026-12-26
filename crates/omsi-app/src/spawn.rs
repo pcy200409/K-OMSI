@@ -516,6 +516,9 @@ pub(crate) fn spawn_player_prepared(
     // (the road model of new bodies: the setting, or `OMSI_REALISTIC_ROAD=1`)
     omsi_sim::rigid::set_realistic_default(loaded.realistic_road_physics);
     omsi_sim::vehicle::set_realistic_damage(loaded.realistic_damage);
+    // (K-OMSI 0.4.32: lamps that fail and a steering that pulls have no switch of their own here)
+    omsi_sim::vehicle::set_lamp_damage(false);
+    omsi_sim::vehicle::set_steering_damage(false);
     // (the cab's steering wheel turned as far as the player's own, if asked: this bus only)
     vehicle.set_cab_wheel_rotation(loaded.cab_wheel_rotation);
     let objects = loaded.collision_objects;

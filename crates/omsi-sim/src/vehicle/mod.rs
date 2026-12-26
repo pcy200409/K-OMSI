@@ -16,13 +16,14 @@ use std::sync::Arc;
 
 mod damage;
 mod engine_vars;
+mod hits;
 mod pax_vars;
 use engine_vars::Ev;
 pub use pax_vars::PaxVars;
 mod reload;
 pub use damage::{
     BodyMark, BrokenGlass, DamageState, DynamicImpact, VehicleDent, VehicleScratch,
-    realistic_damage, set_realistic_damage,
+    realistic_damage, set_engine_damage, set_lamp_damage, set_realistic_damage, set_steering_damage,
 };
 mod cab_wheel;
 pub use cab_wheel::{CAB_WHEEL_MIN_FACTOR, cab_wheel_scale, is_cab_wheel_anim};
@@ -34,14 +35,20 @@ mod contact;
 mod coupling;
 mod drive;
 mod instance;
+mod load;
 mod looks;
 mod own_box;
 mod panto;
+mod part_hits;
+mod part_place;
+mod peers;
+pub use peers::{Blow, Peers, crash_energy, crash_toll, peer_box};
 mod pose;
 mod program_ids;
 mod props;
 mod radio;
 mod rail;
+mod rear_body;
 mod sway;
 mod track_feel;
 mod trailer;
@@ -170,11 +177,12 @@ pub struct VehicleInstance {
     pub dynamic_boxes: Vec<crate::collision::Obb>,
     /// Contacts with moving vehicles, handed back to traffic after the player's physics step.
     pub dynamic_impacts: Vec<DynamicImpact>,
+    pub peers: Peers,
     /// New dents, scratches and fallen panes waiting for the view (see `damage`).
-    marks: Vec<BodyMark>,
+    marks: std::collections::VecDeque<BodyMark>,
     /// The realistic damage the vehicle carries (see `damage`).
     pub damage: DamageState,
-    broken_glass: Vec<BrokenGlass>,
+    broken_glass: std::collections::VecDeque<BrokenGlass>,
     glass_broken: Vec<bool>,
     /// A collision happened this frame: the `{trigger:collision}` block runs after physics.
     collided: bool,
@@ -183,6 +191,9 @@ pub struct VehicleInstance {
     /// Faces the wheels cannot climb stop the vehicle (see `RigidBody::wheel_walls`); the
     /// player's bus follows the setting for collisions with objects.
     pub wheel_walls: bool,
+    /// The player's articulated bus runs its rear section as a body of its own (see
+    /// `rigid::joint`); off, the rear section follows the front (`trailer`'s swing).
+    pub rear_section_body: bool,
     /// What the radio plays, cut to what a text display shows (see `show_radio_text`):
     /// `None` leaves the scripts' own texts alone, an empty text is a radio that is off.
     pub radio_text: Option<String>,

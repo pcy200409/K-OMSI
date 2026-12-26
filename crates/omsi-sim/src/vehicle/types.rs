@@ -396,6 +396,15 @@ impl VehicleType {
             .or_else(|| self.def.bounding_box.map(|b| b[5] + b[2] * 0.5))
     }
 
+    /// Its `[boundingbox]`, else the model's box, as Omsi.exe takes it (most `.ovh` have none).
+    pub fn body_box(&self) -> Option<[f32; 6]> {
+        self.def.bounding_box.or_else(|| {
+            let (lo, hi) = self.model_box()?;
+            let (s, m) = (hi - lo, (hi + lo) * 0.5);
+            Some([s.x, s.y, s.z, m.x, m.y, m.z])
+        })
+    }
+
     /// The box the whole model takes (least, greatest corner; y forward), None without
     /// vertices.
     pub fn model_box(&self) -> Option<(Vec3, Vec3)> {

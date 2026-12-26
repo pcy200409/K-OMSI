@@ -1,0 +1,41 @@
+# K-OMSI: a quick look at a trial branch: does everything compile, and do the simulation's tests pass
+name: K-OMSI check
+on:
+  push:
+    branches: ['test/0432-13918']
+permissions:
+  contents: read
+concurrency:
+  group: komsi-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [check, sim]
+    env:
+      RUSTFLAGS: "-C linker=clang -C link-arg=-fuse-ld=lld"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.what }}
+          cache-on-failure: true
+      - name: System libraries
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update && sudo apt-get install -y build-essential pkg-config libasound2-dev \
+              libudev-dev libgtk-3-dev libxkbcommon-dev libwayland-dev libssl-dev libwebkit2gtk-4.1-dev clang lld && break
+            sleep 20
+          done
+      - name: Everything compiles, tests too
+        if: matrix.what == 'check'
+        run: cargo check --locked --workspace --tests --keep-going
+      - name: The simulation's tests
+        if: matrix.what == 'sim'
+        run: cargo test --locked --no-fail-fast -p omsi-sim -p omsi-lan -p omsi-net -p omsi-geometry -p omsi-career -p omsi-script --lib

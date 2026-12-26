@@ -406,10 +406,8 @@ impl Traffic {
                 }
                 let lamps = snap.lamps(looks, j);
                 crate::scene::sync_interior_lamps(renderer, scene, &part.ty, position, rot, |li| lamps.get(li).copied().unwrap_or(false), render);
-                if j == 0 {
-                    let local = |m: usize| meshes.get(m).map_or(glam::Mat4::IDENTITY, |f| turn * f.local);
-                    crate::view_sync::vehicle_damage::place_cracks(renderer, scene, render, position, local);
-                }
+                let local = |m: usize| meshes.get(m).map_or(glam::Mat4::IDENTITY, |f| turn * f.local);
+                crate::view_sync::vehicle_damage::place_cracks(renderer, scene, render, position, local);
             }
             if let Some(d) = view.drivers.get(&frame.id) {
                 d.follow(renderer, scene, v.position, v.body_rotation());
@@ -724,31 +722,7 @@ fn show_looks(renderer: &Renderer, scene: &mut Scene, snap: &FrameSnapshot, part
     }
     renderer.rebind_textures(scene, &rebound);
     crate::scene::sync_materials(renderer, scene, &vars, render);
-    let meshes = snap.meshes(body);
-    let local = |m: usize| meshes.get(m).map_or(glam::Mat4::IDENTITY, |f| f.local);
-    crate::view_sync::vehicle_damage::place_cracks(renderer, scene, render, body.position, local);
-    for (glass, local) in &looks.cracks {
-        crate::view_sync::vehicle_damage::add_crack(
-            renderer,
-            scene,
-            render,
-            &looks.ty,
-            body.position,
-            glass,
-            *local,
-        );
-    }
-    for mark in &looks.marks {
-        crate::view_sync::vehicle_damage::add_mark(
-            renderer,
-            scene,
-            render,
-            &looks.ty,
-            body.position,
-            mark,
-            local,
-        );
-    }
+    crate::view_sync::vehicle_damage::sync_part_damage(renderer, scene, snap, looks, 0, body, render);
     // a coupled part runs no scripts of its own: its plates, its displays and its
     // switched materials follow the leading vehicle's, as the player's own rear
     // sections do (without this an AI bus's rear section kept the blank textures and
@@ -758,6 +732,7 @@ fn show_looks(renderer: &Renderer, scene: &mut Scene, snap: &FrameSnapshot, part
         crate::scene::sync_interior_lamps(renderer, scene, &part.ty, part.position, part.rotation, |li| lamps.get(li).copied().unwrap_or(false), render);
         crate::scene::sync_materials(renderer, scene, &vars, render);
         text(renderer, scene, render, k as u32 + 1);
+        crate::view_sync::vehicle_damage::sync_part_damage(renderer, scene, snap, looks, k + 1, part, render);
     }
     // an articulated AI bus (timetable or random traffic) bends its bellows like the
     // player's while it is near enough for the fold to show (`SKIN_DISTANCE`; farther out its

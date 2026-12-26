@@ -805,6 +805,16 @@ pub(super) fn ai_wheel_rpm(speed: f32, diameter: f32) -> f32 {
     }
 }
 
-pub(super) fn scripts_acceleration(accel_body: Vec3, orientation: Quat) -> Vec3 {
-    accel_body - orientation.inverse().mul_vec3(Vec3::new(0.0, 0.0, 9.81))
+/// The body-frame acceleration the scripts see as `A_Trans_*`: the change of the body's
+/// velocity over the frame, `velocity_change` (world) over `dt`, turned into the body frame with
+/// its rotation at the frame's end, as Omsi.exe has it (the vehicle's update from 0x7d5124:
+/// (velocity − last velocity) × 1000 / frame ms, turned with the vehicle's rotation,
+/// 0x7d5260–0x7d52b7; the velocity is the physics body's, copied at 0x7afe00–0x7afe1e). So 0
+/// standing, on the level or on a grade, and 0 cruising.
+pub(super) fn frame_acceleration(velocity_change: Vec3, dt: f32, orientation: Quat) -> Vec3 {
+    if dt > 0.0 {
+        orientation.inverse().mul_vec3(velocity_change / dt)
+    } else {
+        Vec3::ZERO
+    }
 }
