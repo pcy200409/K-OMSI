@@ -4682,3 +4682,6 @@
 "The autopilot needs a timetable trip": "Аутопилоту је потребна вожња по реду вожње"
 "The autopilot cannot find the way of this trip": "Аутопилот не може да нађе пут ове вожње"
 "The autopilot has reached the last stop": "Аутопилот је стигао до последњег стајалишта"
+"Collisions with other players": "Судари са другим играчима"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Игра за више играча: ваш аутобус и аутобуси играча који су ово такође укључили могу да се сударе, уз уобичајена оштећења. Нико не може да вас удари првих 10 секунди након појављивања."
+"Collisions with other players are on": "Судари са другим играчима су укључени"

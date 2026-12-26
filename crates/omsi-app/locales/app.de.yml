@@ -4704,3 +4704,6 @@
 "The autopilot needs a timetable trip": "Der Autopilot braucht eine Fahrt nach Fahrplan"
 "The autopilot cannot find the way of this trip": "Der Autopilot findet den Weg dieser Fahrt nicht"
 "The autopilot has reached the last stop": "Der Autopilot hat die letzte Haltestelle erreicht"
+"Collisions with other players": "Kollisionen mit anderen Spielern"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Mehrspieler: Dein Bus und die Busse der Spieler, die das ebenfalls eingeschaltet haben, können zusammenstoßen, mit den üblichen Schäden. In den ersten 10 Sekunden nach deinem Erscheinen kann dich niemand rammen."
+"Collisions with other players are on": "Kollisionen mit anderen Spielern sind an"

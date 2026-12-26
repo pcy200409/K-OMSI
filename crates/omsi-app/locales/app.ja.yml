@@ -3578,3 +3578,6 @@
 "The autopilot needs a timetable trip": "オートパイロットには時刻表の運行が必要です"
 "The autopilot cannot find the way of this trip": "オートパイロットはこの運行の経路を見つけられません"
 "The autopilot has reached the last stop": "オートパイロットは最後の停留所に着きました"
+"Collisions with other players": "他のプレイヤーとの衝突"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "マルチプレイ：自分のバスと、同じくこれをオンにしたプレイヤーのバスが衝突し、通常どおり損傷します。出現してから最初の10秒間は、誰もあなたに衝突できません。"
+"Collisions with other players are on": "他のプレイヤーとの衝突がオンになりました"

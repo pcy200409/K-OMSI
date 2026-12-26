@@ -3231,3 +3231,6 @@
 "The autopilot needs a timetable trip": "ระบบขับอัตโนมัติต้องมีเที่ยวรถตามตารางเวลา"
 "The autopilot cannot find the way of this trip": "ระบบขับอัตโนมัติหาเส้นทางของเที่ยวนี้ไม่พบ"
 "The autopilot has reached the last stop": "ระบบขับอัตโนมัติถึงป้ายสุดท้ายแล้ว"
+"Collisions with other players": "การชนกับผู้เล่นคนอื่น"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "ผู้เล่นหลายคน: รถบัสของคุณและของผู้เล่นที่เปิดตัวเลือกนี้เช่นกันสามารถชนกันได้ โดยเกิดความเสียหายตามปกติ ไม่มีใครชนคุณได้ในช่วง 10 วินาทีแรกหลังจากคุณปรากฏตัว"
+"Collisions with other players are on": "เปิดการชนกับผู้เล่นคนอื่นแล้ว"

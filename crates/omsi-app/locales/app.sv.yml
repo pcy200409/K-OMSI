@@ -4129,3 +4129,6 @@
 "The autopilot needs a timetable trip": "Autopiloten behöver en tur ur tidtabellen"
 "The autopilot cannot find the way of this trip": "Autopiloten hittar inte vägen för den här turen"
 "The autopilot has reached the last stop": "Autopiloten har nått den sista hållplatsen"
+"Collisions with other players": "Kollisioner med andra spelare"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Flerspelarläge: din buss och bussarna hos spelare som också har slagit på detta kan krocka med varandra, med de vanliga skadorna. Ingen kan köra på dig under de första 10 sekunderna efter att du dyker upp."
+"Collisions with other players are on": "Kollisioner med andra spelare är på"

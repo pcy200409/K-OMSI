@@ -3538,3 +3538,6 @@
 "The autopilot needs a timetable trip": "Autopilot potřebuje spoj z jízdního řádu"
 "The autopilot cannot find the way of this trip": "Autopilot nemůže najít trasu tohoto spoje"
 "The autopilot has reached the last stop": "Autopilot dojel na poslední zastávku"
+"Collisions with other players": "Kolize s ostatními hráči"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Hra více hráčů: váš autobus a autobusy hráčů, kteří to mají také zapnuté, do sebe mohou narazit, s obvyklým poškozením. Prvních 10 sekund po objevení do vás nikdo nemůže narazit."
+"Collisions with other players are on": "Kolize s ostatními hráči jsou zapnuté"

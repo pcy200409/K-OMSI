@@ -3523,3 +3523,6 @@
 "The autopilot needs a timetable trip": "ऑटोपायलट को समय-सारणी की यात्रा चाहिए"
 "The autopilot cannot find the way of this trip": "ऑटोपायलट को इस यात्रा का रास्ता नहीं मिल रहा"
 "The autopilot has reached the last stop": "ऑटोपायलट आख़िरी स्टॉप पर पहुँच गया"
+"Collisions with other players": "अन्य खिलाड़ियों से टक्कर"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "मल्टीप्लेयर: आपकी बस और उन खिलाड़ियों की बसें जिन्होंने इसे भी चालू किया है, आपस में टकरा सकती हैं, सामान्य क्षति के साथ। आपके आने के बाद पहले 10 सेकंड तक कोई आपको टक्कर नहीं मार सकता।"
+"Collisions with other players are on": "अन्य खिलाड़ियों से टक्कर चालू है"

@@ -3915,3 +3915,6 @@
 "The autopilot needs a timetable trip": "自动驾驶需要时刻表中的班次"
 "The autopilot cannot find the way of this trip": "自动驾驶找不到此班次的路线"
 "The autopilot has reached the last stop": "自动驾驶已到达终点站"
+"Collisions with other players": "与其他玩家的碰撞"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "多人游戏：你的巴士可以与同样开启此选项的玩家的巴士相撞，并产生通常的损坏。你出现后的前 10 秒内，任何人都无法撞到你。"
+"Collisions with other players are on": "与其他玩家的碰撞已开启"

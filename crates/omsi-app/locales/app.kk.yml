@@ -3521,3 +3521,6 @@
 "The autopilot needs a timetable trip": "Автопилотқа кесте бойынша рейс керек"
 "The autopilot cannot find the way of this trip": "Автопилот бұл рейстің жолын таба алмады"
 "The autopilot has reached the last stop": "Автопилот соңғы аялдамаға жетті"
+"Collisions with other players": "Басқа ойыншылармен соқтығысу"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Көп ойыншы: сіздің автобусыңыз бен мұны да қосқан ойыншылардың автобустары әдеттегі зақыммен соқтығыса алады. Пайда болғаннан кейінгі алғашқы 10 секундта сізді ешкім соға алмайды."
+"Collisions with other players are on": "Басқа ойыншылармен соқтығысу қосулы"

@@ -3701,6 +3701,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
         ("collision_pedestrians", json!(true)),
         ("realistic_road_physics", json!(false)),
         ("realistic_damage", json!(true)),
+        ("player_collisions", json!(false)),
         ("head_movement", json!(true)),
         ("driverview_smooth", json!(true)),
         ("hands_in_cab", json!(false)),
@@ -4042,6 +4043,7 @@ pub fn settings_from_text_on(text: Option<&str>, phone: bool) -> Value {
             | "chat"
             | "tooltips"
             | "name_tags"
+            | "player_collisions"
             | "show_fps"
             | "clouds"
             | "doppler"
@@ -5360,6 +5362,7 @@ pub fn settings_to_text(v: &Value, old: Option<&str>) -> String {
         f("perf_size", 1.0).clamp(0.6, 2.0)
     ));
     text.push_str(&format!("windy_trees={}\n", b("windy_trees", true)));
+    text.push_str(&format!("player_collisions={}\n", b("player_collisions", false)));
     text.push_str(&format!("stars_twinkle={}\n", b("stars_twinkle", true)));
     text.push_str(&format!("rain_lights={}\n", b("rain_lights", true)));
     text.push_str(&format!("detailed_trees={}\n", b("detailed_trees", true)));

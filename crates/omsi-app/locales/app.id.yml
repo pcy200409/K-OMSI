@@ -3231,3 +3231,6 @@
 "The autopilot needs a timetable trip": "Autopilot memerlukan perjalanan dari jadwal"
 "The autopilot cannot find the way of this trip": "Autopilot tidak menemukan rute perjalanan ini"
 "The autopilot has reached the last stop": "Autopilot sudah sampai di halte terakhir"
+"Collisions with other players": "Tabrakan dengan pemain lain"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Multipemain: bus Anda dan bus pemain yang juga mengaktifkan ini dapat saling bertabrakan, dengan kerusakan seperti biasa. Tidak ada yang bisa menabrak Anda dalam 10 detik pertama setelah Anda muncul."
+"Collisions with other players are on": "Tabrakan dengan pemain lain aktif"

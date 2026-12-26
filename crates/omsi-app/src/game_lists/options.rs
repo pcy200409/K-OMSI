@@ -836,6 +836,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "notes_tickets" => s.notes_tickets,
         "chat" => s.chat,
         "name_tags" => s.name_tags,
+        "player_collisions" => s.player_collisions,
         "voice_enabled" => s.voice_enabled,
         "voice_all_off" => s.voice_all_off,
         "voice_talker_list" => s.voice_talker_list,
@@ -1495,6 +1496,10 @@ fn toggle_set_graphics_and_controls(
         "name_tags" => {
             app.settings.name_tags = on;
             Some(("name_tags", bit))
+        }
+        "player_collisions" => {
+            app.settings.player_collisions = on;
+            Some(("player_collisions", bit))
         }
         "voice_enabled" => {
             app.settings.voice_enabled = on;

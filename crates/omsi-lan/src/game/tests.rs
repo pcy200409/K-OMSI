@@ -113,6 +113,73 @@ fn the_maps_show_a_player_where_they_are() {
     assert!(nav_player(&pose, "Anna", bus, 2, third).is_none());
 }
 
+/// A real, asset-free RemoteVehicle for testing the already-drawn player path.
+pub(super) fn walker_remote(game: &mut LanGame, pose: &Pose) -> RemoteVehicle {
+    let ty = Arc::new(omsi_sim::VehicleType {
+        def: omsi_vehicle::Vehicle {
+            axles: [-3.0, 3.0]
+                .map(|long| omsi_vehicle::Axle {
+                    long,
+                    ..Default::default()
+                })
+                .to_vec(),
+            ..Default::default()
+        },
+        model: Default::default(),
+        model_dir: Default::default(),
+        program: Arc::new(omsi_script::compile(&Default::default())),
+        meshes: Vec::new(),
+        lod_meshes: Vec::new(),
+        paint_schemes: Vec::new(),
+        texchanges: Vec::new(),
+        wheel_meshes: Vec::new(),
+        suspension_axles: Vec::new(),
+        missing_packs: Vec::new(),
+        mesh_bounds: Vec::new(),
+        mesh_boxes: Vec::new(),
+    });
+    let vehicle =
+        omsi_sim::VehicleInstance::new(ty, omsi_sim::host::VehicleHost::new(Default::default()));
+    let table = sync_table(game, &vehicle);
+    let animations = animation_sync::Animations::new(table.animations.clone());
+    RemoteVehicle {
+        vehicle,
+        name: pose.name.clone(),
+        table,
+        target: (DVec3::ZERO, 0.0),
+        rear: Vec::new(),
+        pose_seen: (DVec3::ZERO, Instant::now()),
+        doors: Vec::new(),
+        suspension: Vec::new(),
+        values: Vec::new(),
+        odometer: 0.0,
+        horn: false,
+        hof: None,
+        shown: Default::default(),
+        stand_in: false,
+        fallback: false,
+        read_failed: None,
+        made_gen: 0,
+        made_ready: true,
+        made_reading: None,
+        last: pose.clone(),
+        made_as: (pose.bus.clone(), pose.paint.clone(), pose.content.clone()),
+        track: Default::default(),
+        vars: None,
+        local_schema: None,
+        remote_schema: None,
+        synced: Default::default(),
+        synced_strings: Default::default(),
+        cars: Default::default(),
+        car_synced: Default::default(),
+        car_synced_strings: Default::default(),
+        animations,
+        draw_time: None,
+        texture_subscription: None,
+        script_wait: (0, 0.0),
+    }
+}
+
 /// What is seen comes before what is heard in the capped values list: the AA-FR Agora
 /// L's sound variables filled it in name order before its roller blind's scroll.
 #[test]

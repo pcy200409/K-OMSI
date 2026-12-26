@@ -3231,3 +3231,6 @@
 "The autopilot needs a timetable trip": "Lái tự động cần một chuyến theo lịch trình"
 "The autopilot cannot find the way of this trip": "Lái tự động không tìm thấy đường của chuyến này"
 "The autopilot has reached the last stop": "Lái tự động đã đến trạm cuối"
+"Collisions with other players": "Va chạm với người chơi khác"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Nhiều người chơi: xe buýt của bạn và của những người chơi cũng bật tùy chọn này có thể va chạm với nhau, với hư hại như thường lệ. Không ai có thể đâm vào bạn trong 10 giây đầu sau khi bạn xuất hiện."
+"Collisions with other players are on": "Va chạm với người chơi khác đang bật"

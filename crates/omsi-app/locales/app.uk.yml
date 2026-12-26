@@ -3629,3 +3629,6 @@
 "The autopilot needs a timetable trip": "Автопілоту потрібен рейс за розкладом"
 "The autopilot cannot find the way of this trip": "Автопілот не може знайти шлях цього рейсу"
 "The autopilot has reached the last stop": "Автопілот доїхав до останньої зупинки"
+"Collisions with other players": "Зіткнення з іншими гравцями"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Мережева гра: ваш автобус і автобуси гравців, які теж це увімкнули, можуть зіштовхуватися, зі звичайними пошкодженнями. Перші 10 секунд після появи ніхто не може у вас врізатися."
+"Collisions with other players are on": "Зіткнення з іншими гравцями увімкнено"

@@ -3524,3 +3524,6 @@
 "The autopilot needs a timetable trip": "A robotpilótának menetrendi járat kell"
 "The autopilot cannot find the way of this trip": "A robotpilóta nem találja ennek a járatnak az útvonalát"
 "The autopilot has reached the last stop": "A robotpilóta elérte az utolsó megállót"
+"Collisions with other players": "Ütközés más játékosokkal"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Többjátékos mód: a buszod és azoknak a játékosoknak a buszai, akik ezt szintén bekapcsolták, összeütközhetnek, a szokásos sérülésekkel. A megjelenésed utáni első 10 másodpercben senki sem ütközhet beléd."
+"Collisions with other players are on": "Az ütközés más játékosokkal be van kapcsolva"

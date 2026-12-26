@@ -4682,3 +4682,6 @@
 "The autopilot needs a timetable trip": "Le pilote automatique a besoin d'une course de l'horaire"
 "The autopilot cannot find the way of this trip": "Le pilote automatique ne trouve pas le trajet de cette course"
 "The autopilot has reached the last stop": "Le pilote automatique a atteint le dernier arrêt"
+"Collisions with other players": "Collisions avec les autres joueurs"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Multijoueur : votre bus et ceux des joueurs qui ont aussi activé cette option peuvent se percuter, avec les dégâts habituels. Personne ne peut vous percuter pendant les 10 premières secondes après votre apparition."
+"Collisions with other players are on": "Les collisions avec les autres joueurs sont activées"

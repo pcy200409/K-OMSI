@@ -3536,3 +3536,6 @@
 "The autopilot needs a timetable trip": "Otopilotun tarifeli bir sefere ihtiyacı var"
 "The autopilot cannot find the way of this trip": "Otopilot bu seferin yolunu bulamıyor"
 "The autopilot has reached the last stop": "Otopilot son durağa ulaştı"
+"Collisions with other players": "Diğer oyuncularla çarpışma"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "Çok oyunculu: otobüsünüz ve bunu da açmış olan oyuncuların otobüsleri, her zamanki hasarla birbirine çarpabilir. Ortaya çıkışınızdan sonraki ilk 10 saniye boyunca kimse size çarpamaz."
+"Collisions with other players are on": "Diğer oyuncularla çarpışma açık"

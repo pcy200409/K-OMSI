@@ -4682,3 +4682,6 @@
 "The autopilot needs a timetable trip": "ავტოპილოტს განრიგის რეისი სჭირდება"
 "The autopilot cannot find the way of this trip": "ავტოპილოტი ვერ პოულობს ამ რეისის გზას"
 "The autopilot has reached the last stop": "ავტოპილოტი ბოლო გაჩერებაზე მივიდა"
+"Collisions with other players": "შეჯახება სხვა მოთამაშეებთან"
+"Multiplayer: your bus and those of players who also turned this on can crash into each other, with the usual damage. Nobody can hit you in the first 10 seconds after you appear.": "მრავალმოთამაშიანი: თქვენი ავტობუსი და იმ მოთამაშეების ავტობუსები, რომლებმაც ესეც ჩართეს, შეიძლება ერთმანეთს შეეჯახონ, ჩვეულებრივი დაზიანებით. გამოჩენიდან პირველი 10 წამის განმავლობაში ვერავინ დაგეჯახებათ."
+"Collisions with other players are on": "სხვა მოთამაშეებთან შეჯახება ჩართულია"
