@@ -1,4 +1,5 @@
-//! (K-OMSI) How long the body is, for `VehicleType::own_box`.
+//! (K-OMSI) How long the body is, for `VehicleType::own_box`, and how high its roof, for
+//! `VehicleType::roof_height`.
 
 use super::*;
 
@@ -45,6 +46,63 @@ pub(super) fn body_ends(
         }
     }
     (front > rear).then_some((rear, front))
+}
+
+/// What makes a roof, m² seen from above: an aerial, a hatch's handle have less.
+const ROOF_AREA: f32 = 1.0;
+
+/// How far under the body's highest point its roof is looked for, m.
+const ROOF_REACH: f32 = 1.0;
+
+/// The height of the body's roof, None when no mesh is as large as a body.
+///
+/// The body is the meshes that span most of the vehicle's width and a third of its length. Its
+/// highest point is not the roof: an aerial in the body's mesh stood 0.4 m above it, and the
+/// shaders, which keep the weather off what faces up more than 0.3 m under the roof, took the
+/// whole roof for a floor - lit as cab, no rain nor snow on it. So the roof is as high as the
+/// first `ROOF_AREA` from the top down. (The vehicle's size is taken without the shadow blob:
+/// one wider than the vehicle left no mesh large enough to be its body.)
+pub(super) fn body_roof(
+    model: &Model,
+    meshes: &[VehicleMesh],
+    boxes: &[(Vec3, Vec3)],
+) -> Option<f32> {
+    let parts = || {
+        meshes.iter().zip(boxes).filter(|(m, (lo, hi))| {
+            let shadow = model.meshes.get(m.def_index).is_some_and(|d| d.is_shadow);
+            !shadow && (hi.x > lo.x || hi.y > lo.y)
+        })
+    };
+    let none = (Vec3::splat(f32::MAX), Vec3::splat(f32::MIN));
+    let (lo, hi) = parts().fold(none, |(a, b), (_, (lo, hi))| (a.min(*lo), b.max(*hi)));
+    let size = hi - lo;
+    let body = || {
+        parts().filter(|(_, (lo, hi))| hi.x - lo.x >= size.x * 0.6 && hi.y - lo.y >= size.y * 0.33)
+    };
+    let top = body().map(|(_, (_, hi))| hi.z).reduce(f32::max)?;
+    // the triangles near the top: how high each reaches, its area seen from above
+    let mut tops: Vec<(f32, f32)> = Vec::new();
+    for (m, _) in body().filter(|(_, (_, hi))| hi.z > top - ROOF_REACH) {
+        let at = |i: u32| m.data.positions.get(i as usize).copied();
+        for t in m.data.indices.chunks_exact(3) {
+            let (Some(a), Some(b), Some(c)) = (at(t[0]), at(t[1]), at(t[2])) else {
+                continue;
+            };
+            let z = a.z.max(b.z).max(c.z);
+            if z > top - ROOF_REACH {
+                tops.push((z, (b - a).cross(c - a).z.abs() * 0.5));
+            }
+        }
+    }
+    tops.sort_unstable_by(|a, b| b.0.total_cmp(&a.0));
+    let mut area = 0.0;
+    for (z, a) in tops {
+        area += a;
+        if area >= ROOF_AREA {
+            return Some(z);
+        }
+    }
+    Some(top)
 }
 
 #[cfg(test)]
@@ -126,6 +184,7 @@ mod tests {
             def: Vehicle {
                 bounding_box: Some(bounding_box),
                 body_ends: body_ends(&model, &meshes, &mesh_boxes),
+                body_roof: body_roof(&model, &meshes, &mesh_boxes),
                 ..Default::default()
             },
             model,
@@ -192,6 +251,25 @@ mod tests {
         let body = block(0, [-1.2, -4.47, 0.3], [1.2, 4.51, 3.0]);
         let ty = vehicle(COPIED, vec![body, mirrors(1, [4.3, 4.69])], &[]);
         assert_ends(&ty, (-4.47, 4.51, 0.5));
+    }
+
+    #[test]
+    fn an_aerial_does_not_raise_the_roof() {
+        let body = || block(0, [-1.25, -5.8, 0.3], [1.25, 5.8, 3.1]);
+        let aerial = || block(0, [-0.02, 5.0, 3.0], [0.02, 5.04, 3.53]);
+        let roof = |meshes, shadow: &[usize]| vehicle(COPIED, meshes, shadow).roof_height();
+        assert_eq!(roof(vec![joined(body(), aerial())], &[]), Some(3.1));
+        // nor with a shadow blob wider than the vehicle, which has no part in its size
+        let blob = block(1, [-2.8, -6.9, 0.0], [2.8, 6.9, 0.0]);
+        let both = vec![joined(body(), aerial()), blob];
+        assert_eq!(roof(both, &[1]), Some(3.1));
+        // the fans on the roof are no body
+        let fans = block(1, [-0.6, -4.0, 3.1], [0.6, 0.0, 3.4]);
+        assert_eq!(roof(vec![body(), fans], &[]), Some(3.1));
+        // no part as large as a body: the highest there is, and none at all: the box's top
+        let plate = block(1, [-0.3, -5.8, 0.6], [0.3, -5.78, 0.7]);
+        assert_eq!(roof(vec![mirrors(0, [5.3, 6.06]), plate], &[]), Some(2.6));
+        assert_eq!(roof(Vec::new(), &[]), Some(2.5 + 2.85 * 0.5));
     }
 
     #[test]

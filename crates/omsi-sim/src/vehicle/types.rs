@@ -376,7 +376,7 @@ impl VehicleType {
     /// and no snow lay on the bus. The body is the meshes that span most of the model's
     /// width and a third of its length (the roof fans and the spoiler on top of it, and the
     /// shadow blob, are left out: with the fans' top, the body's roof fell under the 0.3 m
-    /// the shaders allow below it).
+    /// the shaders allow below it), and its roof is measured on them at load (`body_roof`).
     pub fn roof_height(&self) -> Option<f32> {
         let parts = || {
             self.meshes
@@ -385,14 +385,7 @@ impl VehicleType {
                 .filter(|(m, (lo, hi))| (hi.x > lo.x || hi.y > lo.y) && !self.model.meshes.get(m.def_index).is_some_and(|d| d.is_shadow))
                 .map(|(_, b)| *b)
         };
-        let top = self.model_box().and_then(|(lo, hi)| {
-            let size = hi - lo;
-            parts()
-                .filter(|(a, b)| b.x - a.x >= size.x * 0.6 && b.y - a.y >= size.y * 0.33)
-                .map(|(_, b)| b.z)
-                .reduce(f32::max)
-        });
-        top.or_else(|| parts().map(|(_, b)| b.z).reduce(f32::max))
+        self.def.body_roof.or_else(|| parts().map(|(_, b)| b.z).reduce(f32::max))
             .or_else(|| self.def.bounding_box.map(|b| b[5] + b[2] * 0.5))
     }
 
@@ -732,6 +725,7 @@ impl VehicleType {
             }
         }
         def.body_ends = super::own_box::body_ends(&model, &meshes, &mesh_boxes);
+        def.body_roof = super::own_box::body_roof(&model, &meshes, &mesh_boxes);
         if !keep_meshes {
             // a `[smoothskin]` mesh (the bellows of an articulated bus, `[setbone]`-bound to
             // the joint's dummies) keeps its vertices and its bones even for an AI copy: it

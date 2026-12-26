@@ -1524,6 +1524,7 @@ mod rebuild;
 mod snow_track_field;
 mod transparency;
 mod vanilla_lighting;
+mod vehicle_skin;
 
 mod xr_targets;
 mod xr_culling;

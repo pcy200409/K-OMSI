@@ -205,6 +205,10 @@ fn weather_outside(world: vec3<f32>, terrain: bool, surface: f32) -> f32 {
 // took the cab's light and stayed dry, below it the sky's - the wall looked half glossy,
 // half matt, along a sharp line. A face within 0.35 m of a side, the front, the back or the
 // roof of the box and turned out through it is skin, not cabin.
+// (K-OMSI: a windscreen leans back, and the skin over it lies up to 0.7 m behind the bumper
+// the box's front stands at: it was lit and kept dry as cab, with a sharp edge to the sides.
+// So the front and the back reach deeper the higher the face is above the box's middle; below
+// it, where the dashboard is, they stay at 0.35 m)
 fn weather_outside_n(world: vec3<f32>, n: vec3<f32>, terrain: bool, surface: f32) -> f32 {
     if (terrain || surface > 0.5) {
         return 1.0;
@@ -236,7 +240,7 @@ fn weather_outside_n(world: vec3<f32>, n: vec3<f32>, terrain: bool, surface: f32
     let ny = n.x * sh + n.y * ch;
     let h = camera.inside_b.yzw;
     let skin_x = h.x - abs(x) < 0.35 && nx * sign(x) > 0.5;
-    let skin_y = h.y - abs(y) < 0.35 && ny * sign(y) > 0.5;
+    let skin_y = h.y - abs(y) < 0.35 + 0.4 * max(z, 0.0) && ny * sign(y) > 0.5;
     let skin_z = h.z - z < 0.35 && n.z > 0.5;
     return select(0.0, 1.0, skin_x || skin_y || skin_z);
 }

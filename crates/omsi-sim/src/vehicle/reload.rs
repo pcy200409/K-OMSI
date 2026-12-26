@@ -48,6 +48,7 @@ impl VehicleInstance {
         def.scripts = self.ty.def.scripts.clone();
         // (nor is the model measured again)
         def.body_ends = self.ty.def.body_ends;
+        def.body_roof = self.ty.def.body_roof;
         self.retyped(|ty| ty.def = def);
         self.v_cables = super::instance::control_cables(&self.ty);
         // the simple physics: the new sizes and masses, the motion as it was
@@ -196,6 +197,7 @@ mod tests {
         def.mass = 12.0;
         def.bounding_box = Some([2.5, 12.0, 3.0, 0.0, 0.0, 1.5]);
         def.body_ends = Some((-6.1, 6.2));
+        def.body_roof = Some(3.1);
         let ty = Arc::new(VehicleType {
             def,
             model: Default::default(),
@@ -229,11 +231,13 @@ mod tests {
         def.cameras_reflexion.push(Default::default());
         // (measured on the model at load: a file read again does not have it)
         def.body_ends = None;
+        def.body_roof = None;
         let other = v.ty.clone();
         v.reload_definition(def.clone()).unwrap();
         assert_eq!(v.ty.def.bounding_box, Some([2.5, 10.0, 3.0, 0.0, 0.5, 1.5]));
         assert_eq!(v.ty.def.cameras_reflexion.len(), 1);
         assert_eq!(v.ty.def.body_ends, Some((-6.1, 6.2)));
+        assert_eq!(v.ty.def.body_roof, Some(3.1));
         assert_eq!(
             other.def.cameras_reflexion.len(),
             0,
