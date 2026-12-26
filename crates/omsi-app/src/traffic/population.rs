@@ -425,7 +425,7 @@ impl Traffic {
                 // (kept for good, the jam behind it never cleared)
                 c.is_bus()
                     && stuck_in_jam(
-                        c.stopped,
+                        c.jammed,
                         c.at_station(),
                         c.light_hold,
                         c.trip_done(),
@@ -483,6 +483,17 @@ impl Traffic {
                     Removal::Finished
                 };
                 let c = self.sim.take_off(i, cause);
+                if !random && !unloaded && !at_edge {
+                    log::info!(
+                        "t={:.1}: timetable bus {} stood in a jam for {:.0} s at ({:.0}, {:.0}) ({}): taken off",
+                        self.sim.time,
+                        c.id,
+                        c.jammed,
+                        p.x,
+                        p.y,
+                        c.why.0
+                    );
+                }
                 if c.is_bus() && (unloaded || at_edge) {
                     self.sim.removed_scheduled.push(c.id);
                 }
@@ -1243,17 +1254,18 @@ impl Traffic {
     }
 }
 
-/// A timetable bus standing for minutes (`stopped` seconds) away from its stops and lights is
+/// A timetable bus standing for minutes (`jammed` seconds, `AiCar::jammed`: no wait at a light,
+/// for its next trip or behind a bus resting at a stop) away from its stops and lights is
 /// in a jam that does not clear, and goes once `unseen`. One whose trip is done is waiting out
 /// its layover for its next trip, not stuck.
 fn stuck_in_jam(
-    stopped: f32,
+    jammed: f32,
     at_station: bool,
     light_hold: bool,
     trip_done: bool,
     unseen: impl FnOnce() -> bool,
 ) -> bool {
-    stopped > 240.0 && !at_station && !light_hold && !trip_done && unseen()
+    jammed > 240.0 && !at_station && !light_hold && !trip_done && unseen()
 }
 
 #[cfg(test)]
