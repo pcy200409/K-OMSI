@@ -12,7 +12,8 @@ pub const GIVE_UP_STOOD: f32 = 200.0;
 /// minute and a half in the road is stuck; the timetable sends the bus again for its tour.
 pub const GIVE_UP_STOOD_BUS: f32 = 90.0;
 
-/// Whether a car that has been stuck for `stood` s (`AiCar::stuck`) gives up and is taken off once out of sight. Never
+/// Whether a car that has been stuck for `stood` s (`AiCar::stuck`) gives up and is taken off
+/// once out of sight. Never
 /// while a light holds it. A random car after `GIVE_UP_STOOD`. A timetable bus after
 /// `GIVE_UP_STOOD_BUS`, but not at the end of its trip (it waits for the timetable there) and
 /// not in line behind another vehicle or the player's (`in_line`: a queue at a stop, a
