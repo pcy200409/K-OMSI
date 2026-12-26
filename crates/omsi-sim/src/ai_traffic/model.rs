@@ -79,6 +79,14 @@ pub struct AiCar {
     /// that creeps against something it never gets past stands as much as one that stops
     /// (`stopped` starts afresh with every centimetre it creeps).
     pub progress: (f32, f32),
+    /// K-OMSI: of the time in `progress`, the seconds nothing explains (`gives_up`). A wait at
+    /// a light, and a timetable bus's wait in line or for its next trip, stops this clock; it
+    /// does not set it back, or one stuck at a light's line would start afresh at every red.
+    pub stuck: f32,
+    /// K-OMSI: seconds a timetable bus has stood in a jam that does not clear: `stopped` less
+    /// its waits at a light, for its next trip, and behind a bus that rests at a stop
+    /// (`TrafficSim::rests_ahead`).
+    pub jammed: f32,
     /// A timetable bus: its trip's stops, the doors, the layover, the people aboard (see
     /// `bus_service`). Everything else about it is this car's.
     pub bus: Option<Box<BusService>>,
@@ -204,6 +212,23 @@ pub struct ParkPlan {
 }
 
 impl AiCar {
+    /// K-OMSI: a step of `dt` s on the clocks `stuck` and `jammed`, once `stopped` and
+    /// `progress` have had theirs. `in_line`: behind another vehicle; `rests_ahead`: what
+    /// holds its queue is a bus standing at a stop.
+    pub fn count_stuck(&mut self, dt: f32, in_line: bool, rests_ahead: bool) {
+        let waits = self.light_hold || self.trip_done();
+        if self.progress.1 == 0.0 {
+            self.stuck = 0.0;
+        } else if !waits && !(in_line && self.is_bus()) {
+            self.stuck += dt;
+        }
+        if self.stopped == 0.0 {
+            self.jammed = 0.0;
+        } else if !waits && !rests_ahead {
+            self.jammed += dt;
+        }
+    }
+
     /// A timetable bus (in service or on its way off after its trip).
     pub fn is_bus(&self) -> bool {
         self.bus.is_some()
@@ -1050,6 +1075,8 @@ impl TrafficSim {
             ignore_lead: None,
             crawl: 0.0,
             progress: (0.0, 0.0),
+            stuck: 0.0,
+            jammed: 0.0,
             bus: bus.map(|b| Box::new(BusService::new(b.stops))),
             half_width,
             yielding: false,

@@ -517,3 +517,56 @@ fn a_bus_with_no_stop_left_has_the_stand() {
         "another lane"
     );
 }
+
+/// One step on the clocks of a bus that does not move.
+fn stand(c: &mut AiCar, secs: f32, in_line: bool, rests_ahead: bool) {
+    c.stopped += secs;
+    c.progress.1 += secs;
+    c.count_stuck(secs, in_line, rests_ahead);
+}
+
+/// K-OMSI: a timetable bus's waits in line and for its next trip do not count towards giving
+/// up, nor towards the jam rule behind a bus resting at a stop; they are not made up for
+/// once they end either (it was taken off the moment it got its next trip).
+#[test]
+fn waits_with_a_reason_do_not_count_as_stuck() {
+    let f = Fixture::new();
+    let mut t = road(&f);
+    let id = add_bus(&mut t, &f, 1, 100.0, 0.0, 0.0);
+    let c = t.cars.iter_mut().find(|c| c.id == id).unwrap();
+    stand(c, 50.0, false, false);
+    stand(c, 300.0, true, true);
+    assert_eq!((c.stuck, c.jammed), (50.0, 50.0), "behind a resting bus");
+    c.bus.as_mut().unwrap().phase = Phase::TripDone;
+    stand(c, 900.0, false, false);
+    assert_eq!((c.stuck, c.jammed), (50.0, 50.0), "waiting for its next trip");
+    c.bus.as_mut().unwrap().phase = Phase::Running;
+    stand(c, 10.0, false, false);
+    assert_eq!((c.stuck, c.jammed), (60.0, 60.0), "stuck again");
+    // in a queue nothing explains only the jam rule's clock runs
+    stand(c, 100.0, true, false);
+    assert_eq!((c.stuck, c.jammed), (60.0, 160.0));
+    (c.stopped, c.progress.1) = (0.0, 0.0);
+    c.count_stuck(0.1, false, false);
+    assert_eq!((c.stuck, c.jammed), (0.0, 0.0), "it got on");
+}
+
+/// K-OMSI: buses standing behind one that rests at the end of its trip are not in a jam,
+/// however many; behind one that just stands in the road they are.
+#[test]
+fn a_queue_behind_a_resting_bus_is_no_jam() {
+    let f = Fixture::new();
+    let mut t = road(&f);
+    let ids: Vec<u64> = (0..4u64).map(|k| add_bus(&mut t, &f, k + 1, 280.0 - 20.0 * k as f32, 0.0, 0.0)).collect();
+    t.index_of = t.cars.iter().enumerate().map(|(i, c)| (c.id, i)).collect();
+    for k in 1..4 {
+        let i = t.index_of[&ids[k]];
+        t.cars[i].lead_info = Some((ids[k - 1], 8.0));
+    }
+    let last = t.index_of[&ids[3]];
+    assert!(!t.rests_ahead(last), "nobody rests");
+    let first = t.index_of[&ids[0]];
+    t.cars[first].bus.as_mut().unwrap().phase = Phase::TripDone;
+    assert!(t.rests_ahead(last));
+    assert!(!t.rests_ahead(usize::MAX), "the player's bus");
+}

@@ -8,11 +8,12 @@ pub const GIVE_UP_STOOD: f32 = 200.0;
 
 /// Seconds a timetable bus stands in the road before it gives up the same way (#4035: a bus
 /// stuck across its lane at an odd angle stood there for good and the traffic behind it with
-/// it). Its waits at stops, termini, lights and in a queue do not count (`gives_up`), so a
+/// it). Its waits at stops, termini, lights and in a queue do not count (`AiCar::stuck`), so a
 /// minute and a half in the road is stuck; the timetable sends the bus again for its tour.
 pub const GIVE_UP_STOOD_BUS: f32 = 90.0;
 
-/// Whether a car that has stood `stood` s gives up and is taken off once out of sight. Never
+/// Whether a car that has been stuck for `stood` s (`AiCar::stuck`) gives up and is taken off
+/// once out of sight. Never
 /// while a light holds it. A random car after `GIVE_UP_STOOD`. A timetable bus after
 /// `GIVE_UP_STOOD_BUS`, but not at the end of its trip (it waits for the timetable there) and
 /// not in line behind another vehicle or the player's (`in_line`: a queue at a stop, a
@@ -1253,6 +1254,9 @@ impl TrafficSim {
         let in_line = lead
             .and_then(|l| l.1)
             .is_some_and(|j| j == usize::MAX || j < self.cars.len());
+        let rests_ahead = self.cars[i].is_bus()
+            && self.cars[i].stopped > 0.0
+            && lead.and_then(|l| l.1).is_some_and(|j| self.rests_ahead(j));
         let car = &mut self.cars[i];
         car.lead_car = lead_id;
         if car.state.speed.abs() < 0.1 && !car.at_stop() {
@@ -1270,7 +1274,10 @@ impl TrafficSim {
         } else {
             car.progress.1 += dt;
         }
-        let stood = car.stopped.max(car.progress.1);
+        car.count_stuck(dt, in_line, rests_ahead);
+        // (not `stopped`: a bus that had waited 110 s at a red light was past its 90 s the
+        // moment the light went green, one on its layover the moment it got its next trip)
+        let stood = car.stuck;
         // a random car that has stood for long has given up: it leaves as soon as nobody
         // sees it. Omsi.exe deletes random traffic after 200 s standing (FUN_007d9128,
         // inst+0x870 > 200); taken off after a minute, the cars waiting at a side road's
