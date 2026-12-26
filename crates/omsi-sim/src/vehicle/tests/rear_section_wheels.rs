@@ -215,9 +215,14 @@ fn the_rear_sections_tyres_take_the_grip_of_what_they_roll_on() {
             .collect();
         (front_grips, rear_grips)
     };
-    // (the body's grip from the weather alone, as in the game: `frame` would set it)
-    bus.host.street_cond = 0.0;
-    bus.host.temperature = 15.0;
+    // (K-OMSI 0.4.32: the grip by surface is not switched on in the game, `RigidBody::ground`
+    // stays unset there; set here, the rear section's tyres take it as the front's do)
+    let weather = |temperature: f32, wet: f32| crate::vehicle::weather::GroundWeather {
+        temperature,
+        ground_moisture: wet * 255.0,
+        ..Default::default()
+    };
+    bus.rigid.as_mut().unwrap().ground = Some(weather(15.0, 0.0));
     roll_on(&mut bus, 0.0, 4.0);
     for _ in 0..30 {
         bus.update(1.0 / 60.0);
@@ -240,8 +245,7 @@ fn the_rear_sections_tyres_take_the_grip_of_what_they_roll_on() {
         wheel.surface_flags = crate::vehicle::weather::SURFACE_MOISTURE;
     }
     for (temperature, road, expected) in [(15.0, "wet", 0.73), (-8.0, "icy", 0.19)] {
-        bus.host.street_cond = 1.0;
-        bus.host.temperature = temperature;
+        bus.rigid.as_mut().unwrap().ground = Some(weather(temperature, 1.0));
         for _ in 0..30 {
             bus.update(1.0 / 60.0);
         }

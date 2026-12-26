@@ -98,7 +98,7 @@ impl Particle {
 
     pub fn alpha(&self) -> f32 {
         let t = (self.age / self.life.max(1e-3)).clamp(0.0, 1.0);
-        ((self.alpha0 + (self.alpha1 - self.alpha0) * t).clamp(0.0, 1.0) * self.dense).min(1.0)
+        (self.alpha0 + (self.alpha1 - self.alpha0) * t).clamp(0.0, 1.0) * self.dense
     }
 }
 
