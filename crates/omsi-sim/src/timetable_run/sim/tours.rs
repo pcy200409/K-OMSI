@@ -316,7 +316,7 @@ impl ScheduleSim {
                 (idle || !self.departures[i].yesterday) && !self.runs(i) && !stood_in.contains(&i)
             }));
         };
-        let all = || (0..self.departures.len()).filter(|&i| !self.departures[i].one_off);
+        let all = || 0..self.departures.len();
         add(all().filter(|&i| own(self, i)).collect());
         for (line, tour) in &self.lan_tours {
             add(all()
