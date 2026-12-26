@@ -739,6 +739,8 @@ pub(super) fn sync_live(app: &mut App) {
     }
     if let Some(h) = app.session.humans.as_mut() {
         h.exact_fare = s.exact_fare;
+        h.hail_requests_only = s.passenger_hailing_requests;
+        h.stamp_reject = (s.pax_stamp_reject_percent / 100.0).clamp(0.0, 0.1);
         h.transfer_percent = if app
             .args
             .passenger_connections_allowed(app.net.lan.is_some())

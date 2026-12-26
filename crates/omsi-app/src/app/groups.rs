@@ -297,6 +297,9 @@ pub(crate) struct ViewState {
     /// OMSI's pedestrian ("ego") view: the free camera walking at eye height on whatever
     /// people stand on (`view_set_ego`, F11).
     pub(crate) ego: bool,
+    /// The bus as the free camera rides with it (the keys handed to the bus in the free
+    /// view, #633): where it is drawn this frame, and where it was last frame.
+    pub(crate) free_ride: FreeRide,
     /// The player's flashlight is on (Alt+F, `flashlight` in keyboard.cfg's `[game]`): a lamp
     /// held at the eye that shines where the view looks, in every view.
     pub(crate) flashlight: bool,
@@ -423,6 +426,10 @@ pub(crate) struct InputState {
     pub(crate) cursor_stale: bool,
     /// The wheel's place when it last counted as moved.
     pub(crate) last_ctl_steer: Option<f32>,
+    /// The player's bus's cab-wheel lock to lock (`cab_wheel_lock_to_lock`) and what it was
+    /// found for (the vehicle type, the rotation override, the axle lock): read from the
+    /// model's animations once, not every frame (#4154).
+    pub(crate) cab_wheel_lock: Option<((usize, u32, u32), Option<f32>)>,
     /// The mouse's throttle and brake (eased in with the steering).
     pub(crate) mouse_pedals: (f32, f32),
     /// The speed mouse steering divides by, smoothed.
@@ -691,4 +698,17 @@ pub(crate) struct Pumping {
     pub(crate) from: f32,
     /// Who started it (the `service` event's `by`).
     pub(crate) by: &'static str,
+}
+
+/// A bus's place and heading.
+/// The bus (its `uid`, so a ride never carries over to another one), its place and heading.
+pub(crate) type BusPose = (u64, glam::DVec3, f64);
+
+/// The bus the free camera rides with (#633).
+#[derive(Default, Clone, Copy)]
+pub(crate) struct FreeRide {
+    /// Where the frame draws it (set while it stands at its drawn pose, taken by the ride).
+    pub(crate) drawn: Option<BusPose>,
+    /// Where it was last frame while the camera rode with it; None flying on its own.
+    pub(crate) last: Option<BusPose>,
 }

@@ -195,6 +195,7 @@ impl App {
             }
             "screenshot" => self.take_screenshot(),
             "flashlight" => self.toggle_flashlight(),
+            "wave" => self.wave_to_drivers(),
             "clean_screen" => self.toggle_clean_screen(),
             "get_up" => {
                 if self

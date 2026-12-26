@@ -56,6 +56,20 @@ impl App {
         }
     }
 
+    /// The driver waves to the drivers coming the other way (#1920), and those of the
+    /// timetable buses wave back.
+    pub(crate) fn wave_to_drivers(&mut self) {
+        let Some(p) = self.player.as_mut() else {
+            return;
+        };
+        let Some(d) = p.driver.as_mut().filter(|_| self.session.on_foot.is_none()) else {
+            return;
+        };
+        d.wave(0.0);
+        let ahead = p.vehicle.body_rotation().y_axis.truncate().as_dvec3();
+        self.gfx.sim_view.traffic.waved = Some((p.vehicle.position, ahead.truncate()));
+    }
+
     /// Who runs a line of the game menu now: a plugin's `omsi.command`, or the player.
     pub(crate) fn menu_by(&self) -> &'static str {
         if self.integrations.plugin_command {

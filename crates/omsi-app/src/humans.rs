@@ -164,9 +164,50 @@ impl Humans {
         let done = std::ptr::eq(t, d.trip()) && d.trip_done();
         let trip = match self.sim.duty.take() {
             Some((trip, ..)) if trip.name == t.name && trip.departure == t.departure => trip,
-            _ => Arc::new(DutyTrip::of(&trip_plan(t), self.sim.stop_names.as_ref())),
+            _ => {
+                let mut trip = DutyTrip::of(&trip_plan(t), self.sim.stop_names.as_ref());
+                // (what the display shows at the terminus until it is set for this trip: the
+                // terminus of the trip with a line before it, #4407)
+                let at = if std::ptr::eq(t, d.trip()) {
+                    d.trip_index
+                } else {
+                    d.trips
+                        .iter()
+                        .position(|x| std::ptr::eq(x, t))
+                        .unwrap_or(d.trip_index)
+                };
+                let last = d.trips[..at]
+                    .iter()
+                    .rev()
+                    .find(|x| !x.line.trim().is_empty());
+                trip.previous_terminus = last.map(|x| x.terminus.trim().to_string());
+                // (and where it ended: the arrival stand, named as this trip's stops are)
+                trip.previous_end = last.and_then(|x| {
+                    let plan = DutyTrip::of(&trip_plan(x), self.sim.stop_names.as_ref());
+                    plan.stops
+                        .into_iter()
+                        .rev()
+                        .find(|(_, _, stops)| *stops)
+                        .map(|(id, name, _)| (id, name))
+                });
+                Arc::new(trip)
+            }
         };
         self.sim.duty = Some((trip, next, done));
+    }
+
+    /// Where the player's trip stops whoever wants it or not (`PeopleSim::hail_requests_only`),
+    /// looked up once per trip.
+    pub fn note_duty_stops(&mut self, schedule: Option<&omsi_sim::timetable_run::ScheduleSim>) {
+        let trip = (self.sim.duty.as_ref()).filter(|_| self.sim.hail_requests_only);
+        let (Some((trip, ..)), Some(schedule)) = (trip, schedule) else {
+            return;
+        };
+        let known = self.sim.duty_stops_anyway.as_ref();
+        if known.is_none_or(|k| k.0 != trip.name || k.1 != trip.departure) {
+            let stops = schedule.stops_anyway(&trip.name, trip.departure);
+            self.sim.duty_stops_anyway = Some((trip.name.clone(), trip.departure, stops));
+        }
     }
 
     /// The footsteps taken since the last call, for the environment sounds (see

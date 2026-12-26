@@ -388,7 +388,13 @@ pub(super) fn option_set(
             Some(("wheel_range", app.settings.wheel_range.to_string()))
         }
         "wheel_lock" => {
-            app.settings.wheel_lock = if v < 45.0 { 0.0 } else { v.round() };
+            app.settings.wheel_lock = if v == crate::settings::WHEEL_LOCK_BUS {
+                v
+            } else if v < 45.0 {
+                0.0
+            } else {
+                v.round()
+            };
             Some(("wheel_lock", app.settings.wheel_lock.to_string()))
         }
         "cab_wheel_rotation" => Some(set_cab_wheel_rotation(app, v)),
@@ -685,6 +691,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
     Some(match id {
         "passenger_connections" => s.passenger_connections,
         "passenger_hailing" => s.passenger_hailing,
+        "passenger_hailing_requests" => s.passenger_hailing_requests,
         "passenger_full_bus_reaction" => s.passenger_full_bus_reaction,
         "pax_short_rides_stand" => s.pax_short_rides_stand,
         "navigator" => {
@@ -747,6 +754,7 @@ pub(super) fn toggle_now(app: &App, id: &str) -> Option<bool> {
         "camcoll" => s.camera_collision,
         "steer_look" => s.steer_look,
         "hands_in_cab" => s.hands_in_cab,
+        "body_in_cab" => s.body_in_cab,
         "driver_like_omsi" => s.driver_like_omsi,
         "ff" => s.ff_enabled,
         "brake_hold" => s.brake_hold,
@@ -883,6 +891,11 @@ fn toggle_set_gameplay(
                 h.visual_hailing = on && app.settings.passenger_animation == "enhanced";
             }
             Some(("passenger_hailing", bit))
+        }
+        "passenger_hailing_requests" => {
+            app.settings.passenger_hailing_requests = on;
+            (app.session.humans.iter_mut()).for_each(|h| h.hail_requests_only = on);
+            Some(("passenger_hailing_requests", bit))
         }
         "passenger_full_bus_reaction" => {
             app.settings.passenger_full_bus_reaction = on;
@@ -1166,6 +1179,10 @@ fn toggle_set_environment_and_graphics(
         "hands_in_cab" => {
             app.settings.hands_in_cab = on;
             Some(("hands_in_cab", bit))
+        }
+        "body_in_cab" => {
+            app.settings.body_in_cab = on;
+            Some(("body_in_cab", bit))
         }
         "driver_like_omsi" => {
             app.settings.driver_like_omsi = on;

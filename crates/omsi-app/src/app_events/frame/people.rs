@@ -226,6 +226,7 @@ pub(super) fn humans(cx: HumansCx, dt: f32) {
         }
         // (whom the player's bus takes on: by the duty, or in free drive by its terminus)
         h.set_duty(cx.duty.duty.as_ref());
+        h.note_duty_stops(cx.traffic.schedule.as_ref().map(|s| &s.sim));
         // (the riders leave a bus the driver has walked away from)
         h.driver_away = cx.people.on_foot.as_ref().is_some_and(|f| {
             let own = Some(crate::humans::BusId::Player);
@@ -335,7 +336,7 @@ pub(super) fn humans(cx: HumansCx, dt: f32) {
             );
         }
         if let Some(m) = h.take_message() {
-            *cx.ui.service_msg = Some((m, 6.0));
+            *cx.ui.service_msg = Some((omsi_ui::tr(&m).into_owned(), 6.0));
         }
         if let Some(t) = h.take_dialog().and_then(|n| passenger_dialog(&n)) {
             *cx.ui.service_msg = Some((t, 5.0));

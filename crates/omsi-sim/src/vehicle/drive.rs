@@ -570,7 +570,9 @@ impl VehicleInstance {
                         + def.rolling_resistance.max(0.0),
                     rolling: def.rolling_resistance.max(0.0),
                     load: (0..def.axles.len()).map(wheel_load).sum(),
-                    joint_load: t.joint_load,
+                    // (its swing over a bump jolts the coupling, #3745: signed, the
+                    // ball joint lifts the front as well as pressing it down)
+                    joint_load: t.joint_load + t.joint_jolt,
                     spin: t.drive_spin,
                     slipping: t.drive_slipping,
                     inertia_inv: driven

@@ -35,6 +35,8 @@ pub struct AiState {
     pub length: f32,
     pub rng: u64,
     pub blinker: i32,
+    /// Hazards on while it stands in the road (`ai_traffic::double_park`).
+    pub hazards: bool,
     pub braking: bool,
     /// Seconds the brake lights have been on (they stay on at least `BRAKE_LIGHT_MIN`).
     pub brake_lamp: f32,
@@ -284,7 +286,7 @@ const STANDSTILL_SLACK: f32 = 0.75;
 /// maximum again: right at the boundary the channel went on and off every step.
 const EMERGENCY_HYSTERESIS: f32 = 0.5;
 /// Gap a car leaves before a stop line or a stop point (m).
-const STOP_LINE_GAP: f32 = 0.6;
+pub const STOP_LINE_GAP: f32 = 0.6;
 /// The brake lights go on when the driver brakes harder than this (m/s²) and off again only
 /// once he brakes less than `BRAKE_LIGHT_OFF`, after `BRAKE_LIGHT_MIN` seconds at least: easing
 /// off a little is the throttle let go, not the brake. Lit at every -0.6 the command crossed,
@@ -409,6 +411,7 @@ impl AiState {
             length: 5.0,
             rng: seed | 1,
             blinker: 0,
+            hazards: false,
             braking: false,
             brake_lamp: 0.0,
             odometer: 0.0,
@@ -593,6 +596,9 @@ impl AiState {
                 choices = wished;
                 self.turn_wish = 0;
             }
+        }
+        if matches!(veh_type, 0 | 1 | 3) && l.kind == LaneKind::Street {
+            choices = super::detour::not_detours(net, choices, veh_type); // (past a bus bay, #4632)
         }
         if choices.is_empty() {
             None
@@ -987,8 +993,10 @@ impl AiState {
     }
 
     fn bend_lat(&self) -> f32 {
-        // (an emergency vehicle on its drive takes the bends harder)
-        self.lat_accel * if self.priority_drive { 1.5 } else { 1.0 }
+        // (wet or snow: OMSI scales bends by the grip - K-OMSI 0.4.32 keeps no road grip in the
+        // AI state, so the bends are taken as on a dry road)
+        let grip = 1.0_f32;
+        self.lat_accel * if self.priority_drive { 1.5 } else { 1.0 } * grip * grip
     }
 
     fn bend_at(net: &Network, q: &LaneSeq, s: f32, d: f32, lat: f32) -> Option<f32> {
@@ -1137,6 +1145,9 @@ impl AiState {
             let within = (self.speed * 4.0).clamp(25.0, 60.0);
             self.turn_ahead(net, within).map(|t| t.0).unwrap_or(0)
         };
+        if self.hazards {
+            self.blinker = 3;
+        }
     }
 
     /// Advance along the network. `obstacle` = distance from the car's origin to the rear of
@@ -1573,23 +1584,7 @@ pub(crate) fn power_limited(a: f32, power: Option<f32>, v: f32) -> f32 {
 }
 
 #[cfg(test)]
-mod power_tests {
-    use super::power_limited;
-
-    #[test]
-    fn a_road_vehicle_is_not_limited() {
-        assert_eq!(power_limited(1.4, None, 30.0), 1.4);
-    }
-
-    #[test]
-    fn the_pull_falls_with_speed_at_constant_power() {
-        // 12 W/kg: 1.2 m/s² at 10 m/s, 0.6 at 20, the start effort at a crawl
-        assert!((power_limited(1.5, Some(12.0), 10.0) - 1.2).abs() < 1e-5);
-        assert!((power_limited(1.5, Some(12.0), 20.0) - 0.6).abs() < 1e-5);
-        assert_eq!(power_limited(1.0, Some(12.0), 0.2), 1.0);
-        assert_eq!(power_limited(1.0, Some(12.0), 500.0), 0.08);
-    }
-}
+mod power_tests;
 
 /// (K-OMSI) A way given at whole metres (`AiState::cusp_way`), between them linearly.
 fn sample(pts: &[(f32, DVec3)], d: f32) -> DVec3 {

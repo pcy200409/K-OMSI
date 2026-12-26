@@ -6,11 +6,13 @@
 //! the player, the cars' pictures (`crate::view_sync::traffic`) and their sounds
 //! (`crate::view_sync::traffic_audio`).
 
+mod bus_hof;
 mod control;
 mod mirror;
 mod parked;
 mod population;
 mod setup;
+pub(crate) use setup::{apply_settings, drive_through_parked};
 mod table;
 mod trains;
 
@@ -19,6 +21,7 @@ use glam::DVec3;
 use hashbrown::HashMap;
 use omsi_sim::ai_motion::{AiBody, MotionKind};
 use omsi_sim::ai_traffic::bus_service::BusService;
+use omsi_sim::ai_traffic::lateral::{PARK_IN_LOOK_AHEAD, park_approach_distance};
 use omsi_sim::ai_traffic::setup::RandomTypes;
 use omsi_sim::ai_traffic::TrafficSim;
 use omsi_sim::traffic::{AiState, LaneKind, Network};
@@ -65,6 +68,8 @@ pub struct Traffic {
     pub(crate) ridden: Option<u64>,
     /// `[sound_ai]` configurations by file.
     pub(crate) sound_cfgs: HashMap<std::path::PathBuf, Option<Arc<omsi_vehicle::SoundCfg>>>,
+    /// The depot file of the random traffic's buses, by vehicle folder (`bus_hof`).
+    pub(crate) traffic_hofs: HashMap<std::path::PathBuf, Option<Arc<omsi_vehicle::Hof>>>,
     /// Shared script environment for existing AI and for their next `{init}`.
     pub script_environment: Option<([f32; 22], glam::Vec3, f32)>,
     /// What each vehicle definition (by its file) is heard with, its paths resolved once:
@@ -114,6 +119,7 @@ impl Traffic {
             riding_sounds: None,
             ridden: None,
             sound_cfgs: HashMap::new(),
+            traffic_hofs: HashMap::new(),
             script_environment: None,
             sound_plans: HashMap::new(),
             lamp_turn: 0,

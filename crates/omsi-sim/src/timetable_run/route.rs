@@ -73,6 +73,27 @@ pub(crate) fn bay_for(lat: f32, ty: &crate::VehicleType, rail: bool, left_hand: 
     }
 }
 
+/// How far a docking bus keeps its body off the lane's edge, or off a kerb (m).
+pub(crate) const KERB_CLEARANCE: f32 = 0.2;
+
+/// How far the bus's flank facing a bay of `bay` lies from its origin, and how far its
+/// origin can move that way before that flank comes within `KERB_CLEARANCE` of the lane's
+/// edge (infinite without a usable lane width; 0 on a lane narrower than the vehicle).
+pub(crate) fn flank_and_room(bay: f32, ty: &crate::VehicleType, lane_width: f32) -> (f32, f32) {
+    let bb = ty
+        .def
+        .bounding_box
+        .unwrap_or([2.5, 0.0, 0.0, 0.0, 0.0, 0.0]);
+    let hw = bb[0] * 0.5;
+    // The bounding box's lateral centre shifts the flank on the bay's side.
+    let flank = (if bay < 0.0 { hw - bb[3] } else { hw + bb[3] }).max(0.0);
+    if !lane_width.is_finite() || lane_width <= 0.0 {
+        return (flank, f32::INFINITY);
+    }
+    let room = lane_width * 0.5 - flank - KERB_CLEARANCE;
+    (flank, if room.is_finite() { room.max(0.0) } else { 0.0 })
+}
+
 /// The stops' raw box offsets (see `bay_offset`) made the vehicle's bay offsets, and the
 /// stops moved to where its origin comes to rest (`shift_stops`).
 pub fn place_stops(net: &Network, route: &[usize], base: usize, stops: &mut [(usize, f32, f32, f64, i64, f32)], ty: &crate::VehicleType, rail: bool) {

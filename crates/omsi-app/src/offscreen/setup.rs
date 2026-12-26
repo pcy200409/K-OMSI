@@ -416,7 +416,7 @@ fn new_traffic(
         || crate::rail_drive::args_rail(args)
         || args.lan_join.is_some());
     t.no_timetable_buses = args.no_timetable_buses;
-    t.drive_through_parked = args.ai_drive_through_parked;
+    t.drive_through_parked = traffic::drive_through_parked(t.drive_through_parked, args);
     if let Some(seed) = lan_seed {
         t.set_lan_seed(seed);
     }
@@ -526,6 +526,8 @@ fn new_humans(
         // the map's camera they filled the whole pool, and the players met nobody)
         h.players_only = args.server.is_some() && player.is_none();
         h.exact_fare = settings.exact_fare;
+        h.hail_requests_only = settings.passenger_hailing_requests;
+        h.stamp_reject = (settings.pax_stamp_reject_percent / 100.0).clamp(0.0, 0.1);
         h.transfer_percent =
             if args.passenger_connections_allowed(false) && settings.passenger_connections {
                 settings.passenger_transfer_percent

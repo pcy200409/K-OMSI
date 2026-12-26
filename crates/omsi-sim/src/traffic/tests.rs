@@ -187,7 +187,6 @@ fn slows_down_for_a_bend() {
     assert!(v < 7.5, "entered the bend at {v} m/s");
 }
 
-
 /// A pull-out started a few metres before the car's lane ends (a road of short spline
 /// pieces) carries on across the joint and ends on the lane beside's next piece, without
 /// a jump: it used to be finished at the joint, the car moved sideways in one frame.

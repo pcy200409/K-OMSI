@@ -826,6 +826,8 @@ impl App {
                         h.set_lan_seed(lan::population_seed(lan));
                     }
                     h.exact_fare = self.settings.exact_fare;
+                    h.hail_requests_only = self.settings.passenger_hailing_requests;
+                    h.stamp_reject = (self.settings.pax_stamp_reject_percent / 100.0).clamp(0.0, 0.1);
                     // Until owner handoff is validated, connections are single-player only.
                     h.transfer_percent = if self
                         .args
@@ -895,7 +897,7 @@ impl App {
                         Ok(mut t) => {
                             t.lights_only = !populated;
                             t.no_timetable_buses = self.args.no_timetable_buses;
-                            t.drive_through_parked = self.args.ai_drive_through_parked;
+                            t.drive_through_parked = crate::traffic::drive_through_parked(t.drive_through_parked, &self.args);
                             if let Some(lan) = self.net.lan.as_ref() {
                                 t.set_lan_seed(lan::population_seed(lan));
                             }

@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+pub mod map_owner;
 pub mod replaced;
 
 /// The notes of the installs, in `<content>/Mods`.

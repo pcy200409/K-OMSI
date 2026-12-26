@@ -400,7 +400,7 @@ struct SettingsPage: View {
             SettingSelect(label: "Standing passengers", key: "standing_chance", options: [("0", "Never"), ("5", "5%"), ("10", "10%"), ("25", "25%"), ("50", "50%"), ("100", "Always")], fallback: "5")
             SettingSelect(label: "Passenger animations", key: "passenger_animation", options: [("original", "Original OMSI"), ("enhanced", "Natural (procedural)")])
             SettingSelect(label: "Character models", key: "character_models", options: [("original", "Original"), ("improved", "High quality (improved)")], help: "High quality draws the people with the Microsoft Rocketbox avatars and their living faces, on this computer only: servers and other players keep their own. They are downloaded once (about 310 MB).")
-            SettingToggle(label: "Passengers pay the exact fare", key: "exact_fare", fallback: true)
+            SettingToggle(label: "Passengers pay the exact fare", key: "exact_fare", fallback: false)
             SettingToggle(label: "Passengers react to bad driving", key: "pax_bad_driving", fallback: true)
             SettingSlider(label: "How many passengers", key: "pax_density", range: 0 ... 2, step: 0.1, fallback: 1, round: 0.01) { pct($0) }
             SettingToggle(label: "Ability to get up (Ctrl+Shift+G)", key: "get_up")
@@ -412,6 +412,8 @@ struct SettingsPage: View {
             SettingSelect(label: "Parked cars", key: "ai_max_parked", options: [("-1", "None"), ("0", "Every space"), ("35", "At most 35"), ("100", "At most 100"), ("250", "At most 250")], fallback: "0")
             SettingSelect(label: "People at once", key: "ai_max_humans", options: [("50", "50"), ("100", "100"), ("200", "200"), ("400", "400"), ("720", "720"), ("1000", "1000")], fallback: "200")
             SettingToggle(label: "Timetable buses ahead of time wait only at timed stops", key: "ai_wait_timed_stops_only")
+            SettingToggle(label: "Timetable buses ahead of time never wait on their way", key: "ai_never_wait_early")
+            SettingToggle(label: "AI drives through cars parked in its lane", key: "ai_drive_through_parked")
         }
     }
 

@@ -345,6 +345,7 @@ impl Player {
     pub(crate) fn trigger_cab_control(&mut self, ev: &str) -> bool {
         let was_interlocked = omsi_sim::input::is_stop_brake_interlocked(&self.vehicle);
         let plain = self.vehicle.trigger(ev);
+        self.vehicle.host.count_horn(ev);
         self.vehicle.update_scripts_only(0.0);
         self.clear_momentary_mouse_flag(ev);
         omsi_sim::input::maybe_release_held_brake(&self.vehicle, &mut self.axes, was_interlocked);

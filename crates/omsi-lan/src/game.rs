@@ -191,6 +191,11 @@ pub struct RemoteVehicle {
 const SERVER_SCRIPT_EVERY: u32 = 4;
 
 impl RemoteVehicle {
+    /// Their horn sounds (as their game sends it, `FLAG_HORN`).
+    pub fn horn_on(&self) -> bool {
+        self.horn
+    }
+
     /// Same bus/schema authorization as scripttex, including compatible name mappings.
     pub fn freetex_subscription_table(&self) -> Option<u32> {
         if self.stand_in || self.fallback || (self.remote_schema.is_some() && self.vars.is_none()) {
@@ -460,6 +465,13 @@ fn write_status(lan: &LanSession, game: &LanGame, player: Option<&omsi_sim::Vehi
         "port": lan.local_addr().map(|a| a.port()),
         "session": omsi_net::session_hex(lan.session),
         "tunnel": tunnel_url(),
+        // (the way in from the internet as it is: starting, verifying, online, unverified,
+        // recovering, unavailable; the code and LAN work all along)
+        "tunnel_state": crate::gateway::tunnel_state().map(|(phase, _)| phase.as_str()),
+        "tunnel_problem": crate::gateway::tunnel_state().and_then(|(_, problem)| problem),
+        // (friends can join from anywhere: checked from outside and on the relay; not while
+        // the tunnel is unverified, recovering or its post failed)
+        "internet_ready": crate::gateway::internet_ready(),
         "connected": lan.connected,
         "rejected": lan.rejected,
         "warnings": lan.warnings,

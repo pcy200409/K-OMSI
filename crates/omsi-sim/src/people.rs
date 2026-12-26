@@ -57,6 +57,8 @@ use std::sync::Arc;
 pub mod model;
 #[rustfmt::skip]
 pub mod free_drive;
+
+pub mod request_stops;
 #[rustfmt::skip]
 pub mod cabin;
 #[rustfmt::skip]
@@ -80,6 +82,7 @@ pub mod walk;
 pub mod report;
 #[rustfmt::skip]
 pub mod avatar;
+pub mod seat_look;
 #[rustfmt::skip]
 pub mod mirror;
 #[rustfmt::skip]
@@ -101,6 +104,7 @@ pub mod runners;
 pub mod door_complaints;
 #[rustfmt::skip]
 pub mod ticket_hook;
+pub(crate) mod ticket_inspection;
 pub mod paper_ticket;
 pub mod pax_orders;
 // What the renderer has to follow, the money on the desk and what the people need of the map.
@@ -113,6 +117,7 @@ pub mod pose_facts;
 pub mod tag_points;
 #[rustfmt::skip]
 pub mod money;
+pub mod make_room;
 #[rustfmt::skip]
 pub mod world;
 #[cfg(test)]
@@ -137,6 +142,8 @@ mod paper_ticket_tests;
 #[cfg(test)]
 #[rustfmt::skip]
 mod destination_tests;
+#[cfg(test)]
+mod make_room_tests;
 #[cfg(test)]
 #[rustfmt::skip]
 mod entry_doors_tests;
