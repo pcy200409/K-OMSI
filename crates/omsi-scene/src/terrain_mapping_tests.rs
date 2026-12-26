@@ -117,6 +117,7 @@ fn mapped_splines_and_objects_use_uncut_base_while_ground_keeps_paint() {
     .expect("test renderer");
     let mut scene = renderer.new_scene();
     let prepared = Prepared {
+        steep: None,
         tx: 0,
         ty: 0,
         terrain: Some(triangle(0.0)),
@@ -255,6 +256,7 @@ fn a_maps_own_route_arrow_shows_only_with_the_route_arrows() {
     .expect("test renderer");
     let mut scene = renderer.new_scene();
     let prepared = Prepared {
+        steep: None,
         tx: 0,
         ty: 0,
         terrain: Some(triangle(0.0)),
